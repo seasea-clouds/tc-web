@@ -20,7 +20,7 @@ RULE = "P10"
 RULES = [RULE]
 PHASE = 40
 CATEGORY = "text"
-APPLIES_TO = ["blog", "regulation"]
+APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["body"]
 SEVERITY = "error"
 ENABLED = True
@@ -40,12 +40,17 @@ RATIONALE = {
                     "为 0（bn/si/tr/ur 的命中都是既有重叠副词族，已在 consts 白名单口径内），"
                     "该假阳性形状在当前成稿语料不可复现。为防同形回潮，插件内置白名单过滤层"
                     "（`_PLUGIN_REPEAT_OK`，lang→成对词形集合）：命中后先过 consts 既有"
-                    "白名单，再过本层；机制落在判据插件内，不进 core/consts 与词表访问层。",
+                    "白名单，再过本层；机制落在判据插件内，不进 core/consts 与词表访问层。"
+                    "REG317 回流：vi《地理标志产品保护办法》第 7 条 `lịch sử sử dụng`"
+                    "（使用历史）被相邻同形切词误报 `sử sử`；`sử` 分别为“历史”尾字与"
+                    "“使用”首字，语义不同，按实证只放行该成对词形，真重复仍报红。",
 }
 
 # 判据层临时放行：{语向: {成对词形（空格分隔）}}；入表条目必须附语料实证，
 # 与 consts.REDUPLICATION_OK 同一口径——只收词典化/语法必需形状，不做整类豁免。
-_PLUGIN_REPEAT_OK = {}
+# REG317 vi 实证：`lịch sử sử dụng`（使用历史）中 `sử` 是“历史”尾字 +
+# “使用”首字，语义不同，不是复制粘贴半句；只放行这一成对词形。
+_PLUGIN_REPEAT_OK = {"vi": {"sử sử"}}
 
 
 def _whitelisted(lang, shape):

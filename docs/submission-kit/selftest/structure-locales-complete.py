@@ -9,7 +9,7 @@ import _harness as H                                     # noqa: E402
 
 def mutate(work):
     import shutil
-    d = H.article_root(work, "blog") / "content" / "si"
+    d = H.article_root(work, "insight") / "content" / "si"
     shutil.rmtree(d)
 
 

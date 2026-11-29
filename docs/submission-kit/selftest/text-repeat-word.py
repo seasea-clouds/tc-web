@@ -21,7 +21,10 @@ def _check_whitelist_layer():
     mod._PLUGIN_REPEAT_OK["sw"] = {"kutamkwa kwa"}
     ok = (mod._whitelisted("sw", "kutamkwa kwa")
           and not mod._whitelisted("sw", "mawe mawe")
-          and not mod._whitelisted("en", "the the"))
+          and not mod._whitelisted("en", "the the")
+          # REG317：vi「使用历史」lịch sử sử dụng 放行；普通同形重复仍红
+          and mod._whitelisted("vi", "sử sử")
+          and not mod._whitelisted("vi", "sản phẩm sản phẩm"))
     return ok
 
 
@@ -65,9 +68,9 @@ if __name__ == "__main__":
     raise SystemExit(H.main([
         ("P10", mutate, "en 出现 the the"),
         ("P10", mutate_ur_real_defect,
-         "ur 逐一重叠 ایک ایک 仍报红", "blog"),
+         "ur 逐一重叠 ایک ایک 仍报红", "insight"),
         ("P10", mutate_sw_demonstrative_redup,
-         "sw 指示词重叠 hilo hilo 仍报红（REG43 改稿不扩白名单）", "blog"),
+         "sw 指示词重叠 hilo hilo 仍报红（REG43 改稿不扩白名单）", "insight"),
         ("P10", mutate_sw_plain_repeat,
-         "sw 普通同形重复仍报红", "blog"),
+         "sw 普通同形重复仍报红", "insight"),
     ]))

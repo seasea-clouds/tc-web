@@ -190,12 +190,12 @@ def latin_residue(body, min_count=2, allow=None, taxa=None):
     """
     t = re.sub(r"!\[[^\]]*\]\([^)]*\)", "", body)
     # 2026-11-14：普通链接与裸站内路径同样整段剥离：只剥 `![alt](path)` 会漏掉
-    # `[文字](/blog/…)` 和裸 `/blog/…` 会漏进词频——sr 语向实测 `tri`×10 全部
-    # 来自 /blog/restructuring-… 路径切片，被当成「正文夹用英文原词」报了
+    # `[文字](/insight/…)` 和裸 `/insight/…` 会漏进词频——sr 语向实测 `tri`×10 全部
+    # 来自 /insight/restructuring-… 路径切片，被当成「正文夹用英文原词」报了
     # 21 条 warning；同一批还有 well/protected/clear/accounts 等页名碎片。
     t = re.sub(r"\[[^\]]*\]\([^)]*\)", "", t)
-    # 裸站内路径：含 /images/blog/<slug>/ 前缀形态（缩略图/封面引用）
-    t = re.sub(r"(?<![\w])/[\w./\-]*blog/[\w./\-]+", " ", t)
+    # 裸站内路径：含 /images/insights/<slug>/ 前缀形态（缩略图/封面引用）
+    t = re.sub(r"(?<![\w])/[\w./\-]*insight/[\w./\-]+", " ", t)
     t = re.sub(r"https?://\S+", "", t)
     t = re.sub(r"`[^`]*`", "", t)
     # 2026-11-15：附件名（`…适载检验要求.docx`）整段剥离：后缀不能当普通

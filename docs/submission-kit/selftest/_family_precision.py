@@ -40,7 +40,7 @@ def _tmp_root():
 
 
 def _pkg(root, name, zh, de):
-    base = os.path.join(root, "submission", "blogs", name, "work", "blog",
+    base = os.path.join(root, "submission", "insights", name, "work", "insight",
                         name, "content")
     for lg, text in (("zh", zh), ("de", de)):
         d = os.path.join(base, lg)

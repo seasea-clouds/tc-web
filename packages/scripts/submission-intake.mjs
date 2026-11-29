@@ -11,7 +11,7 @@
  *   node packages/scripts/submission-intake.mjs <package.zip> --write --date=2026-11-03
  *       强制指定发布日期（定时发布排期用）
  *
- * 类型判定：读 submission.json 的 `kind` 字段（"blog" 默认 / "regulation"），
+ * 类型判定：读 submission.json 的 `kind` 字段（"insight" / "regulation"，**必填无默认**），
  * 决定落盘到 apps/insights 还是 apps/regulations。两类共用同一个检查脚本
  * （docs/submission-kit/submitter_check.py），站方不回改内容。
  */
@@ -24,15 +24,15 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, '../..');
-// v863（policy 863 / schema 7）起入口统一为 submit.py check。
-// 包内结构要求 <root>/work/{blog,regulation}/<slug>/，故解压后先归一到 work/ 再跑。
+// v863 起入口统一为 submit.py check（现行 v1567）。
+// 包内结构要求 <root>/work/{insight,regulation}/<slug>/，故解压后先归一到 work/ 再跑。
 const kitDir = path.join(repoRoot, 'docs/submission-kit');
 const checker = path.join(kitDir, 'submit.py');
 
 const TARGETS = {
-  // 包内目录名与 kind 取值仍是 "blog"（v461 投稿包契约，投稿者已按此提交），
-  // 这里只是内部目标表，指向 insights app 的实际路径。
-  blog: {
+  // v1567 起投稿契约把 blog 全线改名为 insight：包内目录 insight/、
+  // submission.json 的 kind 也是 "insight"。这里只映射到 insights app 的实际路径。
+  insight: {
     app: 'insights',
     contentRoot: path.join(repoRoot, 'apps/insights/content'),
     imagesRoot: path.join(repoRoot, 'apps/insights/public/images/insights'),
@@ -84,14 +84,14 @@ execFileSync(python, ['-m', 'zipfile', '-e', absZip, workRoot], { stdio: 'inheri
 
 // ---------------------------------------------------------------- 2. 规则检查
 
-console.log('▶ 运行规则检查（与投稿者自检同一套脚本 v863）');
-// submit.py check 的内容根必须是 blog/ 或 regulation/ 顶层，且 --all 要求
+console.log('▶ 运行规则检查（与投稿者自检同一套脚本 v1567）');
+// submit.py check 的内容根必须是 insight/ 或 regulation/ 顶层，且 --all 要求
 // <root>/<条目>/work 形态；把解压结果整体挪进 work/ 即可同时满足两者。
-// 每篇一个包：<checkRoot>/{blogs,regulations}/<slug>/work/<kind>/<slug>/
-// 不能把所有篇塞进同一个 work/ —— v863 的 S06 按「单包 ≤ 60MB」判，
+// 每篇一个包：<checkRoot>/{insights,regulations}/<slug>/work/<kind>/<slug>/
+// 不能把所有篇塞进同一个 work/ —— v1567 的 S06 按「单包 ≤ 60MB」判，
 // 全包合并会被当成一个 60MB+ 的超大包直接判死。用硬链接建影子树，不复制 240MB。
 const checkRoot = path.join(workRoot, '__check__');
-for (const [packKind, lineDir] of [['blog', 'blogs'], ['regulation', 'regulations']]) {
+for (const [packKind, lineDir] of [['insight', 'insights'], ['regulation', 'regulations']]) {
   const src = path.join(workRoot, packKind);
   if (!fs.existsSync(src)) continue;
   for (const name of fs.readdirSync(src)) {
@@ -146,14 +146,14 @@ console.log(`✓ 规则检查通过（0 error, ${warnings.length} warning）`);
 // ---------------------------------------------------------------- 3. 仓库侧校验
 
 // 包内布局（v1.63 硬切换，只认分类布局，旧 articles/ 不再支持）：
-//   blog/<slug>/        博客，kind 必须 "blog"
+//   insight/<slug>/     洞察，kind 必须 "insight"
 //   regulation/<slug>/  法规，kind 必须 "regulation"
 const layoutDirs = [
-  { dir: 'blog', expected: 'blog' },
+  { dir: 'insight', expected: 'insight' },
   { dir: 'regulation', expected: 'regulation' },
 ];
 if (fs.existsSync(path.join(workRoot, 'articles'))) {
-  console.error('✗ 包内出现旧的 articles/ 布局 —— 已停止支持，请改为 blog/<slug>/ 与 regulation/<slug>/');
+  console.error('✗ 包内出现旧的 articles/ 布局 —— 已停止支持，请改为 insight/<slug>/ 与 regulation/<slug>/');
   process.exit(1);
 }
 const entries = [];
@@ -172,8 +172,8 @@ const items = [];
 for (const { slug, artDir, expected } of entries) {
   const meta = JSON.parse(fs.readFileSync(path.join(artDir, 'submission.json'), 'utf8'));
   const kindVal = String(meta.kind || '').trim().toLowerCase();
-  if (kindVal !== 'blog' && kindVal !== 'regulation') {
-    repoProblems.push(`${slug}: submission.json 的 kind 必须是 "blog" 或 "regulation"（当前 ${JSON.stringify(meta.kind)}）`);
+  if (kindVal !== 'insight' && kindVal !== 'regulation') {
+    repoProblems.push(`${slug}: submission.json 的 kind 必须是 "insight" 或 "regulation"（当前 ${JSON.stringify(meta.kind)}）`);
     continue;
   }
   if (expected && kindVal !== expected) {
@@ -212,7 +212,7 @@ for (const { slug, artDir, expected } of entries) {
   }
 
   // 博客：分类标签必须 48 语言齐（法规用 category 但列表页按服务/机关筛，不需要 Blog.cat_*）
-  if (kind === 'blog') {
+  if (kind === 'insight') {
     const key = 'cat_' + String(meta.category || '').replace(/-/g, '_').replace(/ & /g, '_').replace(/ /g, '_');
     for (const lang of locales) {
       const msg = JSON.parse(fs.readFileSync(path.join(repoRoot, 'apps/insights/messages', `${lang}.json`), 'utf8'));
@@ -273,10 +273,10 @@ for (const it of items) {
       });
     }
     fs.mkdirSync(path.dirname(dst), { recursive: true });
-    // 正文图片路径规范化：投稿者常按旧规矩写 /images/blog/<slug>/，
+    // 正文图片路径规范化（历史兼容）：v1567 之前的投稿包写 /images/blog/<slug>/，
     // 但站上现行约定是 /images/insights/<slug>/（边缘代理、manifest、sitemap 全用它）。
     // 只改路径前缀，不动任何文字。
-    const normalized = kind === 'blog'
+    const normalized = kind === 'insight'
       ? body.split(`/images/blog/${slug}/`).join(`/images/insights/${slug}/`)
       : body;
     fs.writeFileSync(dst, normalized);

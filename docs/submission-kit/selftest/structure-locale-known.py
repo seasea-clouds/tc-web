@@ -8,7 +8,7 @@ import _harness as H                                     # noqa: E402
 
 
 def mutate(work):
-    art = H.article_root(work, "blog")
+    art = H.article_root(work, "insight")
     src = next((art / "content" / "en").glob("*.mdx"))
     dst = art / "content" / "xx"
     dst.mkdir()

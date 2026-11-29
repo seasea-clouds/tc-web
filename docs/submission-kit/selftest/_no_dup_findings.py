@@ -36,7 +36,7 @@ Body paragraph.
 """
 
 META = {
-    "kind": "blog",
+    "kind": "insight",
     "slug": "demo",
     "title": "Demo",
     "excerpt": "Demo excerpt.",
@@ -67,10 +67,10 @@ def build_a(root):
     slug = "demo"
     meta = dict(META)
     meta["slug"] = slug
-    _write(root, "work/blog/%s/submission.json" % slug,
+    _write(root, "work/insight/%s/submission.json" % slug,
            json.dumps(meta, ensure_ascii=False))
     body = (MDX % slug).encode("utf-8")
-    _write(root, "work/blog/%s/content/en/%s.mdx" % (slug, slug),
+    _write(root, "work/insight/%s/content/en/%s.mdx" % (slug, slug),
            body[:20] + b"\xff\xfe" + body[20:])
     _write(root, "work/.DS_Store", b"x")
     _write(root, "work/__MACOSX/._a.mdx", b"x")

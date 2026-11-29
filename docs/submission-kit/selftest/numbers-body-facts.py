@@ -25,7 +25,7 @@ def mutate_interval_missing_middle(work):
 if __name__ == "__main__":
     raise SystemExit(H.main([
         ("P04", mutate_fact_missing,
-         "母版 ≥1000 整数译文缺失", "blog"),
+         "母版 ≥1000 整数译文缺失", "insight"),
         ("P04", mutate_interval_missing_middle,
          "区间枚举漏中间项（6 至 8 只列端点）", "regulation"),
     ]))

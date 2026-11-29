@@ -7,7 +7,7 @@
 A. 纯函数段（`audit`）：用构造词表直接验证四种行为——命中首选形不报、
    命中变体不报、两形并存报混用、命中禁用形报 error、全不出现不报。
    这一段就是「注入缺陷 → 报红」的等价物，且不依赖线上库。
-B. 真实管线段：用 `checker.check` 跑官方尺（template/blog），断言 P74 零
+B. 真实管线段：用 `checker.check` 跑官方尺（template/insight），断言 P74 零
    命中——保证新判据不会把标准尺判红（模型库里没有任何登记，属负向控制）。
 """
 import os
@@ -189,11 +189,11 @@ def main():
     plugins, _ = loader.discover(KIT, tolerant=True)
     ctx = Context(kit_dir=KIT, rules_filter={"P74"},
                   glossary_disabled=True, lexicons={})
-    art_dir = os.path.join(KIT, "template", "blog")
+    art_dir = os.path.join(KIT, "template", "insight")
     findings = [f for f in checker.check(art_dir, ctx=ctx) if f.rule == "P74"]
     good = not findings
     print("  %-4s %-46s findings=%d"
-          % ("OK" if good else "FAIL", "官方尺（template/blog）零命中", len(findings)))
+          % ("OK" if good else "FAIL", "官方尺（template/insight）零命中", len(findings)))
     ok &= good
 
     print("%s：%s" % (os.path.basename(sys.argv[0]),

@@ -27,4 +27,4 @@ def mutate(work):
 
 
 if __name__ == "__main__":
-    raise SystemExit(H.main([("S11", mutate, "fr 标题去掉 Liste de contrôle", "blog", "red", GL)]))
+    raise SystemExit(H.main([("S11", mutate, "fr 标题去掉 Liste de contrôle", "insight", "red", GL)]))

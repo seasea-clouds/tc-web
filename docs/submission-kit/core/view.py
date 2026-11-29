@@ -29,13 +29,13 @@ IMAGE_PATH_RE = re.compile(r"^images/([^/]+)/([^/]+\.webp)$")
 
 
 class ArticleView(object):
-    """单个条目（blog/<slug>/ 或 regulation/<slug>/）的事实视图。"""
+    """单个条目（insight/<slug>/ 或 regulation/<slug>/）的事实视图。"""
 
     __slots__ = ("pkg", "kind_dir", "slug", "tails", "cache")
 
     def __init__(self, pkg, kind_dir, slug, tails):
         self.pkg = pkg
-        self.kind_dir = kind_dir          # "blog" | "regulation"
+        self.kind_dir = kind_dir          # "insight" | "regulation"
         self.slug = slug
         self.tails = sorted(tails)         # 条目内相对路径（已去掉 kind/slug 前缀）
         self.cache = {}
@@ -449,7 +449,7 @@ class PackageView(object):
     # 布局事实
     @property
     def layout(self):
-        """(顶层目录 -> 文件数, 非 blog/regulation 的 key 清单, articles/ 遗留数, 隐藏/垃圾清单)"""
+        """(顶层目录 -> 文件数, 非 insight/regulation 的 key 清单, articles/ 遗留数, 隐藏/垃圾清单)"""
         c = self.cache.get("layout")
         if c is None:
             tops, stray, legacy, junk = {}, [], 0, []
@@ -465,7 +465,7 @@ class PackageView(object):
                 if parts[0] == "articles":
                     legacy += 1
                     continue
-                if parts[0] not in ("blog", "regulation"):
+                if parts[0] not in ("insight", "regulation"):
                     stray.append(n)
                     continue
                 tops[parts[0]] = tops.get(parts[0], 0) + 1
@@ -478,7 +478,7 @@ class PackageView(object):
             groups = {}
             for n in self.keys:
                 parts = n.split("/")
-                if parts[0] not in ("blog", "regulation") or len(parts) < 2:
+                if parts[0] not in ("insight", "regulation") or len(parts) < 2:
                     continue
                 groups.setdefault((parts[0], parts[1]), []).append(
                     "/".join(parts[2:]))

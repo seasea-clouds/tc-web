@@ -84,8 +84,8 @@ def load_pair(path):
 def find_articles(roots, face="translations"):
     """返回 [(名字, {lg: (fm, body)})]；只收真有译文的篇。
 
-    face="translations" 读工作树现值（blogs/<篇>/translations/<lg>.md）；
-    face="work" 读成品包面（blogs/<篇>/work/**/content/<lg>/*.mdx），
+    face="translations" 读工作树现值（insights/<篇>/translations/<lg>.md）；
+    face="work" 读成品包面（insights/<篇>/work/**/content/<lg>/*.mdx），
     与提交字节一致——验收结论以 work 面为准，预扫以 translations 面为准。
     """
     out = []
@@ -374,17 +374,17 @@ def self_collisions(entries, articles):
 
 
 def _default_roots(repo_root):
-    """投稿目录默认口径：扁平布局 submission/{blogs,regulations} 优先。
+    """投稿目录默认口径：扁平布局 submission/{insights,regulations} 优先。
 
-    旧布局（工作区根直接放 blogs/、regulations/）作回退；两者都不存在时
+    旧布局（工作区根直接放 insights/、regulations/）作回退；两者都不存在时
     仍返回扁平布局，由调用方打印「未发现稿件」并拒绝 ACCEPT，不静默给绿。
     """
     base = repo_root or POSTS
-    for pair in (("submission/blogs", "submission/regulations"),
-                 ("blogs", "regulations")):
+    for pair in (("submission/insights", "submission/regulations"),
+                 ("insights", "regulations")):
         if os.path.isdir(os.path.join(base, pair[0].replace("/", os.sep))):
             return list(pair)
-    return ["submission/blogs", "submission/regulations"]
+    return ["submission/insights", "submission/regulations"]
 
 
 def main(argv, repo_root=None, pv=None):

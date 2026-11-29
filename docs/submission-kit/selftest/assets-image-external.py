@@ -11,7 +11,7 @@ def mutate(work):
     import re
     p = H.lang_file(work, "en")
     s = p.read_text(encoding="utf-8")
-    s = re.sub(r"!\[([^\]]*)\]\(/images/blog/[^)]+\)",
+    s = re.sub(r"!\[([^\]]*)\]\(/images/insights/[^)]+\)",
                r"![\1](https://cdn.example.com/x.webp)", s, count=1)
     p.write_text(s, encoding="utf-8", newline="\n")
 

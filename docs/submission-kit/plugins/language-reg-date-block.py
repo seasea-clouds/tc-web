@@ -62,7 +62,10 @@ def run(view, emit):
         yr, dy = pub[:4], pub[8:10]
         if yr not in zb:
             continue
-        day_in_zh = (dy in zb) or (dy.lstrip("0") in zb)
+        # 中文日期用「日/号」，只认日期语境里的日号；裸数字会把「5月」
+        # 误当「5日」，造成整语向系统性假阳（REG283 44 语实测）。
+        day_in_zh = bool(re.search(
+            r"(?<!\d)0?%d\s*(?:日|号|號)" % int(dy), zb))
         ctx = getattr(art.pkg, "ctx", None)
         anchor = (getattr(ctx, "master_lang", None) if ctx else None) or "zh"
         for lg in sorted(art.parsed):

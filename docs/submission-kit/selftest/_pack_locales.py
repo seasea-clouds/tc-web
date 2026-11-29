@@ -33,11 +33,11 @@ def chk(name, ok, detail=""):
 
 
 def make_entry(root, slug="unit-test-slug", drop=(), empty=()):
-    art = os.path.join(root, "blogs", "X", "work", "blog", slug)
+    art = os.path.join(root, "insights", "X", "work", "insight", slug)
     os.makedirs(art, exist_ok=True)
     with io.open(os.path.join(art, "submission.json"), "w",
                  encoding="utf-8", newline="\n") as fh:
-        fh.write(json.dumps({"kind": "blog", "slug": slug,
+        fh.write(json.dumps({"kind": "insight", "slug": slug,
                              "locales": list(LOCALES)}, ensure_ascii=False))
     for lg in LOCALES:
         d = os.path.join(art, "content", lg)

@@ -25,8 +25,8 @@ def mutate(work):
     # 正文里塞一条站内互链（非 CTA）：读者点走就离开本文
     p = H.lang_file(work, "fr")
     H.write_body(p, H.body_of(p).rstrip("\n")
-                 + "\n\nPour aller plus loin, lisez [notre guide](/fr/blog/guide/).\n")
+                 + "\n\nPour aller plus loin, lisez [notre guide](/fr/insight/guide/).\n")
 
 
 if __name__ == "__main__":
-    raise SystemExit(H.main([("WR02", mutate, "fr 正文加站内互链", "blog", "red", GL)]))
+    raise SystemExit(H.main([("WR02", mutate, "fr 正文加站内互链", "insight", "red", GL)]))

@@ -41,4 +41,4 @@ def mutate(work):
 
 
 if __name__ == "__main__":
-    raise SystemExit(H.main([("WR05", mutate, "fr 题录删到 2 条", "blog", "red", GL)]))
+    raise SystemExit(H.main([("WR05", mutate, "fr 题录删到 2 条", "insight", "red", GL)]))

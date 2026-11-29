@@ -13,7 +13,7 @@ A. 纯函数段（`audit`）：构造词表 + 母版文本，验证两条口径�
    「多出来的用量 ≈ 缺失量」的等量代换，次数越小容差与信号越同量级（全库
    635 条告警里 598 条是「放行 1 次」的小计数巧合），必须静默。
    这一段就是「注入缺陷 → 报红」的等价物，不依赖线上库。
-B. 真实管线段：用 `checker.check` 跑官方尺（template/blog），断言 P75 零
+B. 真实管线段：用 `checker.check` 跑官方尺（template/insight），断言 P75 零
    命中——新判据不许把标准尺判红。
 """
 import importlib.util
@@ -143,7 +143,7 @@ def part_a():
 def part_b():
     ok = True
     loader.discover(KIT, tolerant=True)
-    for name in ("blog", "regulation"):
+    for name in ("insight", "regulation"):
         path = os.path.join(KIT, "template", name)
         if not os.path.isdir(path):
             continue

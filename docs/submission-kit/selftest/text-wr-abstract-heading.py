@@ -30,4 +30,4 @@ def mutate(work):
 
 
 if __name__ == "__main__":
-    raise SystemExit(H.main([("WR04", mutate, "fr 加抽象小节标题", "blog", "red", GL)]))
+    raise SystemExit(H.main([("WR04", mutate, "fr 加抽象小节标题", "insight", "red", GL)]))

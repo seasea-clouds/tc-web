@@ -21,6 +21,8 @@ def _check_negative_controls():
         ('el "pago por internet"', "es", 0),
         ('casa"coche', "es", 1),
         ("d'ús de la plataforma", "ca", 0),
+        # v2（REG298）：希腊语省音撇号是正字法，不是英文直引号
+        ("καθ' όλη τη διάρκεια", "el", 0),
     ]
     for text, lg, want in cases:
         got = len(mod._ascii_quote_hits(text, lg))

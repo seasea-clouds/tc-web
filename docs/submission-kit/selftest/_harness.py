@@ -7,7 +7,7 @@
 
 约定：
   * 不在 core/ 下，不参与 check，不被 loader 装载（文件名以 _ 开头）。
-  * 只读官方尺 template/{blog,regulation}，绝不读 submission/ 成品。
+  * 只读官方尺 template/{insight,regulation}，绝不读 submission/ 成品。
   * 副本落在 <tmp>/selftest-<pid>-<n>/，跑完归档（删除即移动）。
 """
 from __future__ import annotations
@@ -26,7 +26,7 @@ from core import checker                                    # noqa: E402
 from core import deps as _deps                              # noqa: E402
 from core.model import Context                              # noqa: E402
 
-FIXTURES = {"blog": KIT / "template" / "blog",
+FIXTURES = {"insight": KIT / "template" / "insight",
             "regulation": KIT / "template" / "regulation"}
 _SEQ = [0]
 
@@ -42,7 +42,7 @@ def tmp_root():
     return KIT.parent / "tmp"
 
 
-def article_root(work, kind="blog"):
+def article_root(work, kind="insight"):
     """返回 <work>/<kind>/<slug> 路径；官方尺每类恰一条。"""
     base = Path(work) / kind
     subs = [p for p in sorted(base.iterdir()) if p.is_dir()]
@@ -51,7 +51,7 @@ def article_root(work, kind="blog"):
     return subs[0]
 
 
-def lang_file(work, lang, kind="blog"):
+def lang_file(work, lang, kind="insight"):
     """返回 <work>/<kind>/<slug>/content/<lang>/<slug>.mdx。"""
     art = article_root(work, kind)
     return next((art / "content" / lang).glob("*.mdx"))
@@ -140,12 +140,12 @@ def copy_fm_block(dst_path, key, src_path):
 DELETE = object()
 
 
-def sub_json(work, kind="blog"):
+def sub_json(work, kind="insight"):
     """返回条目根的 submission.json 路径。"""
     return article_root(work, kind) / "submission.json"
 
 
-def patch_json(work, key, value, kind="blog"):
+def patch_json(work, key, value, kind="insight"):
     """改/删 submission.json 的一个键；value 传 DELETE 表示删除该键。"""
     import json
     p = sub_json(work, kind)
@@ -396,10 +396,10 @@ def main(cases, quiet=False):
     for case in cases:
         rule, mutate, desc = case[0], case[1], case[2]
         total += 1
-        # 第 4 项可显式指定官方尺类别（R 族默认 regulation，其余 blog）；
+        # 第 4 项可显式指定官方尺类别（R 族默认 regulation，其余 insight）；
         # P62/P65 这类「编号属 P 族、语义属法规线」的判据必须显式传。
         kind = (case[3] if len(case) > 3
-                else ("regulation" if rule.startswith("R") else "blog"))
+                else ("regulation" if rule.startswith("R") else "insight"))
         mode = case[4] if len(case) > 4 else "red"
         # 第 6 项可传隔离术语夹具（dict）：契约类判据的自检必须自带 spec——
         # 共享库 937 条契约按篇/语向绑定，官方尺上没有对应锚点，臂在共享库上

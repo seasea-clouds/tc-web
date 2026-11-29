@@ -125,11 +125,11 @@ def main():
     # ⑤ pack --root 校验：正反例与修复指引
     vbase = os.path.join(base, "root-guard")
     good = os.path.join(vbase, "submission")
-    for line in ("blogs", "regulations"):
+    for line in ("insights", "regulations"):
         os.makedirs(os.path.join(good, line), exist_ok=True)
     proj = os.path.join(vbase, "project-root")
     os.makedirs(os.path.join(proj, ".git"), exist_ok=True)
-    for line in ("blogs", "regulations"):
+    for line in ("insights", "regulations"):
         os.makedirs(os.path.join(proj, "submission", line), exist_ok=True)
     empty = os.path.join(vbase, "empty-dir")
     os.makedirs(empty, exist_ok=True)
@@ -142,7 +142,7 @@ def main():
     ok5 = (ok_good is True and msg_good == ""
            and ok_proj is False and "项目根" in msg_proj
            and "--root=" in msg_proj and msg_proj.rstrip().endswith("submission")
-           and ok_empty is False and "既没有 blogs/" in msg_empty
+           and ok_empty is False and "既没有 insights/" in msg_empty
            and ok_missing is False and "不存在" in msg_missing)
     print("  %-4s %-26s 合法通过=%s 项目根拒=%s 空目录拒=%s 不存在拒=%s"
           % ("OK" if ok5 else "FAIL", "⑤ pack --root 校验",

@@ -80,7 +80,7 @@ def reach(fam, corp, concept, pair):
                  if isinstance(cell, dict) and cell.get("mode") == "check"
                  and ((fam.get(pair) or {}).get(lg) or {}).get("mode") == "check"]
         rows.append(dict(kind="REG" if os.sep + "regulations" + os.sep in pkg
-                         else "BLOG",
+                         else "INSIGHT",
                          pkg=pkg.split(os.sep)[-1],
                          na=na, nb=nb, both=both, langs=len(langs),
                          attr=na >= MIN_ATTR and nb >= MIN_ATTR,
@@ -113,11 +113,11 @@ def main():
             continue
         langs = max(r["langs"] for r in live)
         cells = sum(r["langs"] for r in live)
-        print("  %-5s/%-5s 共存 %2d 篇 → 射程 %2d 篇（REG %d / BLOG %d）"
+        print("  %-5s/%-5s 共存 %2d 篇 → 射程 %2d 篇（REG %d / INSIGHT %d）"
               "× 可判语向 %d ≈ **%d 格**"
               % (concept, pair, len(rows), len(live),
                  len([r for r in live if r["kind"] == "REG"]),
-                 len([r for r in live if r["kind"] == "BLOG"]), langs, cells))
+                 len([r for r in live if r["kind"] == "INSIGHT"]), langs, cells))
         for r in sorted(live, key=lambda x: -(x["na"] + x["nb"]))[:4]:
             gates = " ".join(g for g, ok in (("计数闸", r["attr"]),
                                              ("块级闸", r["block"])) if ok)

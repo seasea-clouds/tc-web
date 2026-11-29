@@ -9,7 +9,7 @@ import _harness as H                                     # noqa: E402
 
 def mutate(work):
     # 在包内放一份文章级词形表：与术语库形成双份契约
-    root = H.article_root(work, "blog")
+    root = H.article_root(work, "insight")
     d = root / "pipeline"
     d.mkdir(parents=True, exist_ok=True)
     (d / "glossary.json").write_text('{"bonded": "保税"}\n', encoding="utf-8",

@@ -5,7 +5,7 @@
 | 文档 | 讲什么 |
 |---|---|
 | 根 `README.md` | 总入口：两条写作路线、法规选题范围、内容纪律、审校与汇报格式 |
-| `reference/README.md` | 领任务/队列命令、逐语审校口径 R1–R13 |
+| `reference/README.md` | 领任务/队列命令、逐语审校口径 R1–R44 |
 | 本文件 | 投稿工具的命令、判据归属、治理与封签 |
 
 `README.md` 属框架层（SEALED），**只许维护者修改并重签**；编写者的建议写在
@@ -37,20 +37,20 @@ Python 3.9+ 与 **PyYAML**（`"<你的python>" -m pip install pyyaml`）为必�
 
 ```bash
 # ① 起手：条目落进投稿目录对应线，默认只留 zh 母版（--tmp 必填）
-python submission-kit/submit.py start blog --slug=<slug> --root=submission \
+python submission-kit/submit.py start insight --slug=<slug> --root=submission \
        --title="中文标题" --tmp tmp
 python submission-kit/submit.py start regulation --slug=<slug> --root=submission \
        --entry-name=REG<n>-<slug> --title="中文标题" \
        --published-at=2026-11-01 --effective-at=2027-01-01 --tmp tmp
 
 # ② 编写：zh 母版定稿 → 审核预览 → 过审后逐语落稿
-python submission-kit/submit.py preview submission/blogs/<条目名>/
+python submission-kit/submit.py preview submission/insights/<条目名>/
 #   过审前不进入翻译；过审后写 work/<kind>/<slug>/content/<lang>/<slug>.mdx
 
 # ③ 检查指定单篇（默认，zh + 47 译语）
-python submission-kit/submit.py check submission/blogs/<条目名>/ --tmp tmp
+python submission-kit/submit.py check submission/insights/<条目名>/ --tmp tmp
 
-# ④ 机检 PASS 后做逐语人工审计，两轮逐语直读（口径 R1–R13）
+# ④ 机检 PASS 后做逐语人工审计，两轮逐语直读（口径 R1–R44）
 python submission-kit/submit.py tools audit_prep \
        --entry <条目根> --out <tmp根>/<编号>/audit
 
@@ -65,7 +65,7 @@ python submission-kit/submit.py pack --root=submission --tmp tmp
 须成对给 `--title-en`/`--excerpt-en`，且 title/excerpt 与 en frontmatter 逐字
 一致（M09）；不含 zh 直接 rc=2。
 
-**条目根白名单**：博客/法规条目根只允许 `work/` 与 `preview_zh.html`；`check`
+**条目根白名单**：洞察/法规条目根只允许 `work/` 与 `preview_zh.html`；`check`
 清点后发现白名单外文件即移出（走 stderr 与 `--json.purged`），`--keep-extras`
 可整体停用。点开头的文件/目录（`.git`、`.gitignore`、`.DS_Store`）永不参与清场。
 
@@ -80,7 +80,7 @@ python submission-kit/submit.py pack --root=submission --tmp tmp
 - 工具包只解析自身位置（`KIT` = `submit.py` 所在目录）；项目与内容路径一律显式
   传入，不读 cwd 推断、不向父目录搜索。工具包可解包到任意目录。
 - `start --root=<dir>` / `pack --root=<dir>` 必填；`<dir>` 必须是**投稿目录**
-  （其下直接含 `blogs/` 或 `regulations/`），传项目根或工具包内部 rc=2。
+  （其下直接含 `insights/` 或 `regulations/`），传项目根或工具包内部 rc=2。
 - `check <path>` 的位置参数即路径（线根、`work` 根或单篇）；默认只查该单篇，
   全库须显式 `--all` 并确认（非交互加 `--yes`）。
 - `doctor [--root=<dir>]` 缺省只扫工具包自身；`--fix-longpaths`（Windows，需管理员）。
@@ -162,7 +162,7 @@ python submit.py integrity --restore                    # 无 git 时用 sealed.
 | 对框架/文档的建议（暂不能机检） | 本目录 `FEEDBACK.md` | 维护者重签前读取并决定采纳 |
 
 禁止只改本篇稿件了事：同类缺陷会复发。确实无法机检的语义结论写进契约
-`options.note` 或 `reference/README.md` 的 R1–R13 口径。契约锚点必须绑定本篇
+`options.note` 或 `reference/README.md` 的 R1–R44 口径。契约锚点必须绑定本篇
 独有整句，不能用泛化概念词。逐语审计材料由 `tools/audit_prep.py` 生成（只读、
 不判分、不改稿）。
 
@@ -200,7 +200,7 @@ rules adopt --yes                                             # 仅注册表缺�
 plugin list|verify|enable|disable|report
 
 # 打包与运维
-pack --root=<dir> [--only=blog|regulation] [--slug=...] [--kit-only] --tmp tmp
+pack --root=<dir> [--only=insight|regulation] [--slug=...] [--kit-only] --tmp tmp
 tools integrity_seal keygen|sign|verify|status
 hooks install
 version
@@ -218,7 +218,7 @@ version
 
 `pack --root=<投稿目录>` 一次产出双包，落 `<root>/dist/`。
 
-- **全文档包** `submission-<yyyymmdd>-rN.zip`：顶层只 `blog/` + `regulation/`。
+- **全文档包** `submission-<yyyymmdd>-rN.zip`：顶层只 `insight/` + `regulation/`。
   **只收 48 语实际文件完整且非空的条目**（`content/<lang>/<slug>.mdx`），
   不采信 `submission.json.locales` 声明；半成品进 `manifest.skipped`，
   `--strict` 则中止。内容机检不在打包环节跑，由编写人打包前自行 `check`。
@@ -229,7 +229,7 @@ version
 - `dist/` 只允许两类 zip 各留最新 5 份 + `manifest.json`，其余一律归档到
   `<tmp>/待删除/dist-stale-*`；`--out` 只接受 `submission-YYYYMMDD-rN.zip`。
 
-`template/{blog,regulation}/` 是唯一内容资产根：每线一篇 48 语齐全的合格样例，
+`template/{insight,regulation}/` 是唯一内容资产根：每线一篇 48 语齐全的合格样例，
 兼作官方尺（`check template` 判绿）与起手模板（复制后裁语言、逐字段改写）。
 
 **文章配图文件名**须有意义、kebab-case（≥2 段、≥8 字符）、描述画面内容；
@@ -242,7 +242,7 @@ version
 
 `PASS` = 「本次已执行的规则未发现 error」，**不等于语义终审**。术语语义错配、
 译文事实核验、母版过审仍靠人工；两轮逐语直读（修复后再通读一遍）不可由机检
-替代，口径见 `reference/README.md` 的 R1–R13。
+替代，口径见 `reference/README.md` 的 R1–R44。
 
 - **C01** = 检查器本身有问题（库读不出、配置错、插件加载/运行失败）：结果行
   `ERROR`、rc=2，不会出现 PASS。
@@ -361,5 +361,5 @@ sha 不符 → 归档。维护者模式跳过自愈。清单验签失败直接�
 | 词表分类、收录判据 | `plugins/_lexicon.py` 头部 |
 | 工具量什么、阈值怎么读 | `tools/<工具>.py` docstring |
 | 三类归属、射程原则、变更分级、封签设计 | 本文件对应节 |
-| 逐语审校口径（R1–R13） | `reference/README.md` |
+| 逐语审校口径（R1–R44） | `reference/README.md` |
 | **对框架/文档的建议、改进意见** | **`FEEDBACK.md`**（编写者可写） |

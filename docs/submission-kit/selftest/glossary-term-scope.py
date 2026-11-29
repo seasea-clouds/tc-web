@@ -33,4 +33,4 @@ def mutate(work):
 
 
 if __name__ == "__main__":
-    raise SystemExit(H.main([("S14", mutate, "fr 删一个小节，块数不足", "blog", "red", GL)]))
+    raise SystemExit(H.main([("S14", mutate, "fr 删一个小节，块数不足", "insight", "red", GL)]))

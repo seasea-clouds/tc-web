@@ -9,7 +9,7 @@ RULE = "I08"
 RULES = [RULE]
 PHASE = 80
 CATEGORY = "assets"
-APPLIES_TO = ["blog", "regulation"]
+APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["parsed"]
 SEVERITY = "error"
 ENABLED = True
@@ -31,7 +31,7 @@ def run(view, emit):
             for i, ln in enumerate(art.body(lg).split("\n"), 1):
                 for m in re.finditer(r"!\[([^\]]*)\]\(([^)\s]+)", ln):
                     alt, url = m.group(1), m.group(2)
-                    mm = re.match(r"^/images/blog/%s/([^/]+\.webp)$"
+                    mm = re.match(r"^/images/insights/%s/([^/]+\.webp)$"
                                   % re.escape(art.slug), url)
                     if not mm:
                         continue

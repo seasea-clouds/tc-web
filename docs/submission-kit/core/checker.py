@@ -63,9 +63,9 @@ def plugins_for(ctx):
 def resolve_check_root(path):
     """把「条目根」解析为可直接交给 check() 的内容根，返回 (path, note)。
 
-    `preview` 传条目根，而 `check` 传同一路径会因 work/ 不是 blog/ 或
+    `preview` 传条目根，而 `check` 传同一路径会因 work/ 不是 insight/ 或
     regulation/ 顶层而刷出整屏 S01。这里在 CLI 层做一次**显式**归一化：
-    仅当 <path>/work 下确实存在 blog/ 或 regulation/ 时才改写；
+    仅当 <path>/work 下确实存在 insight/ 或 regulation/ 时才改写；
     S01 判据本身不放宽，--all 投稿目录、template/ 官方尺与任意非法
     目录一律原样放行，继续由内核判据出声。
 
@@ -73,16 +73,16 @@ def resolve_check_root(path):
     """
     if not path or not os.path.isdir(path):
         return path, ""
-    if os.path.isdir(os.path.join(path, "blog")) or \
+    if os.path.isdir(os.path.join(path, "insight")) or \
             os.path.isdir(os.path.join(path, "regulation")):
         return path, ""        # 已是内容根形状，不误改写
     work = os.path.join(path, "work")
     if not os.path.isdir(work):
         return path, ""
     if not any(os.path.isdir(os.path.join(work, k))
-               for k in ("blog", "regulation")):
+               for k in ("insight", "regulation")):
         return path, ""
-    return work, "条目根已归一化到 work/（check 顶层需为 blog/ 或 regulation/）"
+    return work, "条目根已归一化到 work/（check 顶层需为 insight/ 或 regulation/）"
 
 
 def purge_entry_extras(root, whitelist=ENTRY_WHITELIST):
@@ -182,7 +182,7 @@ def check(path, glossary=None, ctx=None):
     # 这两条规则各被报了**两遍**，原因是 core 与插件各有一份同名判定。
     # 同一问题报两遍不只是噪音，它会让 `--json` 消费方按条数统计缺陷时虚高。
 
-    # --- 顶层结构（v1.63 硬切换：只认 blog/ 与 regulation/）
+    # --- 顶层结构（v1.63 硬切换：只认 insight/ 与 regulation/）
     #   I14：一次遍历完成分组，不再对每篇文章全量滤一遍 files（O(A×F) → O(F)）
     articles = {}
     for n in files:
@@ -193,7 +193,7 @@ def check(path, glossary=None, ctx=None):
         if any(part.startswith(".") for part in n.split("/")):
             continue
         parts = n.split("/")
-        if parts[0] not in ("blog", "regulation"):
+        if parts[0] not in ("insight", "regulation"):
             # 旧 articles/ 布局与顶层裸文件都由 plugins/structure-top-layout.py
             # （S01）报，含「旧布局按整包汇总一次」的特殊口径；这里只排除分组。
             continue
@@ -268,17 +268,17 @@ def _discover_works(root):
     """--all（v1.68）：<root>/<条目>/work 全部投稿目录，博客/法规同一口径。
 
     支持两种传入形态（2026-11-07 投稿目录定稿）：
-    - 线目录：blogs/ 或 regulations/（其下 <条目>/work）；
-    - 投稿目录：其下同时有 blogs/ 与 regulations/ 两条线，一次全收。
+    - 线目录：insights/ 或 regulations/（其下 <条目>/work）；
+    - 投稿目录：其下同时有 insights/ 与 regulations/ 两条线，一次全收。
     root 本身是 work 目录时只跑它（允许 --all 收窄到单篇）。
-    不递归更深：`work/` 里是 blog|regulation/<slug>，不会再有 work。
+    不递归更深：`work/` 里是 insight|regulation/<slug>，不会再有 work。
     """
     root = os.path.abspath(root)
     if os.path.basename(root) == "work":
         return [root]
     works = _works_one_level(root)
     if not works:
-        for line in ("blogs", "regulations"):
+        for line in ("insights", "regulations"):
             d = os.path.join(root, line)
             if os.path.isdir(d):
                 works.extend(_works_one_level(d))

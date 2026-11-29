@@ -8,7 +8,7 @@ import _harness as H                                     # noqa: E402
 
 
 def mutate(work):
-    art = H.article_root(work, "blog")
+    art = H.article_root(work, "insight")
     (art / "notes.txt").write_text("草稿\n", encoding="utf-8")
 
 

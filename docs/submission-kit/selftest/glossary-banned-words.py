@@ -27,4 +27,4 @@ def mutate(work):
 
 
 if __name__ == "__main__":
-    raise SystemExit(H.main([("P43", mutate, "fr 正文出现禁用译法", "blog", "red", GL)]))
+    raise SystemExit(H.main([("P43", mutate, "fr 正文出现禁用译法", "insight", "red", GL)]))

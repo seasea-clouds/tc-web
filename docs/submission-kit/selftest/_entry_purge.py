@@ -36,7 +36,7 @@ def main():
     root = tmp / ("purge-%d" % os.getpid())
     if root.exists():
         shutil.rmtree(root, ignore_errors=True)
-    work = root / "work" / "blog" / "probe"
+    work = root / "work" / "insight" / "probe"
     work.mkdir(parents=True)
     (root / "sources.md").write_text("原始资料\n", encoding="utf-8")
     (root / "preview_zh.html").write_text("<html></html>", encoding="utf-8")

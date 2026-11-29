@@ -71,7 +71,7 @@ def check_neighbor_contamination(view, parsed, slug, add):
     策略库 lexicons 表（neighbor），入表门槛（源语向有命中 / 禁用语向存量 0 命中 /
     整词边界 / 同源共用词不收）与实测分母写在模块 docstring。
 
-    D4 实证（2026-11-10，wb-blog-2）：no 稿 15 处 `beløb` 机检全绿，
+    D4 实证（2026-11-10，wb-insight-2）：no 稿 15 处 `beløb` 机检全绿，
     全库其余 49 份 no 稿 0 处；此前只能靠逐篇人工横向比对发现。落库时
     no/beløb 已由 `banned:no-danish-belob` 契约管，本判据不重复登记该形，
     改为一次性覆盖 da↔no / hr↔sr / id↔ms / cs↔sk 四对共 9 条词形。

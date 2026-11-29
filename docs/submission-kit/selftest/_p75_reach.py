@@ -42,7 +42,7 @@ def _root():
 
 
 def _pkg(root, name, zh, langs=("de",)):
-    base = os.path.join(root, "submission", "blogs", name, "work", "blog",
+    base = os.path.join(root, "submission", "insights", name, "work", "insight",
                         name, "content")
     for lg in ("zh",) + tuple(langs):
         d = os.path.join(base, lg)

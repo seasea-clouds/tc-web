@@ -19,7 +19,7 @@ RULE = "P81"
 RULES = [RULE]
 PHASE = 60
 CATEGORY = "language"
-APPLIES_TO = ["blog", "regulation"]
+APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["parsed"]
 SEVERITY = "error"
 ENABLED = True
@@ -35,12 +35,16 @@ RATIONALE = {
                     "整族放行；ca/fr/it 拉丁语向撇号 d'ús / l'emploi 同样放行。"
                     "LOW9（„ 低开引号）存在性判定已撤除：REG89 实测 af/az/da/fi/"
                     "cs/sk/sl/sq 等多语成对内平衡使用 „…“ / „…”，是统一本地"
-                    "形制，存在即红会整片误报；开闭错配归 P60、跨族错配归 P63。",
+                    "形制，存在即红会整片误报；开闭错配归 P60、跨族错配归 P63。"
+                    "v2（REG298 回流）：el 的 `καθ' όλη` / `απ' όλη` 是希腊语"
+                    "省音撇号（orthographic apostrophe），不是英文直引号；"
+                    "把 el 并入原生撇号族，避免把正字法撇号误判为串稿。",
 }
 
 # 本语正字法原生使用 ASCII 撇号的 scripted 语向（白俄罗斯/乌克兰语撇号
-# 是构词成分，如 суб'ект / об'єкт）；这些语向的 `'` 不判为英文残留。
-_APOSTROPHE_NATIVE = {"be", "uk"}
+# 是构词成分，如 суб'ект / об'єкт；希腊语 καθ' όλη 是省音撇号）；
+# 这些语向的 `'` 不判为英文残留。
+_APOSTROPHE_NATIVE = {"be", "uk", "el"}
 
 _LINK_RE = re.compile(r"!?\[[^\]]*\]\([^)]*\)")
 _ASCII_LETTER = re.compile(r"[A-Za-z]")

@@ -6,9 +6,9 @@
 R23_KNOWN_URL_DRIFT 登记的两处已交付存量漂移降 warning（修稿后删登记）。
 """
 import re
+from datetime import datetime
 
 from plugins._lexicon import phrase_block
-from core.textutil import _valid_iso_date as valid_iso_date
 
 RULE = "R23"
 RULES = [RULE]
@@ -28,13 +28,26 @@ RATIONALE = {
                     "与题录相差一天（发布日期 vs 上网日期）。字段成对比较、文号按去标点"
                     "归一（亚美尼亚 ։ 、其他语 ․/。 都属正字法，逐字比会把正确译文判红）。"
                     "R23_KNOWN_URL_DRIFT 是显式登记的两处已交付漂移（REG8/id、REG9/sk），"
-                    "降 warning 待稿件侧对齐后删登记——不追溯已过审成品，但新漂移一律 error。",
+                    "降 warning 待稿件侧对齐后删登记——不追溯已过审成品，但新漂移一律 error。"
+                    "REG313 回流：法规 frontmatter 日期与 M04 同步放宽到 1800 下界，"
+                    "容纳 1997 年发布的现行有效国务院令；仍用 strptime 验真、绝对区间可复现。",
 }
 
 _PAIRS = (("docNumber", "doc_number"), ("issuer", "issuer"),
           ("publishedAt", "published_at"), ("effectiveAt", "effective_at"),
           ("status", "status"), ("category", "category"),
           ("sourceUrl", "source_url"))
+
+
+def _valid_reg_date(s):
+    """法规线日期：真实日历 + 1800-01-01..2100-12-31（与 M04 REG313 回流同步）。"""
+    if not re.match(r"^\d{4}-\d{2}-\d{2}$", str(s or "").strip()):
+        return False
+    try:
+        d = datetime.strptime(str(s).strip(), "%Y-%m-%d").date()
+    except ValueError:
+        return False
+    return 1800 <= d.year <= 2100
 
 
 def _norm_doc(x):
@@ -89,7 +102,7 @@ def run(view, emit):
                              "%s 与 submission.%s 不一致（%r / %r）"
                              % (fk, sk, fv[:60], sv[:60]))
                 if fk in ("published_at", "effective_at") \
-                        and not valid_iso_date(fv):
+                        and not _valid_reg_date(fv):
                     emit(RULE, "error", "%s/%s" % (lg, art.slug),
                          "frontmatter %s 不是合法日期: %r" % (fk, fv))
                 if fk == "source_url" and not re.match(r"^https?://[^\s]+$", fv):

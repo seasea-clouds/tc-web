@@ -8,7 +8,7 @@ import _harness as H                                     # noqa: E402
 
 
 def mutate(work):
-    art = H.article_root(work, "blog")
+    art = H.article_root(work, "insight")
     payload = bytearray(10)
     payload[4:7] = (799).to_bytes(3, "little")
     payload[7:10] = (599).to_bytes(3, "little")

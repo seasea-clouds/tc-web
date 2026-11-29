@@ -8,7 +8,7 @@ import _harness as H                                     # noqa: E402
 
 
 def mutate(work):
-    art = H.article_root(work, "blog")
+    art = H.article_root(work, "insight")
     p = next((art / "content" / "en").glob("*.mdx"))
     p.rename(p.with_name(p.stem + "-v2.mdx"))
 

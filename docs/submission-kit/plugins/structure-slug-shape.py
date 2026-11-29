@@ -10,7 +10,7 @@ RULE = "S13"
 RULES = [RULE]
 PHASE = 10
 CATEGORY = "structure"
-APPLIES_TO = ["blog", "regulation"]
+APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["articles"]
 SEVERITY = "error"
 ENABLED = True
@@ -22,7 +22,7 @@ RATIONALE = {
     RULE: "v2.13 实测（C1 归档前演练）：SPEC 里的 slug 形状此前只有常量没有调用，"
           "把 submission.json/B01 的 slug 改成大写单字符仍 PASS——形状判据形同虚设。"
           "修法是在条目入口无条件执行 SLUG_RE + 最短 3 字符；上限不判，因为"
-          "submission/blogs/ 下已有 3 条已交付条目 slug 超过 60 字符，加判会误伤成品。",
+          "submission/insights/ 下已有 3 条已交付条目 slug 超过 60 字符，加判会误伤成品。",
 }
 
 

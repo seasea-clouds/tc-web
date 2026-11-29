@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """投稿工具 —— 起手 / 编写检查 / 打包全流程唯一入口。
 
-    submit.py start blog|regulation --slug=<slug> --root=<投稿目录> [--entry-name=<名>] [--langs=zh]
+    submit.py start insight|regulation --slug=<slug> --root=<投稿目录> [--entry-name=<名>] [--langs=zh]
     submit.py check <path> [--json] [--jobs=N] [--no-parity]
     submit.py check <投稿目录根> --all [--yes] [--jobs=N]   # 全库扫描，须确认
     submit.py glossary list|get|add|update|delete|audit|export|import|diff|resolve
@@ -11,7 +11,7 @@
     submit.py rules [--verbose] [--json]
     submit.py preview <path> [--out=<file>]
     submit.py doctor [--root=<dir>] | hygiene | clean --apply
-    submit.py pack --root=<投稿目录> [--only=blog|regulation] | version
+    submit.py pack --root=<投稿目录> [--only=insight|regulation] | version
 
 写作／法规会话只允许通过本入口做内容检查与策略库增删改查。
 单次调用开始时一次性载入不可变 PolicyView；插件按内容 hash 热加载；
@@ -243,18 +243,18 @@ def cmd_check(args):
     display_path = path      # JSON 的 package 名与标题始终用用户给的条目名
 
     # 防误触（2026-11-17）：check 默认只查 <path> 指定的单篇（中文+译文）。
-    # 若 <path> 看着像投稿目录根（同时含 blogs/ 与 regulations/）却没带 --all，
+    # 若 <path> 看着像投稿目录根（同时含 insights/ 与 regulations/）却没带 --all，
     # 说明编写者多半忘了开关——明确提示，而不是把根目录当成一个包去跑、刷 F10。
     path_abs = os.path.abspath(path)
-    looks_like_root = (os.path.isdir(os.path.join(path_abs, "blogs"))
+    looks_like_root = (os.path.isdir(os.path.join(path_abs, "insights"))
                        and os.path.isdir(os.path.join(path_abs, "regulations")))
     if looks_like_root and not args.scan_all:
         return _die(
-            "[提示] %s 是投稿目录根（含 blogs/ 与 regulations/），"
+            "[提示] %s 是投稿目录根（含 insights/ 与 regulations/），"
             "但 check 默认只检查指定的单篇。\n"
             "  · 全库扫描（很耗时，134 篇约 20 分钟）："
             "check %s --all --yes\n"
-            "  · 只查某篇：check <该条目路径>，如 check %s/blogs/<条目名>/"
+            "  · 只查某篇：check <该条目路径>，如 check %s/insights/<条目名>/"
             % (_rel(path), _rel(path), _rel(path)))
 
     # 全库扫描要有显式确认：--yes 或交互终端输入 y。防止误触一次跑满 20 分钟。
@@ -1238,7 +1238,7 @@ def _template_contract_check():
     缺项进 doctor problems（rc=2），防止「没人注意时悄悄腐化」。
     """
     problems = []
-    for kind, marker in (("blog", "/zh/packages/"),
+    for kind, marker in (("insight", "/zh/packages/"),
                          ("regulation", "<!-- original -->")):
         tdir = os.path.join(KIT, "template", kind)
         if not os.path.isdir(tdir):
@@ -1259,18 +1259,18 @@ def _template_contract_check():
         if marker not in s:
             problems.append("template 契约自足：%s zh 样例缺 %s"
                             % (kind, marker))
-        if kind == "blog":
-            if not re.search(r"(?m)^!\[.+\]\(/images/blog/", s):
-                problems.append("template 契约自足：blog zh 样例缺图片引用行")
+        if kind == "insight":
+            if not re.search(r"(?m)^!\[.+\]\(/images/insights/", s):
+                problems.append("template 契约自足：insight zh 样例缺图片引用行")
             ref_seg = re.search(r"(?ms)^references:.*?(?=^---)", s)
             n_refs = len(re.findall(r"(?m)^\s+-\s+title:", ref_seg.group(0))) \
                 if ref_seg else 0
             if n_refs < 3:
-                problems.append("template 契约自足：blog zh 样例 references "
+                problems.append("template 契约自足：insight zh 样例 references "
                                 "仅 %d 条（须 ≥3）" % n_refs)
             if not os.path.isfile(os.path.join(tdir, samples[0], "images",
                                                samples[0], "cover.webp")):
-                problems.append("template 契约自足：blog 样例缺 cover.webp")
+                problems.append("template 契约自足：insight 样例缺 cover.webp")
         else:
             body = s.split("<!-- original -->", 1)
             if len(body) < 2 or not body[0].strip() or not body[1].strip():
@@ -1414,7 +1414,7 @@ def _fm_value(path, key):
 def cmd_start(args):
     """起手：从 template/<kind>/ 的样例条目生成新骨架。
 
-    生成 <root>/<blogs|regulations>/<条目名>/work/<kind>/<slug>/——条目直接落进
+    生成 <root>/<insights|regulations>/<条目名>/work/<kind>/<slug>/——条目直接落进
     投稿目录的对应线（2026-11-07 定稿：投稿目录是唯一传入的根，所有内容都在
     里面产生）。条目名默认＝slug；法规线的 REG<n>- 前缀用 --entry-name 给出。
     **中文是母版语言**：默认只保留 zh，其余
@@ -1451,7 +1451,7 @@ def cmd_start(args):
         return _die("template/%s 下没有样例条目" % kind)
     old = samples[0]
     if not args.root:
-        return _die("--root 必填：请显式传入投稿目录（其下自动建 blogs/ 或 "
+        return _die("--root 必填：请显式传入投稿目录（其下自动建 insights/ 或 "
                     "regulations/，如 --root=submission）")
     entry_name = (getattr(args, "entry_name", None) or slug).strip()
     if not re.match(r"^[A-Za-z0-9][A-Za-z0-9._-]*$", entry_name) \
@@ -1459,7 +1459,7 @@ def cmd_start(args):
         return _die("--entry-name 只允许字母/数字/点/下划线/连字符（当前 %r）"
                     % entry_name)
     base = os.path.abspath(args.root)
-    line = "blogs" if kind == "blog" else "regulations"
+    line = "insights" if kind == "insight" else "regulations"
     entry_root = os.path.join(base, line, entry_name)
     work = os.path.join(entry_root, "work", kind, slug)
     if os.path.exists(work) and not args.force:
@@ -1507,7 +1507,7 @@ def cmd_start(args):
     for k in ("title", "excerpt"):
         meta[k] = picked[k] or _fm_value(src_path, k) or meta.get(k, "")
     today = datetime.date.today().isoformat()
-    if kind == "blog":
+    if kind == "insight":
         meta["date"] = args.date or today
     else:
         meta["publishedAt"] = args.published_at or today
@@ -1516,7 +1516,7 @@ def cmd_start(args):
         json.dumps(meta, ensure_ascii=False, indent=2) + "\n")
 
     fm = {"slug": slug}
-    if kind == "blog":
+    if kind == "insight":
         fm["date"] = meta["date"]
     else:
         fm["published_at"] = meta["publishedAt"]
@@ -1542,7 +1542,7 @@ def cmd_start(args):
     #    会随出稿静默混进投稿包（文件名过 I09、引用自配对，判据不报）。
     #    这里删掉模板图文件、正文图片引用行与 references 列表，让「缺什么」
     #    显性化成 error（I02 缺 cover、S0X 缺 references），由待办清单接管。
-    if kind == "blog":
+    if kind == "insight":
         img_dir = os.path.join(work, "images", slug)
         n_tpl_imgs = 0
         if os.path.isdir(img_dir):
@@ -1566,7 +1566,7 @@ def cmd_start(args):
     # 下一步提示按线分支：法规线**没有配图**（images 固定 []、正文禁图片），
     # 不能沿用博客线的 cover.webp/正文图提示——实测会误导刚起手的人。
     next_steps = ["先写 content/zh/%s.mdx（中文母版定稿）" % slug]
-    if kind == "blog":
+    if kind == "insight":
         next_steps.append(
             "补配图：cover.webp（1200×630，惯例用本篇第一张主图裁切）"
             "与正文图放进 images/%s/，正文逐一引用，references 补 3–4 条官方来源"
@@ -1719,7 +1719,7 @@ def _schema_check(db_path):
 
 def cmd_pack(args):
     if not args.root:
-        return _die("--root 必填：请显式传入投稿目录（其下含 blogs/ 或 "
+        return _die("--root 必填：请显式传入投稿目录（其下含 insights/ 或 "
                     "regulations/，产物写入 <root>/dist/），如 --root=submission")
     root = os.path.abspath(args.root)
     # 投稿目录校验（防产物落到错误位置）：执行层 pack_all 也会再校验一次；
@@ -2017,7 +2017,7 @@ def build_parser():
                              "直接 rc=2，如 --tmp ../tmp）")
 
     st = sub.add_parser("start", help="【流水线】从模板生成新条目骨架（起手）")
-    st.add_argument("kind", choices=["blog", "regulation"])
+    st.add_argument("kind", choices=["insight", "regulation"])
     st.add_argument("--slug", required=True)
     st.add_argument("--entry-name", dest="entry_name",
                     help="条目目录名（默认＝slug）；法规线的 REG<n>- 前缀在这里给")
@@ -2031,7 +2031,7 @@ def build_parser():
                     help="英文摘要；保留 en 时必须与 --excerpt 成对给出（M09）")
     st.add_argument("--langs", default="zh",
                     help="保留的语言目录，逗号分隔（默认 zh；中文是母版语言）")
-    st.add_argument("--date", help="blog 投稿日期，默认今天")
+    st.add_argument("--date", help="insight 投稿日期，默认今天")
     st.add_argument("--published-at", dest="published_at")
     st.add_argument("--effective-at", dest="effective_at")
     common(st)
@@ -2076,7 +2076,7 @@ def build_parser():
     g.add_argument("--face", default="work")
     g.add_argument("--roots", default=None,
                    help="投稿目录（逗号分隔，相对项目根或缺省绝对路径）；"
-                        "缺省按布局探测 submission/{blogs,regulations}")
+                        "缺省按布局探测 submission/{insights,regulations}")
     g.add_argument("--root", default=None,
                    help="项目根（audit 用）；缺省用工作区根")
     g.add_argument("--since", dest="since_revision", type=int, default=1)
@@ -2158,10 +2158,10 @@ def build_parser():
 
     pk = sub.add_parser("pack", help="【流水线】双包打包（投稿包 + 工具包）到 <投稿目录>/dist/")
     pk.add_argument("--root", required=True,
-                    help="投稿目录（必填）：扫描 <root>/{blogs,regulations}，"
+                    help="投稿目录（必填）：扫描 <root>/{insights,regulations}，"
                          "产物写入 <root>/dist/")
     common(pk)
-    pk.add_argument("--only", choices=["blog", "regulation"], default=None)
+    pk.add_argument("--only", choices=["insight", "regulation"], default=None)
     pk.add_argument("--slug", action="append", default=None)
     pk.add_argument("--strict", action="store_true")
     pk.add_argument("--out", default=None, help="投稿包 zip 文件名（不是目录）")

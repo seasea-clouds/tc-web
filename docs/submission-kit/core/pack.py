@@ -33,7 +33,7 @@ from core.consts import LOCALES
 from core.model import Context
 from core.pkgio import pack_package
 
-SOURCES = [("blogs", "work", "blog"),
+SOURCES = [("insights", "work", "insight"),
            ("regulations", "work", "regulation")]
 ZIP_TS = (2020, 1, 1, 0, 0, 0)
 KIT_EXCLUDE_DIRS = {"__pycache__", ".staging", "tmp"}
@@ -261,36 +261,36 @@ def collect(repo_root, only=None, slugs=None):
 def validate_root(root):
     """校验 pack 的 --root 是不是投稿目录（防产物落到错误位置）。
 
-    投稿目录 = 其下直接有 `blogs/` 和/或 `regulations/`。产物写 `<root>/dist/`，
+    投稿目录 = 其下直接有 `insights/` 和/或 `regulations/`。产物写 `<root>/dist/`，
     所以传错目录会在那个错误目录里凭空生成一个 dist/（2026-11-18 曾在仓库根
     留下 v461–v509 的残留，只靠 .gitignore 兜底，入口没有任何提示）。
 
     返回 `(ok, message)`：ok 为 True 时 message 为空；否则 message 是可直接
     展示给调用者的修复指引。三种反例各有针对性提示：
       * 传了项目根（其下 `submission/` 才是投稿目录）→ 指出应传 --root=<root>/submission；
-      * 空目录 / 别的目录（无 blogs 也无 regulations）→ 指出投稿目录的判据；
+      * 空目录 / 别的目录（无 insights 也无 regulations）→ 指出投稿目录的判据；
       * 路径不存在 / 不是目录 → 原样说明。
 
     只做路径判定，不写盘、不依赖 core 之外任何模块，便于自检臂直接单测。
     """
     if not root or not os.path.isdir(root):
         return False, "--root 不存在或不是目录：%s" % _disp_rel(root or "<空>")
-    has_blogs = os.path.isdir(os.path.join(root, "blogs"))
+    has_insights = os.path.isdir(os.path.join(root, "insights"))
     has_regs = os.path.isdir(os.path.join(root, "regulations"))
-    if has_blogs or has_regs:
+    if has_insights or has_regs:
         return True, ""
     # 传了项目根：submission/ 下才是两线目录，精确指出应传的路径
     inner = os.path.join(root, "submission")
-    if (os.path.isdir(os.path.join(inner, "blogs"))
+    if (os.path.isdir(os.path.join(inner, "insights"))
             or os.path.isdir(os.path.join(inner, "regulations"))):
         return False, (
             "--root 指向的是项目根（产物会写到 %s）。本工具的 --root 是投稿目录，"
-            "其下直接含 blogs/ 与 regulations/。请改传：--root=%s"
+            "其下直接含 insights/ 与 regulations/。请改传：--root=%s"
             % (_disp_rel(os.path.join(root, "dist")), _disp_rel(inner)))
     return False, (
-        "--root 不是投稿目录：%s 下既没有 blogs/ 也没有 regulations/。\n"
+        "--root 不是投稿目录：%s 下既没有 insights/ 也没有 regulations/。\n"
         "  产物会写到 <root>/dist/，传错会在错误位置凭空生成 dist/。"
-        "请指向含 blogs/ 或 regulations/ 的投稿目录（通常是 <项目根>/submission）。"
+        "请指向含 insights/ 或 regulations/ 的投稿目录（通常是 <项目根>/submission）。"
         % _disp_rel(root))
 
 
@@ -351,7 +351,7 @@ def pack_all(repo_root, kit_dir, only=None, slugs=None, strict=False,
              quiet=False):
     """返回 manifest dict；失败抛 RuntimeError。"""
     from core import db
-    # 2026-11-07 投稿目录定稿：repo_root 即投稿目录（其下 blogs/、regulations/
+    # 2026-11-07 投稿目录定稿：repo_root 即投稿目录（其下 insights/、regulations/
     # 是内容，dist/ 是本命令的产物区），不再写 <root>/submission/。
     # 执行层再校验一次：即使有人绕过 cmd_pack 直接调用，也不会在错误位置建 dist/。
     ok, why = validate_root(repo_root)
@@ -474,12 +474,12 @@ def pack_all(repo_root, kit_dir, only=None, slugs=None, strict=False,
     _tmp_root.archive_delete(staging, label="pack-staging")
     man["submission"] = {"name": zip_name, "sha256": _sha(zip_path),
                          "bytes": os.path.getsize(zip_path),
-                         "blog": sum(1 for k, _, _ in packed if k == "blog"),
+                         "insight": sum(1 for k, _, _ in packed if k == "insight"),
                          "regulation": sum(1 for k, _, _ in packed
                                            if k == "regulation")}
-    say("[pack] 投稿包 %s（%.1f MB，blog %d / regulation %d）"
+    say("[pack] 投稿包 %s（%.1f MB，insight %d / regulation %d）"
         % (_disp_rel(zip_path), man["submission"]["bytes"] / 1048576.0,
-           man["submission"]["blog"], man["submission"]["regulation"]))
+           man["submission"]["insight"], man["submission"]["regulation"]))
     _write_manifest(out_dir, man)
     rotate_zips(out_dir, say=say)
     say("[pack] 双包齐备 + manifest.json（dist/ 工具包与全文档包各留最新 %d 份）"

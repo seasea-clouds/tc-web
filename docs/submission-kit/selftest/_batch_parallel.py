@@ -69,7 +69,7 @@ def main():
     cfg = base.to_kwargs()
     cfg["glossary"] = None
     cfg["config_errors"] = []
-    d1, w1 = _make_fixture("blog", "blog")
+    d1, w1 = _make_fixture("insight", "insight")
     d2, w2 = _make_fixture("reg", "regulation")
     try:
         serial = {w: _dicts(w, cfg) for w in (w1, w2)}

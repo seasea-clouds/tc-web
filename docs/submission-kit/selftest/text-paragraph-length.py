@@ -51,7 +51,7 @@ def table_exempt():
     W02 必须静默——表格不是散文，膨胀判据不适用（v1.72）。"""
     tbl = "\n".join(TBL_ROWS)
     assert len(tbl) > 340, len(tbl)
-    dest, work = H._copy_fixture("blog")
+    dest, work = H._copy_fixture("insight")
     try:
         p = H.lang_file(work, "zh")
         H.write_body(p, H.body_of(p).rstrip("\n") + "\n\n" + tbl + "\n")

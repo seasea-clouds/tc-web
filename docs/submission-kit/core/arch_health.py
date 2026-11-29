@@ -32,7 +32,7 @@ import re
 
 # core 允许发射的规则：都是「包读不出/结构不成立」的包级守卫，必须在插件层
 # 之前给出——包坏了连 PackageView 都构造不出来，插件根本没机会跑。
-#   S01  没有 blog/<slug>/ 或 regulation/<slug>/ 结构
+#   S01  没有 insight/<slug>/ 或 regulation/<slug>/ 结构
 #   S05  文件后缀不在白名单
 #   S06  包总大小超限
 #   F10  包不可安全读取/非法 UTF-8

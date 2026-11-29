@@ -2,14 +2,14 @@
 """自检：glossary audit 的投稿目录解析（工具级臂，`selftest --kit` 才跑）。
 
 为什么必须有这条臂：术语准入预检原先把工作区根算成「工具包上两级」，
-且 `--roots` 默认写死 `blogs,regulations`；扁平布局改成
-`submission/{blogs,regulations}` 之后，README 给的默认用法会扫到 **0 篇**，
+且 `--roots` 默认写死 `insights,regulations`；扁平布局改成
+`submission/{insights,regulations}` 之后，README 给的默认用法会扫到 **0 篇**，
 却仍能输出 `ACCEPT`（旧逻辑只在指定条款零展开时才 REJECT）。这类缺陷
 不会让任何判据变红，只有把「能扫到稿件」本身做成断言才拦得住。
 
 四个断言（全部在 --tmp 下造最小稿件树，不碰真实 submission/）：
   ① 工作区根解析 = 工具包目录上一级；
-  ② 默认 roots 探测出扁平布局 submission/{blogs,regulations}；
+  ② 默认 roots 探测出扁平布局 submission/{insights,regulations}；
   ③ find_articles 在该布局下发现博客 + 法规两篇、四个语面；
   ④ 负向：投稿目录不存在时明确 REJECT，不静默 ACCEPT。
 """
@@ -49,14 +49,14 @@ def _mdx(path):
 
 
 def _build(ws):
-    b = os.path.join(ws, "submission", "blogs", "B1", "work", "blog",
+    b = os.path.join(ws, "submission", "insights", "B1", "work", "insight",
                      "b1", "content")
     r = os.path.join(ws, "submission", "regulations", "R1", "work",
                      "regulation", "r1", "content")
     for base, stem in ((b, "b1"), (r, "r1")):
         _mdx(os.path.join(base, "zh", stem + ".mdx"))
         _mdx(os.path.join(base, "en", stem + ".mdx"))
-    return [os.path.join(ws, "submission", x) for x in ("blogs", "regulations")]
+    return [os.path.join(ws, "submission", x) for x in ("insights", "regulations")]
 
 
 def main():
@@ -78,7 +78,7 @@ def main():
     fails += 0 if ok1 else 1
 
     dflt = audit._default_roots(ws)
-    ok2 = dflt == ["submission/blogs", "submission/regulations"]
+    ok2 = dflt == ["submission/insights", "submission/regulations"]
     print("  %-4s %-30s %s" % ("OK" if ok2 else "FAIL",
                                "② 默认 roots 探测扁平布局", ",".join(dflt)))
     fails += 0 if ok2 else 1

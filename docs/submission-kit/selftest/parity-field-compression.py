@@ -24,7 +24,7 @@ THIN = ("- DA-2024-001\n- DA-2024-002\n- DA-2024-003\n"
 
 def mutate(work):
     # 48 语都追加同一台账块（保持块数对齐），fr 把三层文字字段压成一句
-    root = H.article_root(work, "blog")
+    root = H.article_root(work, "insight")
     for p in sorted((root / "content").glob("*/*.mdx")):
         lang = p.parent.name
         block = THIN if lang == "fr" else LEDGER

@@ -54,10 +54,10 @@ def mutate_zh_anchor_drop(work):
 if __name__ == "__main__":
     raise SystemExit(H.main([
         # 原有臂：单语 require 缺词形 → 红
-        ("S12", mutate, "fr 题录第一条去掉文号", "blog", "red", GL),
+        ("S12", mutate, "fr 题录第一条去掉文号", "insight", "red", GL),
         # v2.19 slug 列表：第二元素激活契约（缺词形仍红）
         ("S12", mutate, "slug 列表第二元素激活 require",
-         "blog", "red",
+         "insight", "red",
          {"version": "selftest",
           "refs": [{"id": "selftest-refs-multi",
                     "zh": "海关总署令第 248 号",
@@ -66,7 +66,7 @@ if __name__ == "__main__":
                     "require": {"fr": ["Décret n° 248"]}}]}),
         # 锚不在 zh 题录 → 契约静默（基线因缺词形红，摘锚转绿）
         ("S12", mutate_zh_anchor_drop, "zh 题录摘锚后契约静默",
-         "blog", "green",
+         "insight", "green",
          {"version": "selftest",
           "refs": [{"id": "selftest-refs-silent",
                     "zh": "海关总署令第 248 号",
@@ -75,7 +75,7 @@ if __name__ == "__main__":
                     "require": {"fr": ["Décret n° 999"]}}]}),
         # forbid_re：题录命中禁用写法 → 红（与 require["*"] 并集口径解耦，不触发 E3）
         ("S12", mutate, "fr 题录命中 forbid_re 禁用写法",
-         "blog", "red",
+         "insight", "red",
          {"version": "selftest",
           "refs": [{"id": "selftest-refs-forbid-re",
                     "zh": "海关总署令第 248 号",

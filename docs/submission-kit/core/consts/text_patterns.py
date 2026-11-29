@@ -93,7 +93,7 @@ DOC_NUMBER_YEAR_MIN = 1900
 DOC_NUMBER_YEAR_MAX = 2100
 
 
-IMG_REF_RE = r"/images/blog/%s/([\w.\-]+\.webp)"
+IMG_REF_RE = r"/images/insights/%s/([\w.\-]+\.webp)"
 
 
 # markdown 图片/链接占位符（NUL 字符：非 \w 非 \S 语义干扰最小）

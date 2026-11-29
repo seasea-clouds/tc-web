@@ -12,7 +12,7 @@ RULE = "P95"
 RULES = [RULE]
 PHASE = 60
 CATEGORY = "text"
-APPLIES_TO = ["blog", "regulation"]
+APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["parsed"]
 SEVERITY = "error"
 ENABLED = True
@@ -26,7 +26,7 @@ RATIONALE = {
           "`He said \"yes\"` 这类成对直引号两条都不报。本条按「正文任何 ASCII "
           "直双引号即错」立规，剥代码/链接后判，跨语向通用；单引号不判，"
           "拉丁语向撇号（d'ús / l'emploi）与白俄·乌克兰原生撇号整族放行。"
-          "官方尺 template/{blog,regulation} 正文零 ASCII 直引号，基线干净。",
+          "官方尺 template/{insight,regulation} 正文零 ASCII 直引号，基线干净。",
 }
 
 _FENCE_RE = re.compile(r"```.*?```", re.S)

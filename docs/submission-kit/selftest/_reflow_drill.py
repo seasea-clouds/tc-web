@@ -36,7 +36,7 @@ from core.model import Context                              # noqa: E402
 
 DB = _KIT / "data" / "glossary.db"
 
-# 官方尺第 1 段原文（真实存在于 template/blog/*/content/zh/*.mdx）
+# 官方尺第 1 段原文（真实存在于 template/insight/*/content/zh/*.mdx）
 ANCHOR = "在订舱之前，先确认四件事，它们决定食品能否顺利清关。"
 TOKEN = "zzz-reflow-drill-token"
 
@@ -81,7 +81,7 @@ def _probe_plugin():
     mod.RULES = ["Z01"]
     mod.PHASE = 99
     mod.CATEGORY = "text"
-    mod.APPLIES_TO = ["blog", "regulation"]
+    mod.APPLIES_TO = ["insight", "regulation"]
     mod.NEEDS = ["parsed"]
     mod.SEVERITY = "warning"
     mod.ENABLED = True
@@ -98,7 +98,7 @@ def _probe_plugin():
     mod.run = run
     mod.review = review
     return {"id": "zzz-reflow-drill", "style": "new", "enabled": True,
-            "rules": ["Z01"], "applies_to": ["blog", "regulation"],
+            "rules": ["Z01"], "applies_to": ["insight", "regulation"],
             "phase": 99, "module": mod}
 
 
@@ -120,7 +120,7 @@ def _seed_defects(work):
 
 def main():
     fails = 0
-    dest, work = H._copy_fixture("blog")
+    dest, work = H._copy_fixture("insight")
     try:
         # ---------- ① 基线 ----------
         _seed_defects(work)

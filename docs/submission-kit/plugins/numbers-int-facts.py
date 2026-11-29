@@ -19,7 +19,7 @@ RULE = "P19"
 RULES = [RULE]
 PHASE = 60
 CATEGORY = "numbers"
-APPLIES_TO = ["blog", "regulation"]
+APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["body"]
 SEVERITY = "warning"   # P19 历史档位是 warning（P04/P55 才是 error）
 ENABLED = True
@@ -100,6 +100,12 @@ def run(view, emit):
                         nb_cn.replace(" ", "").replace("\u00a0", ""),
                         nb.replace(",", "").replace(" ", "").replace("\u00a0", ""),
                         nb_cn.replace(",", "").replace(" ", "").replace("\u00a0", "")}
+            # bg 本地千位单位词 хиляди/хиляда：「10 хиляди юана」等价 10 000，
+            # 折叠成阿拉伯整数再比对（与 _UNIT_WORD_RE 同族，暂存插件层）。
+            if lg == "bg":
+                variants.add(re.sub(
+                    r"(?<![\w.])(\d+)\s*хиляд[иа](?!\w)",
+                    lambda m: str(int(m.group(1)) * 1000), nb, flags=re.I))
             words = NUMBER_WORDS.get(lg, {})
             alt_words = NUMBER_WORD_ALTS.get(lg, {})
 

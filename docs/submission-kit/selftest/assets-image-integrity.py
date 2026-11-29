@@ -8,7 +8,7 @@ import _harness as H                                     # noqa: E402
 
 
 def mutate(work):
-    art = H.article_root(work, "blog")
+    art = H.article_root(work, "insight")
     img = next((art / "images" / art.name).glob("*.webp"))
     img.write_bytes(img.read_bytes()[:20])
 

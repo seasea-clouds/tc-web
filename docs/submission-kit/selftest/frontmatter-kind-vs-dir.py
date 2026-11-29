@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""自检：M11 —— blog 目录下写 kind=regulation"""
+"""自检：M11 —— insight 目录下写 kind=regulation"""
 import sys
 from pathlib import Path
 

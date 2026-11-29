@@ -110,7 +110,7 @@ def main(argv=None):
     write(work, "plugins/rule.py", "# rule\n")
     write(work, "tools/t.py", "# tool\n")
     write(work, "selftest/_s.py", "# arm\n")
-    write(work, "template/blog/s/c/zh.mdx", "content\n")
+    write(work, "template/insight/s/c/zh.mdx", "content\n")
     write(work, "data/glossary.db", "")
     write(work, "data/integrity.json", "{}")
     write(work, "data/sealed.zip", "")

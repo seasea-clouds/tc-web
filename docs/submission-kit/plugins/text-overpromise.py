@@ -6,15 +6,22 @@
 
 词表在 `lexicons` 的 `phrase-block`（用途 `promise`）：`*` 是全库共用的
 英文正则，其余按语向登记。增补语向改库即可，不动代码。
+
+REG311 回流：法规条目的 `<!-- original -->` 之后是**逐字保留的官方原文区**，
+其中的「24 小时内启动召回」是法定时限，不是我方对读者的服务承诺。旧判据全篇
+扫，把 en 译稿的 `within 24 hours` 报成过度承诺（47 语含时限法规必踩）。现只
+豁免官方区；解读区（marker 之前）与 insight 全篇照旧判，防线不削弱。
 """
 from plugins._lexicon import hits as _hits
 from plugins._lexicon import phrase_block
+from core.consts import ORIGINAL_MARKER
+import re
 
 RULE = "R06"
 RULES = [RULE]
 PHASE = 40
 CATEGORY = "text"
-APPLIES_TO = ["blog", "regulation"]
+APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["parsed"]
 SEVERITY = "error"
 ENABLED = True
@@ -28,8 +35,47 @@ RATIONALE = {
                     "两套词表都在 lexicons 的 phrase-block（用途 promise）："
                     "`*` 行是多语共用词形（guarantee / 保证通过 / garantieren），"
                     "语向行是单语专属说法（各语「包过」「一定放行」的地方表达），"
-                    "两套都查，命中即报、每语一处。",
+                    "两套都查，命中即报、每语一处。"
+                    "v2.x（REG311 回流）：法规条目官方原文区（`<!-- original -->` "
+                    "之后）逐字保留法定时限，`within 24 hours` 一类命中不再按承诺"
+                    "判；解读区与 insight 全篇仍在射程，注入解读区的承诺必报。",
 }
+
+
+_PROHIBIT_RE = re.compile(
+    r"(?:shall|must|may)\s+not\s+(?:contain|include|state)"
+    r"|不得(?:含有|出现|标注|载明)|禁止"
+    r"|prohibited|interdit|verboten|prohibido|vietato"
+    r"|ne doit pas contenir|nu (?:trebuie|poate|pot)\s+(?:să\s+)?conțin",
+    re.I)
+
+
+def _prohibited_context(body, pos):
+    """命中词位于「禁止出现……」的法条清单上下文时，属禁止性示例，不是承诺。"""
+    return bool(_PROHIBIT_RE.search(body[max(0, pos - 2000):pos]))
+
+
+def official_cut(art, body):
+    """法规条目官方原文区起点；insight 或无 marker 返回 -1（全篇都查）。
+
+    官方区是逐字保留的法条，其中的时限（「24 小时内启动召回」）是法定义务，
+    不是我方对读者的服务承诺，不在本判据射程。
+    """
+    if getattr(art, "kind", None) != "regulation":
+        return -1
+    return body.find(ORIGINAL_MARKER)
+
+
+def first_hit(pats, body, cut):
+    """按词表顺序返回首个命中词；命中落在豁免区（官方区/禁止上下文）则跳过。"""
+    for pat, meta in pats:
+        for term, pos in _hits(pat, meta["mode"], body):
+            if _prohibited_context(body, pos):
+                continue
+            if cut >= 0 and pos >= cut:
+                continue
+            return term
+    return None
 
 
 def run(view, emit):
@@ -37,18 +83,10 @@ def run(view, emit):
     for art in view.articles:
         for lg in sorted(art.parsed):
             body = art.body(lg) or ""
-            hit = None
-            for pat, meta in table.get("*", ()):
-                found = _hits(pat, meta["mode"], body)
-                if found:
-                    hit = found[0][0]
-                    break
+            cut = official_cut(art, body)
+            hit = first_hit(table.get("*", ()), body, cut)
             if not hit:
-                for pat, meta in table.get(lg, ()):
-                    found = _hits(pat, meta["mode"], body)
-                    if found:
-                        hit = found[0][0]
-                        break
+                hit = first_hit(table.get(lg, ()), body, cut)
             if hit:
                 emit(RULE, SEVERITY, "%s/%s" % (lg, art.slug),
                      "正文出现过度承诺（寄样安排/保证/时限）: %r" % hit)

@@ -9,7 +9,7 @@ RULE = "I06"
 RULES = [RULE]
 PHASE = 80
 CATEGORY = "assets"
-APPLIES_TO = ["blog", "regulation"]
+APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["parsed", "images"]
 SEVERITY = "error"
 ENABLED = True
@@ -26,7 +26,7 @@ RATIONALE = {
 
 def run(view, emit):
     for art in view.articles:
-        pat = re.compile(r"^/images/blog/%s/([^/]+\.webp)$" % re.escape(art.slug))
+        pat = re.compile(r"^/images/insights/%s/([^/]+\.webp)$" % re.escape(art.slug))
         for lg in art.langs:
             referenced = set()
             for ln in art.body(lg).split("\n"):

@@ -52,20 +52,20 @@ def main(argv=None):
     if not os.path.isdir(tmp_root):
         os.makedirs(tmp_root)
 
-    # ①②③ 用临时投稿根：一篇 blog + 同名 regulations/ 目录（冒充两条线）
+    # ①②③ 用临时投稿根：一篇 insight + 同名 regulations/ 目录（冒充两条线）
     with tempfile.TemporaryDirectory(prefix="checkscope-", dir=tmp_root) as box:
         root = os.path.join(box, "submission")
         os.makedirs(os.path.join(root, "regulations"))   # 让根目录形状成立
-        # 从夹具复制一篇真实 blog 条目，避免依赖仓库真实稿件
+        # 从夹具复制一篇真实 insight 条目，避免依赖仓库真实稿件
         sys.path.insert(0, HERE)
         import _harness as H
         # fixture 结构是 <fixture>/<slug>/{submission.json,content/...}，
-        # 其 <slug> 层就是 work/blog/<slug>，故复制到 work/blog 下即可。
-        src = H.FIXTURES["blog"]
+        # 其 <slug> 层就是 work/insight/<slug>，故复制到 work/insight 下即可。
+        src = H.FIXTURES["insight"]
         slug = os.listdir(src)[0]
-        dst = os.path.join(root, "blogs", slug, "work", "blog")
+        dst = os.path.join(root, "insights", slug, "work", "insight")
         shutil.copytree(src, dst)
-        entry = os.path.join(root, "blogs", slug)
+        entry = os.path.join(root, "insights", slug)
 
         # ① 默认单篇：只查该篇，PASS（0 error）
         r = run(["check", entry, "--tmp", tmp_root])

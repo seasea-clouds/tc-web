@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
-"""中文母版审核预览页生成（博客 / 法规通用）。
+"""中文母版审核预览页生成（洞察 / 法规通用）。
 
 把条目的 zh 母版渲染成独立 HTML（preview_zh.html），供「先审后译」流程的
 人工审核：过审前不进入翻译与打包。两种线共用同一套版式：
 
-- blog：封面图 + category/date 元信息 + 正文 + 参考出处；
+- insight：封面图 + category/date 元信息 + 正文 + 参考出处；
 - regulation：doc_number/issuer/status 元信息 + 解读正文，遇到
   ``<!-- original -->`` 标记插入「官方原文（译本）」分隔条后继续渲染。
 
@@ -44,7 +44,7 @@ import re
 
 from .frontmatter import parse_frontmatter
 
-_KIND_LABEL = {"blog": "博客", "regulation": "法规"}
+_KIND_LABEL = {"insight": "洞察", "regulation": "法规"}
 
 
 def _inline(text):
@@ -179,7 +179,7 @@ def _blocks_html(body, slug_dir, entry_root, slug):
 def _meta_row(meta, kind):
     bits = ['<span class="cat">%s</span>'
             % html.escape(str(meta.get("category") or ""))]
-    if kind == "blog":
+    if kind == "insight":
         bits.append("<span>%s</span>" % html.escape(str(meta.get("date") or "")))
     else:
         bits.append("<span>%s</span>"
@@ -207,7 +207,7 @@ def _refs_html(meta):
 
 
 def _cover_html(slug_dir, entry_root, slug, kind):
-    if kind != "blog":
+    if kind != "insight":
         return ""
     p = os.path.join(slug_dir, "images", slug, "cover.webp")
     if os.path.isfile(p):
@@ -354,7 +354,7 @@ def _find_master(path):
     - 裸条目/模板：<root>/<kind>/<slug>/content/zh/<slug>.mdx
       （entry_root = <slug> 目录本身）
     - 路径本身就是条目目录：<dir>/content/zh/<slug>.mdx
-    找不到返回 None。起路径里最近的 blog/regulation 段作为语种提示，
+    找不到返回 None。起路径里最近的 insight/regulation 段作为语种提示，
     向上回溯时优先匹配同线分支（避免 template 层误命中另一线的样例）。
     """
     import glob
@@ -362,11 +362,11 @@ def _find_master(path):
     start = os.path.abspath(path)
     hint = None
     for seg in reversed(start.lower().split(os.sep)):
-        if seg in ("blog", "regulation"):
+        if seg in ("insight", "regulation"):
             hint = seg
             break
-    order = ([hint] + [k for k in ("blog", "regulation") if k != hint]
-             if hint else ["blog", "regulation"])
+    order = ([hint] + [k for k in ("insight", "regulation") if k != hint]
+             if hint else ["insight", "regulation"])
 
     def _kind_of(subm):
         try:
@@ -380,14 +380,14 @@ def _find_master(path):
         hits = glob.glob(os.path.join(cur, "content", "zh", "*.mdx"))
         if hits:
             kind = os.path.basename(os.path.dirname(cur))
-            if kind not in ("blog", "regulation"):
-                kind = _kind_of(os.path.join(cur, "submission.json")) or hint or "blog"
+            if kind not in ("insight", "regulation"):
+                kind = _kind_of(os.path.join(cur, "submission.json")) or hint or "insight"
             return os.path.abspath(hits[0]), cur, kind
         # 形态 1：真实条目（work 层）
         work = cur if os.path.basename(cur) == "work" else os.path.join(cur, "work")
         if not os.path.isdir(work):
-            # 投稿目录形态：<root>/{blogs,regulations}/<条目>/work
-            for line in ("blogs", "regulations"):
+            # 投稿目录形态：<root>/{insights,regulations}/<条目>/work
+            for line in ("insights", "regulations"):
                 d = os.path.join(cur, line)
                 if os.path.isdir(d):
                     import glob as _g

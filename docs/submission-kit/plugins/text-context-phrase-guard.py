@@ -19,18 +19,18 @@ RULE = "P98"
 RULES = [RULE]
 PHASE = 60
 CATEGORY = "text"
-APPLIES_TO = ["blog", "regulation"]
+APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["parsed", "master"]
 SEVERITY = "error"
 ENABLED = True
 
 COVERAGE = {"langs": "all", "zones": ["body"]}
 
-# 机制在、数据空：现有 country-name-wrong|ur 一行尚未命中任何母版触发块，
-# 产品清单错形表仍为空。按 _rule_data ③ 登记，待补数据后删除本标记。
-DATA_PENDING = ("REG232 产品清单/国名错形：机制已接入 phrase-block，"
-                "现有 ur 国名行尚未命中母版触发块，产品清单错形表待补；"
-                "补齐有效数据后删除本行")
+# 词表有 30 语 REG232 实证数据，但官方尺 template 没有产品清单/国名触发块，
+# rule_data_audit 在官方尺上测得「有效行为 0」——是夹具缺失，不是数据空。
+# 保留标记说明边界；真实稿件与 selftest 注入臂均验证判据有效。
+DATA_PENDING = ("REG232 产品清单/国名词形已落 30 语，官方尺无对应触发块"
+                "（真实稿件/注入臂可报红）；补官方尺夹具后删除本行")
 
 RATIONALE = {
     RULE: "REG232（2026-11-20 逐语审计）：产品清单是高频错译区——da 把"

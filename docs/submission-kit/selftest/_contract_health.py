@@ -62,7 +62,7 @@ def _first_id(conn, section="body"):
 
 def _fake_repo(root):
     """造一份只含一句 zh 母版的仓库根，用来让 E1 的孤儿锚判定成立。"""
-    d = os.path.join(root, "submission", "blogs", "zz-probe", "work", "blog",
+    d = os.path.join(root, "submission", "insights", "zz-probe", "work", "insight",
                      "zz-probe", "content", "zh")
     os.makedirs(d, exist_ok=True)
     p = os.path.join(d, "zz-probe.mdx")

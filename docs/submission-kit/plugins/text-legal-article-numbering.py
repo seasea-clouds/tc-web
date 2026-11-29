@@ -1,10 +1,11 @@
 # -*- coding: utf-8 -*-
-"""P102：zh 母版写「第六条」时，译文不得把它降格成「章/节」
+"""P102：zh 母版某一条写「第六条」时，该条译文不得把它降格成「章/节」
 
 REG259 实测：en/es/fr/de/ja/ko/pt/ru 等 30 余语把「第六条」译成
 Chapter/chapitre/capítulo/Kapitel/章/节；条号与章号混用会让读者按错误
-层级查找。判据只在 zh 母版确实出现「第六条」时启用，按各语常见
-chapter 词根 + 罗马数字 VI 的邻近形态报警。
+层级查找。REG271 实测：母版同时含「第六条」和「第六章」时，旧版把全文
+任一 Chapter VI 标题都当成第六条报警；改为只比对含「第六条」的那个
+对齐块，避免把合法章标题误伤。
 """
 import re
 
@@ -12,7 +13,7 @@ RULE = "P102"
 RULES = [RULE]
 PHASE = 40
 CATEGORY = "text"
-APPLIES_TO = ["blog", "regulation"]
+APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["parsed", "master"]
 SEVERITY = "warning"
 ENABLED = True
@@ -42,14 +43,19 @@ def run(view, emit):
         ml = art.master_lang
         if ml not in art.parsed:
             continue
-        master = "\n".join(art.blocks(ml))
-        if "第六条" not in master:
+        master_blocks = art.blocks(ml)
+        if "第六条" not in "\n".join(master_blocks):
             continue
         for lg in sorted(art.parsed):
             if lg == ml:
                 continue
-            for block in art.blocks(lg):
-                m = _NEAR.search(block)
+            target_blocks = art.blocks(lg)
+            for idx, mb in enumerate(master_blocks):
+                if "第六条" not in mb:
+                    continue
+                if idx >= len(target_blocks):
+                    continue
+                m = _NEAR.search(target_blocks[idx])
                 if m:
                     emit(RULE, SEVERITY, "%s/%s" % (lg, art.slug),
                          "「第六条」被译成章/节: %r" % m.group(0)[:80])

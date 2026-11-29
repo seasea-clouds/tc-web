@@ -64,7 +64,7 @@ def _zh_corpus(repo_root):
     在 root 缺省为工具包目录时命中了 `tmp/selftest-<pid>-n/work/...` 的
     自检夹具，于是拿 1 份样例母版去校验全库 1001 条契约，`doctor` 报
     489 条假「孤儿锚」并判 FAIL——且随 selftest 是否在跑而时有时无。
-    现在只有 root 确实是投稿目录（自身/下含 blogs|regulations，或是
+    现在只有 root 确实是投稿目录（自身/下含 insights|regulations，或是
     submission 本身）才启用第二形态，并排除工具包内部目录。
     """
     if not repo_root:
@@ -73,7 +73,7 @@ def _zh_corpus(repo_root):
     pats = [os.path.join(root, "submission", ZH_GLOB)]
     is_submission_root = (
         os.path.basename(root).lower() == "submission"
-        or any(os.path.isdir(os.path.join(root, d)) for d in ("blogs", "regulations"))
+        or any(os.path.isdir(os.path.join(root, d)) for d in ("insights", "regulations"))
     )
     if is_submission_root:
         pats.append(os.path.join(root, ZH_GLOB))

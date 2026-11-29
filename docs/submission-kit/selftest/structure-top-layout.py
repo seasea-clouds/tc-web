@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""自检：S01 —— 顶层出现 blog/ regulation/ 之外的目录。"""
+"""自检：S01 —— 顶层出现 insight/ regulation/ 之外的目录。"""
 import sys
 from pathlib import Path
 

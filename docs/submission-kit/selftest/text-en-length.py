@@ -21,4 +21,4 @@ def mutate(work):
 
 
 if __name__ == "__main__":
-    raise SystemExit(H.main([("W01", mutate, "en 补到 400 词以上", "blog", "green")]))
+    raise SystemExit(H.main([("W01", mutate, "en 补到 400 词以上", "insight", "green")]))

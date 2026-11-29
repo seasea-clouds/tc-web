@@ -43,7 +43,7 @@ def _tmp_root():
 
 
 def _pkg(root, name, zh, de=None, en=None):
-    base = os.path.join(root, "submission", "blogs", name, "work", "blog",
+    base = os.path.join(root, "submission", "insights", name, "work", "insight",
                         name, "content")
     for lg, text in (("zh", zh), ("de", de), ("en", en)):
         if text is None:

@@ -7,9 +7,9 @@
  "format": 1,
  "last_change": {
   "action": "import",
-  "at": "2026-11-23T08:06:31+08:00",
-  "plugin": "text-legal-article-numbering.py",
-  "rule": "P102"
+  "at": "2026-11-28T20:44:09+08:00",
+  "plugin": "text-context-phrase-guard.py",
+  "rule": "P98"
  },
  "note": "规则注册表：规则 ID、严重级、口径说明与插件指纹的唯一真源。由 submit.py rules import/delete 维护；属封签 SEALED，手工改动会让 integrity 失败。",
  "plugins": {
@@ -18,70 +18,70 @@
    "rules": [
     "I02"
    ],
-   "sha256": "e40d72c66be6c6f476946484ebbf828a21c1e2a2b9881b0d05ce280372939d14"
+   "sha256": "2aefda6e816a112de74838bda62f265edad914193c9e61db5c881ab3050c1d19"
   },
   "assets-image-alt.py": {
    "plugin": "assets-image-alt",
    "rules": [
     "I08"
    ],
-   "sha256": "c5dd23251be6993122cdbb1c0b0b5982b3af07f37659e5ce431541d23403af94"
+   "sha256": "cae265706b49168be68f212df2fe4c5e58d01265dea0ba166059d1ff915754a7"
   },
   "assets-image-count.py": {
    "plugin": "assets-image-count",
    "rules": [
     "W03"
    ],
-   "sha256": "a49bcf43891743c9b0c65d885e80e8a85eccc0397b6c8b23c2646710808bfead"
+   "sha256": "9b7220daa4ffe08d77f262fcc5ce10a6320d2632e5d396548f67400e0eaa4c5b"
   },
   "assets-image-external.py": {
    "plugin": "assets-image-external",
    "rules": [
     "I07"
    ],
-   "sha256": "e4f204d466a86cd5671dda1c95fafb89a0d58baf9bdaf2e8fdd2bb19c263cc50"
+   "sha256": "51922b22e7f724b0692940fcb72888f7d1490fd9453c056b99e541ccc6f2e336"
   },
   "assets-image-integrity.py": {
    "plugin": "assets-image-integrity",
    "rules": [
     "I01"
    ],
-   "sha256": "e341ad56d846dd03cbbe384cc8806a8325747937cbaf2bbc4ae6a97f92e1f3a2"
+   "sha256": "886f5bdff6dbf3f97d915d4c6e9e51c76042f56e01aea1dca36cdaa96a72140a"
   },
   "assets-image-min-width.py": {
    "plugin": "assets-image-min-width",
    "rules": [
     "I03"
    ],
-   "sha256": "2efd7981ceefb73cf0e8f5b6d133aff718acb0426608e0bf2ffa1f7d836f6b4d"
+   "sha256": "66a6be7409b3c19a67ed636f238bdf7084ed5551fde23771e2db8b74f669e324"
   },
   "assets-image-name-seo.py": {
    "plugin": "assets-image-name-seo",
    "rules": [
     "I09"
    ],
-   "sha256": "97ff55d5b13768281c02310db7d1a14b222ecba17a7d7cad636b74dd66ad0730"
+   "sha256": "4d1cf6fa2a6b02977b684b6f96e7f108b8b30122016a9c0d4a1bd044992e0ddc"
   },
   "assets-image-path.py": {
    "plugin": "assets-image-path",
    "rules": [
     "I05"
    ],
-   "sha256": "53422b6ae6ad9b54c07daf6955fa379b492d0d552202ca71591421c782d6ea7f"
+   "sha256": "91ee9c98be8804940cf9acff0102cda7171779cb20037584e8ef6d0a8abb8906"
   },
   "assets-image-referenced.py": {
    "plugin": "assets-image-referenced",
    "rules": [
     "I06"
    ],
-   "sha256": "1bdee3717468e15d011be7719be9a39fd03f6393cb37965f3d1ce6e2ca250a25"
+   "sha256": "800c254aef96dbb926ba8e7b892b4518be139a758b90518819c0a7169aaa370c"
   },
   "assets-image-weight.py": {
    "plugin": "assets-image-weight",
    "rules": [
     "I04"
    ],
-   "sha256": "7c7fb5e48f90c8f28bf277ed138e262205cf4a65cc6d6bcda44c8a3861f055bf"
+   "sha256": "83267f51abb688d0d703cb5fcbe767055ef94d1a4250d7dec29d82a2f87eb551"
   },
   "assets-reg-no-images.py": {
    "plugin": "assets-reg-no-images",
@@ -95,35 +95,35 @@
    "rules": [
     "M06"
    ],
-   "sha256": "85dbf7f1f1ba6498b2bd8416c4400378201899fa73774714e52a53c58de9368c"
+   "sha256": "15f08e6df2603ec207b974cf93dd3ef549fca061b0c20373b6f9dd07edc5a808"
   },
   "frontmatter-category-enum.py": {
    "plugin": "frontmatter-category-enum",
    "rules": [
     "M05"
    ],
-   "sha256": "f9a97148685b1dcd41a15ff9c470974f329bef325693e8c02ace1f12dfeee9ae"
+   "sha256": "f6836c942a805bc3d22d0928ca7c834fcf7e42239e1878cb0545846ec9934d63"
   },
   "frontmatter-category-match.py": {
    "plugin": "frontmatter-category-match",
    "rules": [
     "F06"
    ],
-   "sha256": "d03f889cc196eac8caa620fb1e1ad2d0dcd0a64924b87a897c87e34188ea1163"
+   "sha256": "7702f2800ec1fbf487782483b78608e8d2be18e6c94c86fef7b0e5d1639774cf"
   },
   "frontmatter-date-match.py": {
    "plugin": "frontmatter-date-match",
    "rules": [
     "F05"
    ],
-   "sha256": "3d79d16255074203f7afd1b197e2ac1bfadd029b0041c1d0315024acf8ffe7fd"
+   "sha256": "69b415ae23f19d6dd79cf3f1290cc5c1fa67a3b4f57252098dff791dd855025d"
   },
   "frontmatter-date-valid.py": {
    "plugin": "frontmatter-date-valid",
    "rules": [
     "M04"
    ],
-   "sha256": "b24068e2260548ee15c0f499ce66d714be5a7daab794de098c88d9c46f3d80c5"
+   "sha256": "6a259c17c2beb4274d77d64d73f61b260baa755d28677ebad38c8bde1bf0945d"
   },
   "frontmatter-doc-number-no-year.py": {
    "plugin": "frontmatter-doc-number-no-year",
@@ -137,84 +137,84 @@
    "rules": [
     "M09"
    ],
-   "sha256": "94903cb059b89ba919aec81b1249320b24a2989750c345e40532e1a0a2ae0608"
+   "sha256": "f7214682d2a5c26096fe8b06a282289edba257e7bd64b709bd8bed1a47b6378f"
   },
   "frontmatter-excerpt-shape.py": {
    "plugin": "frontmatter-excerpt-shape",
    "rules": [
     "F07"
    ],
-   "sha256": "f4f14e2b7545bbc34e4dc7791e9fe2dd97ce69248bdc3ba303a6465cef3d7972"
+   "sha256": "63f354fa2486357c8e7234eedb0b77c459ce90000502e64a813e7d761eeea54b"
   },
   "frontmatter-field-set.py": {
    "plugin": "frontmatter-field-set",
    "rules": [
     "F02"
    ],
-   "sha256": "4c397fae7142dc1f393f554e4c3020795ccae29d51e79d8c1ae95d7a34538cda"
+   "sha256": "a4e5dca140a20e06ee1a359b1fa39b4749652a7aea7bc848323e78366e377679"
   },
   "frontmatter-field-types.py": {
    "plugin": "frontmatter-field-types",
    "rules": [
     "M12"
    ],
-   "sha256": "1d8d382850fca58f95024208eeffa8e72abfc44179d3adf9171d6bb44db91ae5"
+   "sha256": "2a9b8a3926eb5090f4d3546291bacdc86676b4f1c951a983aa541915fcbe359b"
   },
   "frontmatter-images-manifest.py": {
    "plugin": "frontmatter-images-manifest",
    "rules": [
     "M08"
    ],
-   "sha256": "5b43cd17a65a002c0df2b3d9d0c39e12ce91e093ec5731a4b32f70a1a486d6f7"
+   "sha256": "3855f0285b8bc5d8355c26895a43d0009d57e6dbad527665cac3d531584da778"
   },
   "frontmatter-kind-required.py": {
    "plugin": "frontmatter-kind-required",
    "rules": [
     "M10"
    ],
-   "sha256": "39e6a650c98a465718d2993cd6bae805435060da4cddc03ba4dbf624525c997e"
+   "sha256": "9682c1d3c1b996d7501d25bde1c45b23e6e9ba16192e60f5f6d94d49df54e2fe"
   },
   "frontmatter-kind-vs-dir.py": {
    "plugin": "frontmatter-kind-vs-dir",
    "rules": [
     "M11"
    ],
-   "sha256": "a2fc8980437d0404ec2b7ef654c5a39154f2176607c929d7a80195c97ea42bd5"
+   "sha256": "6b1f2119872d2c9abeaf62a82a1b361b32d0fcba8e5ae23517d9abadee4ca2f0"
   },
   "frontmatter-locales-complete.py": {
    "plugin": "frontmatter-locales-complete",
    "rules": [
     "M07"
    ],
-   "sha256": "83e9f2cf86c761a2f834bf8428d16f9a352a9c3859fbbb81f85ab68f129bb31a"
+   "sha256": "d1c462ba332b69706dead10d887c12b717762f5fa26a28fc38e881283e39e820"
   },
   "frontmatter-meta-present.py": {
    "plugin": "frontmatter-meta-present",
    "rules": [
     "M01"
    ],
-   "sha256": "8224c9a87ecb1dbb37f7c973f37e382e50504e6d32c3bc6060e7e9c29fdfc100"
+   "sha256": "2a0f3e1e4a87f58352a4100fa8b2a30ab72c69d500b93a38d42b291015088990"
   },
   "frontmatter-meta-required.py": {
    "plugin": "frontmatter-meta-required",
    "rules": [
     "M02"
    ],
-   "sha256": "b7659ec0d5ad62563ac241ce0f9425e2053ff8d1bd77be10ec2ca4e18d0992ce"
+   "sha256": "79f2ebb200dbba4c86cb22abf3fc4c5ab86b5fb1ea8437604fc884b10751eaf9"
   },
   "frontmatter-parse-error.py": {
    "plugin": "frontmatter-parse-error",
    "rules": [
     "F01"
    ],
-   "sha256": "ad3a4207a7f7c1b05446f3869989dbe3aa1c7129f30ae5ee2c5d42ee1d181420"
+   "sha256": "076221be572ca0851a28061d9891c1fb9f705351bedb2c57d39b9de306ad7a63"
   },
   "frontmatter-references-shape.py": {
    "plugin": "frontmatter-references-shape",
    "rules": [
     "F08"
    ],
-   "sha256": "2edfb27e90d8d76dd97e97fadb3121eea3468f0c5b5fe32632492a440e1c0e68"
+   "sha256": "2d64e91e345ffa57607f127588fa2ed42c219caaa2be286614635a9c53a784f8"
   },
   "frontmatter-reg-category.py": {
    "plugin": "frontmatter-reg-category",
@@ -222,6 +222,13 @@
     "R17"
    ],
    "sha256": "570b5ea08b75af86ed1c3bbb470c6c7432caa60069d738ff6bcf74d559996d2d"
+  },
+  "frontmatter-reg-excerpt-single-sentence.py": {
+   "plugin": "frontmatter-reg-excerpt-single-sentence",
+   "rules": [
+    "R28"
+   ],
+   "sha256": "0d9346d9e3364df9b22183960e1261776ea109fa6821a0a8ab1395df0822963a"
   },
   "frontmatter-reg-issuer.py": {
    "plugin": "frontmatter-reg-issuer",
@@ -235,7 +242,7 @@
    "rules": [
     "R23"
    ],
-   "sha256": "cd102d39da8c25a03d35fc35c57fb45f37d783374764897509d8aed6a931b281"
+   "sha256": "d66e62cd7ccf0f52ca4244d0176d99193ac354f042695c41a77ef9726e0b5c96"
   },
   "frontmatter-reg-no-date.py": {
    "plugin": "frontmatter-reg-no-date",
@@ -258,33 +265,47 @@
    ],
    "sha256": "b12eef6aff5ca865464dfbf705e417d46f7a6d1db81fa37a32f998aa13b3ba5d"
   },
+  "frontmatter-reg-title-anchor.py": {
+   "plugin": "frontmatter-reg-title-anchor",
+   "rules": [
+    "R27"
+   ],
+   "sha256": "298e509d875bd86510263e40c236c1e7fb21b2f6d155776fc13220a8ba95b3e3"
+  },
+  "frontmatter-reg-title-stack.py": {
+   "plugin": "frontmatter-reg-title-stack",
+   "rules": [
+    "R26"
+   ],
+   "sha256": "85234d2194d20dd8cb449057c957e2f48e766605da52dd2e2f040621481815a7"
+  },
   "frontmatter-rewrite-guard.py": {
    "plugin": "frontmatter-rewrite-guard",
    "rules": [
     "P97"
    ],
-   "sha256": "715cc23adfdd0ee445f5db5c04df022c554f00308ebd15c6905043b8025e3e62"
+   "sha256": "69f3a69ccefa30e8c0cb4c4c29368428ef5c8a5ec4bec0e8fce8aa7e2a7c529c"
   },
   "frontmatter-slug-consistent.py": {
    "plugin": "frontmatter-slug-consistent",
    "rules": [
     "M03"
    ],
-   "sha256": "fce9ceb0af9749ffe44c9088378808c42887a701796c884e5a12740dfedf5bd2"
+   "sha256": "74ccac18ff58a6d343de42fa5104250cab8169abdc91a5fdcf851cf9c45c0a75"
   },
   "frontmatter-slug-field.py": {
    "plugin": "frontmatter-slug-field",
    "rules": [
     "F04"
    ],
-   "sha256": "bacc60a1479cf243e4561d9583b6fa7da458ac89f0097a5c87142a51e85e1178"
+   "sha256": "9935bd4fdc6d741c3995528cbeb8060ba1357223ce7a1f52759c09c8aba80663"
   },
   "frontmatter-source-url.py": {
    "plugin": "frontmatter-source-url",
    "rules": [
     "M13"
    ],
-   "sha256": "4e9015b76eee436929026977dad839e292f850514df51e767cf81e4d882995d6"
+   "sha256": "6f0a2e6d4d843f9589c3e9ef7fa7f0adc5270ddf73d66fc85990ebcc5c0f5b03"
   },
   "frontmatter-status-enum.py": {
    "plugin": "frontmatter-status-enum",
@@ -305,217 +326,245 @@
    "rules": [
     "F03"
    ],
-   "sha256": "01c7e8b386a2ec146db22858773c97fd1cd4c33166610d374a4fdc736bcc2667"
+   "sha256": "d22e8a5b23b5cef154fc44d236e70cec2e6e889b2b48356b10c46aeb1fe5fdc2"
   },
   "frontmatter-yaml-valid.py": {
    "plugin": "frontmatter-yaml-valid",
    "rules": [
     "F09"
    ],
-   "sha256": "71cd2b8fb7ac1c69cf7e413d8974bdd50d2aa06fdaee28fe436c82795716c87f"
+   "sha256": "f17d4924a451bbc5c4695eab09f33209376ba06582ddac289b782bcdd85dc5bd"
   },
   "glossary-banned-words.py": {
    "plugin": "glossary-banned-words",
    "rules": [
     "P43"
    ],
-   "sha256": "2c400b15f6a5deb92bcf23850dcca4c0c2445e18dbcda8a12b8d779212f59005"
+   "sha256": "4ebea870e4f0873ffb11056a623f9a9a2e0324929064e1e5c09ecc7567cb0a47"
   },
   "glossary-term-excerpt.py": {
    "plugin": "glossary-term-excerpt",
    "rules": [
     "S09"
    ],
-   "sha256": "322750434e983f6556f5ed8db3e847928d8df7850b573f5aff81f657e164226e"
+   "sha256": "fae2f003fa58a5bf6a01b091c161fb1a2945e86ece6fc768afa26f8b8b2549a4"
   },
   "glossary-term-presence.py": {
    "plugin": "glossary-term-presence",
    "rules": [
     "S08"
    ],
-   "sha256": "e8156c9bb6c2959822899b317d4c2cf709b5c50a4b5ef47f10360f92cb5de856"
+   "sha256": "8e7b6c8f76a63381e8e9131c10beecc4d1a82e6e8e47fca23dfa2490975f629d"
   },
   "glossary-term-refs.py": {
    "plugin": "glossary-term-refs",
    "rules": [
     "S12"
    ],
-   "sha256": "ac08ce2384b40915f0026c2c021a085c12a1b6d9a1baedea8206e0db31aae536"
+   "sha256": "c909ec1d13056abc88acdba0e3fd864aac9d1854bde3d9906f8afdfbc4d063b7"
   },
   "glossary-term-scope.py": {
    "plugin": "glossary-term-scope",
    "rules": [
     "S14"
    ],
-   "sha256": "f4197a3edca3cb7e6cc21afc319dfe4ed2e3278845dbc23fd64c75b41bb5a2b3"
+   "sha256": "e612535e53f2ed9bf0a8c7816d519492750ce9900ccd455b1e124d5b6ebd297f"
   },
   "glossary-term-title.py": {
    "plugin": "glossary-term-title",
    "rules": [
     "S11"
    ],
-   "sha256": "39b1c291aa87a2b9e937664eecaf9f2de6852493ffca7eb8d9383247995fb898"
+   "sha256": "fd95aac88aa727146c4864ff8c0e4caaa293fad568f24d5dd2a0b040d66883bc"
   },
   "hygiene-article-glossary.py": {
    "plugin": "hygiene-article-glossary",
    "rules": [
     "P46"
    ],
-   "sha256": "7957c8159a6e45abbe724b5cdd4054bce237dd5d9f63ed725c8c0d1acf6a3070"
+   "sha256": "24b9bbb8d9b026f95b79257d6066a42ce32fa2a73a43249259ef5a87b4398d3a"
   },
   "input-encoding.py": {
    "plugin": "input-encoding",
    "rules": [
     "F10"
    ],
-   "sha256": "e8e5e3e0d9ed3771b1017a0262c5ff1c406f73c01052d4ed9d2636e6daf1ff36"
+   "sha256": "a8f3305dfeeaef8c59fcfbd07caec74347c1a1fc918ca6855fa38bfd5bde2629"
   },
   "language-arabic-stop.py": {
    "plugin": "language-arabic-stop",
    "rules": [
     "P70"
    ],
-   "sha256": "ea750fbddad7a3be26b835ed0e1312b516e6718de76173b022ef578b27dc7658"
+   "sha256": "43e49c98a1d06aa0b590dc8e72602319d1cf99077c12d8b491f0d0b88141389f"
   },
   "language-body-similarity.py": {
    "plugin": "language-body-similarity",
    "rules": [
     "L05"
    ],
-   "sha256": "5836301f65531a3aa010b7710ede00b43520da1a6f45e4a17fe8b04143134ca5"
+   "sha256": "60e747a5f892491d2245b04f5f3ebaf65b6ec03632e3c3609352534f0abc0506"
   },
   "language-bonded-not-free-port.py": {
    "plugin": "language-bonded-not-free-port",
    "rules": [
     "P88"
    ],
-   "sha256": "a4f6841f9469c1167cedf9cb74a71a6d05bebefebd37ad0c5b752cbc97964feb"
+   "sha256": "58b68dfa442e43a007c310aa75778b32253271551683967504b282b7739697bc"
   },
   "language-cjk-leak.py": {
    "plugin": "language-cjk-leak",
    "rules": [
     "L04"
    ],
-   "sha256": "22655ac3a97e2422afee607a75e6b87864447c6915727efafaa6286b01df9081"
+   "sha256": "4e32a668748eac9ab52ffbcf27211ccb328afe608a0aace8ebed5dfef73d5e63"
   },
   "language-el-semicolon.py": {
    "plugin": "language-el-semicolon",
    "rules": [
     "P61"
    ],
-   "sha256": "e18afb31b31a4f276c2422f8125c1c9033ce5fc2434009968f1eb2afdc69023c"
+   "sha256": "f8f66d9936a4a0545abc214b6bc5d08663dca70249a59a0cdae6047a63b4d98a"
   },
   "language-en-shorthand.py": {
    "plugin": "language-en-shorthand",
    "rules": [
     "P72"
    ],
-   "sha256": "11e46fcd78d62e8b2f4f9cc0c65b60eb867aa18e88d56d82b854ea5536fb17fd"
+   "sha256": "bc01e84b4f9b5b973821914ad5932fa7f781c62df1224890962394060d3cf702"
   },
   "language-excerpt-end.py": {
    "plugin": "language-excerpt-end",
    "rules": [
     "P40"
    ],
-   "sha256": "48af30755e81af7dbb74d72accd0128561397629ed0681f52e52efaff275ee95"
+   "sha256": "95d9ea2f0c1f1c80e99dd41beb4275d2233811613ac3180e4d4296151f98fdee"
   },
   "language-excerpt-untranslated.py": {
    "plugin": "language-excerpt-untranslated",
    "rules": [
     "L02"
    ],
-   "sha256": "223bb71d67a3b292638048055f250fc33719e921a7bdf6ee97f6737195fd659b"
+   "sha256": "151b081eeb4c153a8cdda91675be309ca509b4235da9e8155ec91748a3035270"
   },
   "language-heading-untranslated.py": {
    "plugin": "language-heading-untranslated",
    "rules": [
     "L07"
    ],
-   "sha256": "7f7d442d8f8097cf07f0216d888815d9cd6d87db6665efe4dea84b5e154d6e7b"
+   "sha256": "07b61080a84c40443e1cb525075f79bb64da78b630164bec8345f46d3ce2dea8"
   },
   "language-hk-macao-attribution.py": {
    "plugin": "language-hk-macao-attribution",
    "rules": [
     "P91"
    ],
-   "sha256": "10ef9ec8f02b5d6fae18c3736447caba807d5005bfa55e6f54814d280b9cfc9b"
+   "sha256": "9745c33ec58ff761bdb8dea1d50c32e90c03815e0de466d39c4ba23da9b80d9d"
   },
   "language-hy-period.py": {
    "plugin": "language-hy-period",
    "rules": [
     "P42"
    ],
-   "sha256": "0ef2e7a1782e3056facc69db2fb862cd54ad546a322207f8fd413dd4016a5bc4"
+   "sha256": "c4d71b4d98217a44b9ecb68c4bc56551fbdea6135f8541ec31741b4a300af33c"
   },
   "language-ja-shinjitai.py": {
    "plugin": "language-ja-shinjitai",
    "rules": [
     "L09"
    ],
-   "sha256": "eb899e5bee16ab313c8199991b31770d38f3660dcface839f906e9c5e2532824"
+   "sha256": "4f55b5750ac6034df9b898ac9a8438a1678e72a5ce87ae0f9d26751677310978"
   },
   "language-ko-counter.py": {
    "plugin": "language-ko-counter",
    "rules": [
     "P44"
    ],
-   "sha256": "e2315431544ee10524b4b9907e6fe8be57e3cf8347b22d81dc49854f93dd4635"
+   "sha256": "448317af47413832dd03ab27dd60d38d66f290271fb8d1d1f60613226ba034bd"
   },
   "language-latin-orthography.py": {
    "plugin": "language-latin-orthography",
    "rules": [
     "P71"
    ],
-   "sha256": "c4ff590d08f2d9784a171017c4a28fe6388111cfa614b043e5873560fe1f4b45"
+   "sha256": "61d0056e0ea321360baf6f1661a685e65d9579e831836832955f1e1658c287d1"
+  },
+  "language-latin-vernacular-mismatch.py": {
+   "plugin": "language-latin-vernacular-mismatch",
+   "rules": [
+    "P103"
+   ],
+   "sha256": "44d494db0e431ef426d64e0cf615c1feb78270b8e423894a5730860dad4293ed"
   },
   "language-neighbor-contamination.py": {
    "plugin": "language-neighbor-contamination",
    "rules": [
     "P68"
    ],
-   "sha256": "a0668578f5963db739a9b47988e922432f65161b5e14da578ab0dd103f2dcb0a"
+   "sha256": "96b0d0a9d6801ba5cb3cd9220bad97a727570773e50d15b23802202aff9f9401"
   },
   "language-quote-cross-family.py": {
    "plugin": "language-quote-cross-family",
    "rules": [
     "P63"
    ],
-   "sha256": "669e46d849e9f2f24073092126f476d208fcafa1a7d9158e583a971be7acfa51"
+   "sha256": "dda785aca33f546a006785a57cf73c32f2f7f1aedda8f4c30d673c878dd8c4c6"
   },
   "language-quote-form.py": {
    "plugin": "language-quote-form",
    "rules": [
     "P81"
    ],
-   "sha256": "613ae1efd79f996f72b55d676fa86a3e26ea695404634ba594342e7c41cdb35c"
+   "sha256": "8446dc1f648e77159e34b8c625348f1951ab8598f08ba899cdc49ce04e3eeac5"
   },
   "language-quote-pairing.py": {
    "plugin": "language-quote-pairing",
    "rules": [
     "P60"
    ],
-   "sha256": "dc5493e35a95e77845c43eadf95c23a8ca52dc02acb95d42129f04fd1bffda26"
+   "sha256": "3f24ca09de45c412f2f389726175ebfcabba387d05d9225a13f741dd7cd16fe9"
   },
   "language-references-untranslated.py": {
    "plugin": "language-references-untranslated",
    "rules": [
     "L08"
    ],
-   "sha256": "7457859c20325c055fa7ec73c405160f54318b33f4d9035299638f9046337f95"
+   "sha256": "46c76e0025af781d16917afdc4e8033357fed98860eabad3ce3c221641ae469a"
+  },
+  "language-reg-acceptance-not-approval.py": {
+   "plugin": "language-reg-acceptance-not-approval",
+   "rules": [
+    "R30"
+   ],
+   "sha256": "b61904a3f07bf28ada4e5a52906be65072a5a90ea005805a592bfa487ca4fb0c"
   },
   "language-reg-date-block.py": {
    "plugin": "language-reg-date-block",
    "rules": [
     "P62"
    ],
-   "sha256": "4dc66dd7ac5f05a669d13fef89b0d983f41fcad81b280e51486590dc8283d72b"
+   "sha256": "ea35a41500b2640bb0d7a7c9008640610bda102eeeae49ea67bd842895493a0a"
   },
   "language-reg-disease-untranslated.py": {
    "plugin": "language-reg-disease-untranslated",
    "rules": [
     "P94"
    ],
-   "sha256": "e2b8aeeb2c4913865e08b4d981f0ee532f2a4c3bf0200c1dfb8c6815a295f35a"
+   "sha256": "cbc22cc9a17b616d5e9e509628bda6a44f9f8ef4a3f6e48fb1fb2519fbeda18d"
+  },
+  "language-reg-prohibition-main-clause.py": {
+   "plugin": "language-reg-prohibition-main-clause",
+   "rules": [
+    "R31"
+   ],
+   "sha256": "b52d66699cf00c9753d9e01bef2fb3511f8ea78fcfb936be45e0580cce19f43b"
+  },
+  "language-reg-two-regime.py": {
+   "plugin": "language-reg-two-regime",
+   "rules": [
+    "R29"
+   ],
+   "sha256": "d7900fa1ecc77c9288489f6e75ab7696e912df9297d3d072d990680a294d8b01"
   },
   "language-sci-name-abbrev.py": {
    "plugin": "language-sci-name-abbrev",
@@ -543,21 +592,21 @@
    "rules": [
     "L03"
    ],
-   "sha256": "8c54705c0d9555a7b05f104661d0c1fc72f76e1a8d5f73f8fb4b84ffb3b5afe7"
+   "sha256": "6985ed823a0dcc1e269e28e6ca2f7ad18e782920cb968ae1ea1aac8d19b48dfb"
   },
   "language-self-country.py": {
    "plugin": "language-self-country",
    "rules": [
     "P66"
    ],
-   "sha256": "2f47d4d0d8f573136d4254d2277cb2ce56d07b823d1bbb62ddc60c2ca90e394f"
+   "sha256": "0b17c7e0bc9b0c79e1785d97a2464735a7daa846b7aca2a6d345b343bb0abfa9"
   },
   "language-semicolon-spacing.py": {
    "plugin": "language-semicolon-spacing",
    "rules": [
     "P73"
    ],
-   "sha256": "6748e0375674f7893318a49d84eb2860ec84cc20bc02712fc52852727fd3e0a1"
+   "sha256": "5bae11f2418a1b9a22521632d3a563e1b4d5b4e065412f9b99949c00e1617339"
   },
   "language-summary-overripe.py": {
    "plugin": "language-summary-overripe",
@@ -571,161 +620,161 @@
    "rules": [
     "P84"
    ],
-   "sha256": "bb672e3608dc6b59a813b6ba13fc260246e62d1ecdd6f05f2ab72b80afaa6574"
+   "sha256": "1606d4d3330c9d42933d293a05923194da88bbad783fb235e3918156a755f4fa"
   },
   "language-term-variant.py": {
    "plugin": "language-term-variant",
    "rules": [
     "P64"
    ],
-   "sha256": "3919ab939aad785df0d9e615ee7a7be76fa5c1e8524cfaa235d88f853c7cdb43"
+   "sha256": "cfbd91534de64b735d06480d4dc2a7da838d68b3dd2fe4a78ffeec78c4f69da7"
   },
   "language-title-dup.py": {
    "plugin": "language-title-dup",
    "rules": [
     "L06"
    ],
-   "sha256": "7e9be7947b85594200a719733a2d631f85b7282a16c5823a75b579e09d14380b"
+   "sha256": "248ec16fb79c5cc1f3e26c4ea328cc3d5506e0312cfdba13ca9198bc9df15cb7"
   },
   "language-title-untranslated.py": {
    "plugin": "language-title-untranslated",
    "rules": [
     "L01"
    ],
-   "sha256": "1acefb94391d4522adfa782047d102db7078849287e9425e30ac4c1a01af944f"
+   "sha256": "be311c182feed8fbce0b2fac4fbe60d7f30a690488d30f92f0b82d3ce6756290"
   },
   "numbers-body-facts.py": {
    "plugin": "numbers-body-facts",
    "rules": [
     "P04"
    ],
-   "sha256": "7ee956559fb4567e31a3c091717eb17b1167a9c07788606c0008d29debbe10e2"
+   "sha256": "b856c2bf00e46e36a9ca119106ce06efa399730bdd0fc092c095424d17f257d0"
   },
   "numbers-code-identity.py": {
    "plugin": "numbers-code-identity",
    "rules": [
     "P36"
    ],
-   "sha256": "e162d015b33e70be9a8de387e8d636dcac5b7266e1eafa4e6e5e54cc0c377400"
+   "sha256": "8355f4d3a20b176d4637ba4530a31872e3e82794b3fd847f89f2515169374012"
   },
   "numbers-currency-symbol.py": {
    "plugin": "numbers-currency-symbol",
    "rules": [
     "P33"
    ],
-   "sha256": "14a8a974e01d01456c667a1cf8628ffd918435848a3041525f45bfa9f4e967ce"
+   "sha256": "84e011631463849e40781fbe0895dc51a5d9087e15fec6450f5398bfa4475bee"
   },
   "numbers-date-paren.py": {
    "plugin": "numbers-date-paren",
    "rules": [
     "P69"
    ],
-   "sha256": "09f638b5a0a72a6d2d556b37bba33bac8eea3f6de1297709ab1126a9229cf15e"
+   "sha256": "d1b7ef66abff4e18fb95575fa7bdbb5f6f790c4d36b90492b65ce8a7cd250fce"
   },
   "numbers-digit-desc.py": {
    "plugin": "numbers-digit-desc",
    "rules": [
     "P47"
    ],
-   "sha256": "33704542ee0f2af014d6ff31f3f34b7400657ce24b23eb31d4666d7dfda99d27"
+   "sha256": "00effef605f2372418c2a050f3bab82e446243929de7cc699a1e5092bac0e7b6"
   },
   "numbers-excerpt-facts.py": {
    "plugin": "numbers-excerpt-facts",
    "rules": [
     "P55"
    ],
-   "sha256": "4ed6b08c45eadc85218a6dc34186746a7576ee4484381d4092a25e180a48aff8"
+   "sha256": "4b1646c29ad918a1754cf655d076159dde3c4ac13d25f546dc85452d6dc3da39"
   },
   "numbers-foreign-currency.py": {
    "plugin": "numbers-foreign-currency",
    "rules": [
     "P32"
    ],
-   "sha256": "0c57d011687e4f7d3ffa887b40061107f62af644ecf56477efbcaf7851ae3050"
+   "sha256": "2cf3945f3a43c14b9d10b1d54f2659850667f2ad742600d75c57a01b04285379"
   },
   "numbers-image-dup-ref.py": {
    "plugin": "numbers-image-dup-ref",
    "rules": [
     "P01"
    ],
-   "sha256": "fef1e20ebfb3c46710771b812ba037ed88f62304b4966e43890a5b943a3019b4"
+   "sha256": "f1f2ee62a81a556b62c5f75169b9cba34c2724ece4791f7dba4c633fbde6b369"
   },
   "numbers-image-order.py": {
    "plugin": "numbers-image-order",
    "rules": [
     "P18"
    ],
-   "sha256": "3778cb1ed1d9bf247a31abb25f871649970d32a8f1484f940975affaf1793a81"
+   "sha256": "00d01fdd721b6d756c104bf46997bfc512bb97584b66863e435ac79b55c6ff1e"
   },
   "numbers-image-set.py": {
    "plugin": "numbers-image-set",
    "rules": [
     "P03"
    ],
-   "sha256": "bccbb6e248177751f813b4a7e3f0d2e6055b161bfab08a759aa7dbce46edbd19"
+   "sha256": "f3c21bcc842e731b3bee14fb7d4447060420ec79acf70ad5467a1f35a37cf3c0"
   },
   "numbers-int-facts.py": {
    "plugin": "numbers-int-facts",
    "rules": [
     "P19"
    ],
-   "sha256": "bebab822a28c3de8abf77fcd26124f812fb03e5b5d4dd7596a4983cf82418e92"
+   "sha256": "064e9e221dde69586edfc63fa08ff854d26b55349b37ecdcb6ad86bb4d981d8b"
   },
   "numbers-key-codes.py": {
    "plugin": "numbers-key-codes",
    "rules": [
     "P20"
    ],
-   "sha256": "f580f24d64482d2f232790eb0d37d8ffa3cc24e623a0af37744e293f78c911ea"
+   "sha256": "a7e18368343c88269e32bf2b221a96d909c3dd99a425b3af6f6e583695f71909"
   },
   "numbers-list-shrink.py": {
    "plugin": "numbers-list-shrink",
    "rules": [
     "P49"
    ],
-   "sha256": "60ee667a20084b51729330543cfd556840996b51b649c15edab160736bbe9f59"
+   "sha256": "e5cbce77942e67923b498e5aa5e8948c5c7e41f68efa25f8b7c35a0295ce9e28"
   },
   "numbers-long-scale.py": {
    "plugin": "numbers-long-scale",
    "rules": [
     "P48"
    ],
-   "sha256": "6c2618a86bf278fcddd9ecd3ba95c89f0e7eb61daa934c9ea261b4bb34f0744a"
+   "sha256": "a7af97b4d3c2c3039e056eba4e3ed2c44c3f565da018508e853488d34a582b4c"
   },
   "numbers-section-count.py": {
    "plugin": "numbers-section-count",
    "rules": [
     "P02"
    ],
-   "sha256": "889ded45778669822006f4b5bea9a6772f7c16681447a33205e28847d2befb74"
+   "sha256": "5dda1d16b562a57e96a79c2f9cc5da0310e7d12288547a33074fab53e927a0e3"
   },
   "numbers-separator.py": {
    "plugin": "numbers-separator",
    "rules": [
     "P57"
    ],
-   "sha256": "e301dd23c6c5c6b75e82fe43fa18aabbb92f5258efd78f4b5757fc24752e435e"
+   "sha256": "2428fe7b727459390e479e19579021ff6adddef0d66d19b1ca127305fcc79378"
   },
   "numbers-slash-date.py": {
    "plugin": "numbers-slash-date",
    "rules": [
     "P93"
    ],
-   "sha256": "b9322f600995c7f55e148ceff71cdb81ca8de9fc07ef979c48665c49973cfc77"
+   "sha256": "5e192cae4687a89210b5bc9e0f1e3dabfe868ac9353ba97c85a09f33a2c48461"
   },
   "numbers-standard-code.py": {
    "plugin": "numbers-standard-code",
    "rules": [
     "P76"
    ],
-   "sha256": "4506fbf2f80feb9db94a86d50aedcdd32f1cabe98f4f24765a2d3cf12d32a981"
+   "sha256": "29986ce96cf3debb51e21b9ae1b9390487139b64f5f63027bb68f0800de704ee"
   },
   "numbers-threshold-polarity.py": {
    "plugin": "numbers-threshold-polarity",
    "rules": [
     "P59"
    ],
-   "sha256": "b791010ae965bcc822351ceea355d6df7a744f2ffcf4db4cbdedaec6e9aa8177"
+   "sha256": "999f3104c528e46655e71e860bdd47e4995eb1a24a59cbe75caf8689f27a72d0"
   },
   "parity-block-compression.py": {
    "plugin": "parity-block-compression",
@@ -739,35 +788,35 @@
    "rules": [
     "P22"
    ],
-   "sha256": "1b4d2a328a272fcbf64b96a06d1be98cfd442cf36f6693aa24494ce7caa42a5a"
+   "sha256": "8ab15ef3093c7fdfc7ef03c5b32b495e78437facf624f1b603e20fed89715501"
   },
   "parity-block-outline.py": {
    "plugin": "parity-block-outline",
    "rules": [
     "P23"
    ],
-   "sha256": "7332a661923b8423c0f4acaa72c580c327762a549f2b6989192f089645e6c44c"
+   "sha256": "457533790da6d78149184a99b44622b587470715bad1b6ab93a8add3a4496c92"
   },
   "parity-field-compression.py": {
    "plugin": "parity-field-compression",
    "rules": [
     "P67"
    ],
-   "sha256": "d457554102584703c935988403728a9a0b2dd118152b7aff0420be50c5be0b3a"
+   "sha256": "7b10e7db776afff4087edc48ca468b5c6780b8d3ba83cef2dcc6ecc85ebbf273"
   },
   "parity-frontmatter-structure.py": {
    "plugin": "parity-frontmatter-structure",
    "rules": [
     "P28"
    ],
-   "sha256": "6a09820cd7b9b05b71ee771722c69cbff307b1b83f430710e0012af5869c1219"
+   "sha256": "6b979b285a6f9d2788df1873716103ea84d830ad8faed47fb95292d8abed650e"
   },
   "parity-inline-emphasis.py": {
    "plugin": "parity-inline-emphasis",
    "rules": [
     "P26"
    ],
-   "sha256": "ca7db0bb9c4300a2ac451308c0c0ce6592f594d8700d22d1314f60c1a03dd3fa"
+   "sha256": "2533ff8b55796e08653065b735b9bcff8a5dffedcab8ee4bcf561ccb85c3fe37"
   },
   "parity-inline-list-separator.py": {
    "plugin": "parity-inline-list-separator",
@@ -781,434 +830,441 @@
    "rules": [
     "P29"
    ],
-   "sha256": "10f31ca03528fcf95d84713ca1295dc051ad990846b4bc4b15497f469a631651"
+   "sha256": "504dda121808839bf34c4a46e72907c40ff2db51f651d4277338a7cbedc57f42"
   },
   "parity-link-targets.py": {
    "plugin": "parity-link-targets",
    "rules": [
     "P27"
    ],
-   "sha256": "a53af84d774f83eb49febcd477940b9cd51d991da88bc7a6f3f263d7fd3895f5"
+   "sha256": "2aa855d1b287dcf53f22c1ceb9f736a7cd1a00d29b47a2e06817dbebeb292e68"
   },
   "parity-list-count.py": {
    "plugin": "parity-list-count",
    "rules": [
     "P21"
    ],
-   "sha256": "bca82ff5f195c06f72034156474c18ddb7fc863072a659c818aa939162e19f68"
+   "sha256": "a37e89dd4290f4793067d1aa018a7b6daaedffd38ada47e0e75461e81f9f6e0d"
   },
   "parity-list-markers.py": {
    "plugin": "parity-list-markers",
    "rules": [
     "P25"
    ],
-   "sha256": "4191dc5f0f3565fbb9f5e4ceb794d89a0af38e0b901173fb699a9a9a3e851cbb"
+   "sha256": "d874ee2c18ea19c40622b597cf0c83ce092f47f79a47d03d0c8cde939850dbc8"
   },
   "parity-table-geometry.py": {
    "plugin": "parity-table-geometry",
    "rules": [
     "P24"
    ],
-   "sha256": "713518482744adb8a27efd0dfd3924871b8f32695fba616fbee74b3ca8963cde"
+   "sha256": "394e04eec2b1aa09bf1ecf52fdc6c569e901c64218a56e92130a659267a3f078"
   },
   "structure-asset-path.py": {
    "plugin": "structure-asset-path",
    "rules": [
     "S04"
    ],
-   "sha256": "dc66df042a7353e10be17d70d13a6f96fb00e490d1a08eb76ddf3814f6a32edf"
+   "sha256": "6a9951c0255cef4e58bea2a20ca0929312d282e9999776d4b6b5ae71a3ea3b8b"
   },
   "structure-dup-block-marker.py": {
    "plugin": "structure-dup-block-marker",
    "rules": [
     "P86"
    ],
-   "sha256": "7564a3d6b0dc2f0fd3500661380e62e39e0de0e74abeb8e39d2234a7b2970c78"
+   "sha256": "5aad01a33c8321cc8e094e31ea801800657350903c89c97e5d0778aa8776de16"
   },
   "structure-file-type.py": {
    "plugin": "structure-file-type",
    "rules": [
     "S05"
    ],
-   "sha256": "52d083e1132a9174f963a691e09e9eff473eadc2eb8313e6d377016be6440456"
+   "sha256": "6a18dc962fb324f812c5a7783e47759eba5de2df5b7c222fcfdb480a7f6526c8"
   },
   "structure-line-ending.py": {
    "plugin": "structure-line-ending",
    "rules": [
     "S07"
    ],
-   "sha256": "95e70a626108fe58cd1a0b50f189dd41e0a9bbcd19fb982fc624d0c44dd359c9"
+   "sha256": "45eed6201ab047e21789809c55708ca7b8b88f543ed0c3d8f5ba7e27dee678b6"
   },
   "structure-locale-known.py": {
    "plugin": "structure-locale-known",
    "rules": [
     "S03"
    ],
-   "sha256": "904f16769653a5ca0998c5f9317a734e2a4c84dad555ec58420f13b57d9e0e66"
+   "sha256": "3cb00ef9023727d9145fb1545df313399cef52ab53c61c07d1affb2309b20df7"
   },
   "structure-locales-complete.py": {
    "plugin": "structure-locales-complete",
    "rules": [
     "S02"
    ],
-   "sha256": "90b565a4e0030f87c59fb3827d1a4432f1a675f58db4e532ac909d9a405b5cf9"
+   "sha256": "9ef84916ea1d5c3cf6e63567a59a1b68b81ac5383785301a9f0fd854b00c16d6"
   },
   "structure-package-size.py": {
    "plugin": "structure-package-size",
    "rules": [
     "S06"
    ],
-   "sha256": "96e1303b2c0e05d2c7e451c34ec0ed752e5894a4e165530b7cff07305bfb06b3"
+   "sha256": "014579a6996b821f8d71b1e6f2eaa03d54a394d40ea14250b39b4c6006a5cdb7"
   },
   "structure-path-whitelist.py": {
    "plugin": "structure-path-whitelist",
    "rules": [
     "S10"
    ],
-   "sha256": "d9af9a1408992782cb2b9a67961705d081420f66b177677a2b66b252acde67b2"
+   "sha256": "3edf7a83768dbf4f95c46c5850f6d8ec8919dc3f901fc62e35204749ea4de173"
+  },
+  "structure-reg-year-line-list.py": {
+   "plugin": "structure-reg-year-line-list",
+   "rules": [
+    "R35"
+   ],
+   "sha256": "623c365c9ff6a71b8b1f15fceaa7b5513be0b1a52db27add102abaabbe5c5249"
   },
   "structure-slug-shape.py": {
    "plugin": "structure-slug-shape",
    "rules": [
     "S13"
    ],
-   "sha256": "c30a6d4fae933b33239e2c9b8b45ce4e6b892b20d19672aa5016f8fb16f6a0fa"
+   "sha256": "7ccd66b6f6b034652acf19546d86c5b446d5202ef96a86bd7d746e21fabb2af2"
   },
   "structure-top-layout.py": {
    "plugin": "structure-top-layout",
    "rules": [
     "S01"
    ],
-   "sha256": "26d90c7d48a1c8e03fadcc79386f460802dde9802f666e4534b14775311f17d4"
+   "sha256": "3208a1bb4302b8017332b1033d1b33c99124eb26376d94d719eff8632f516e13"
   },
   "text-absolute-negation.py": {
    "plugin": "text-absolute-negation",
    "rules": [
     "R05"
    ],
-   "sha256": "8540f4951677afa37674c787a06026de0187e86391531130b8ecf97483604ef0"
+   "sha256": "e5b3f17fe0c4fecd5749b3e2607e037b1bf49ea0ce87e9c61de5d527d34fbf4e"
   },
   "text-acronym-paren-space.py": {
    "plugin": "text-acronym-paren-space",
    "rules": [
     "P100"
    ],
-   "sha256": "e72e344be6fec32b8f1abe279d00d88ff57b18d77958f62c286e2371bed1f48f"
+   "sha256": "d629f92f26a9de0cdde8516d37f14025e83964005b8f9543e5ea1994c715d835"
   },
   "text-ai-phrases-local.py": {
    "plugin": "text-ai-phrases-local",
    "rules": [
     "ST08"
    ],
-   "sha256": "81d39ea0da336d036227e7bbcb6a8d65836884ecbab1adaa95e80ecb4002b379"
+   "sha256": "bf5402d923bfd6da6d5347eb1ea37c762f857941daa44c3302b7a8f2bf77c996"
   },
   "text-ai-words-en.py": {
    "plugin": "text-ai-words-en",
    "rules": [
     "ST03"
    ],
-   "sha256": "fdd88efd52a92e5d79cb85be33b84f50d586c0007f0fc3a196befb8683477919"
+   "sha256": "2fe2ff09c1ce3878399a4f14cec436c3c68b50a51b3ee85a99484ba7c6e00539"
   },
   "text-ai-words-zh.py": {
    "plugin": "text-ai-words-zh",
    "rules": [
     "ST04"
    ],
-   "sha256": "2cdf9b83a14dc9a5018f500aaf474cf8b0811222cf47dc0fad271262e0281e52"
+   "sha256": "3b1e425da93f0a8bc8bbf5ed0f0b3e03e17596aca3d72e7dd5ad3902853a40cc"
   },
   "text-alt-untranslated.py": {
    "plugin": "text-alt-untranslated",
    "rules": [
     "P11"
    ],
-   "sha256": "4331065bdc3901fc37d02441450050468ed49debe87639fea0e280097ddbe17b"
+   "sha256": "27ecc7c67cda0af85546c854b70d5ff93bac99dd5ecab5716eacc806752b2441"
   },
   "text-ascii-double-quote.py": {
    "plugin": "text-ascii-double-quote",
    "rules": [
     "P95"
    ],
-   "sha256": "76f2174dd03f6cced6679cf09d640e03b6d2a939bb5a3191d8afbae6cc3f82c5"
+   "sha256": "e824495ed4117f6604fee8178e6128854473e637b461507088dc61cea9e24598"
   },
   "text-block-copied.py": {
    "plugin": "text-block-copied",
    "rules": [
     "P35"
    ],
-   "sha256": "22c9a84b5b799685336f9a2fa6a6bbebdf9ec2050efa6ee6d40cddef515be756"
+   "sha256": "81be4f2e12fffd633baac33195827dc28a92b42d6b9543b7d92ff3e938655cee"
   },
   "text-bn-candrabindu.py": {
    "plugin": "text-bn-candrabindu",
    "rules": [
     "P38"
    ],
-   "sha256": "4755f208f8cf9913207e8c50b77428a0ac92bdba4556d2d13ea2d8601d50ab52"
+   "sha256": "9bfc0d99d78f22137f06e202cfcf230371656e0a1218966bfe12b17d687afaf8"
   },
   "text-body-references.py": {
    "plugin": "text-body-references",
    "rules": [
     "B04"
    ],
-   "sha256": "3ddfee8aeca340167b62146cf8c89240b47daca831752a484c8acfc665d4ab7a"
+   "sha256": "360507f127ecd276ea0d7b249e6dd88dbad069e26c036ca2d72f347f0a2cbb97"
   },
   "text-box-drawing.py": {
    "plugin": "text-box-drawing",
    "rules": [
     "B06"
    ],
-   "sha256": "6060f75a6bb6d00538d438674cbc4a51598b471404f5e858142843d83fa6d4d5"
+   "sha256": "d11ee30074761c125bccd7b79e6c84c0f705f2144c006dcc7967feca875baa1e"
   },
   "text-boxmark-localized.py": {
    "plugin": "text-boxmark-localized",
    "rules": [
     "P101"
    ],
-   "sha256": "5ad1f3b6db014acdef7d7b55d11cc6d305462995540474ffd54b2a272ed32201"
+   "sha256": "cf19d3dc8d1f5b83638c3a76ab8b32ecdddffd5c280b631f49ccc84b735f875c"
   },
   "text-boxmark-verbatim.py": {
    "plugin": "text-boxmark-verbatim",
    "rules": [
     "P90"
    ],
-   "sha256": "fe4fd1d094f09542a071676894f9c4d56a7d462c280e6e861d2fd439b4a5ff8b"
+   "sha256": "9dd7ad0f638bc1816efa28c76c4d170d0c6f0977c400c67418ff25caadd5ae8f"
   },
   "text-citation-preposition.py": {
    "plugin": "text-citation-preposition",
    "rules": [
     "P54"
    ],
-   "sha256": "08d30608c7378f5f778e1f6cde22464d01a36480e1caa3d88ec6550a4a3b1b57"
+   "sha256": "958cfa2e42a175f65ef481b7498e8bb45b7d0aed29a31090a0a32e2729ff20cd"
   },
   "text-concept-contrast.py": {
    "plugin": "text-concept-contrast",
    "rules": [
     "P75"
    ],
-   "sha256": "c417e45f52f502760dc09dc1af7701466b2e5c59b832a52905a73950d805e1af"
+   "sha256": "9e873b1f21bc98d765cad10e80ded65d5f1277201d67b3133ef878c55c060701"
   },
   "text-context-phrase-guard.py": {
    "plugin": "text-context-phrase-guard",
    "rules": [
     "P98"
    ],
-   "sha256": "275a4e5e18e1e4a37a23b9461058b4c28bc884d3b23e530ad708898325497158"
+   "sha256": "f96ab64bab4d977424bd5fb24f484e44c650bd5c35eb9043bd004034842ba40c"
   },
   "text-cta-colon.py": {
    "plugin": "text-cta-colon",
    "rules": [
     "P12"
    ],
-   "sha256": "1f73ba3cd5260d273a438f41f2ce2c6e44f6c364bc0ab03ab447db1d8f3e7931"
+   "sha256": "8dad1c9f3895231619b72cff0dcae1fbfae0420b4b8aef532e8b1485d10b0063"
   },
   "text-cta-link.py": {
    "plugin": "text-cta-link",
    "rules": [
     "B09"
    ],
-   "sha256": "89bda756802dc1f9c986d728b953ca27722aa29cd4669b467c0e52e4ba8d7282"
+   "sha256": "3b74175a9d750f571e57500975fbd439573de34d15841d3c1f4941edfd6e0523"
   },
   "text-cta-terminal.py": {
    "plugin": "text-cta-terminal",
    "rules": [
     "P50"
    ],
-   "sha256": "e116cd2485dec976e1451f7342ebb1fa72765f770ad84a421738a20302ef3794"
+   "sha256": "ce19087a15940a9ccd5b5f21064848b7d44a7decf5215134d835944b78654957"
   },
   "text-dash-mix.py": {
    "plugin": "text-dash-mix",
    "rules": [
     "B10"
    ],
-   "sha256": "68e6ea0238065a434b3043cf29ac4ca082aef5dec35ae2534cc2126fb024e107"
+   "sha256": "076e782e7e790cae3def06dbca1ff2ac0975129b7c592b5129b456f080ff1083"
   },
   "text-delivery-claim.py": {
    "plugin": "text-delivery-claim",
    "rules": [
     "R04"
    ],
-   "sha256": "024b64f27978f74ce482d64cacb6ed9f9c6ab68ad026445f9ae504e2db8de66b"
+   "sha256": "8d792dd68dd85038ae0841cbe4f03f49f64cd0c98b56d07c73c61ad3125a69aa"
   },
   "text-divider.py": {
    "plugin": "text-divider",
    "rules": [
     "B03"
    ],
-   "sha256": "5e66ad6ac241a917f1a233a42749d490e2d46fa00901344360d80224d664e606"
+   "sha256": "0aac217ad541531e359a19fbbe78ae464b149577583f5b9c4b348ff4f3ab374a"
   },
   "text-double-punct.py": {
    "plugin": "text-double-punct",
    "rules": [
     "P06"
    ],
-   "sha256": "90dc98e1dde56629eb8a1975748a703787b3f1fac369b8b002c3272e9f906331"
+   "sha256": "808f921bbb0c551fcc1d7d94b9dcda6300002745b678d6de5d7c1485390ee8d7"
   },
   "text-double-space.py": {
    "plugin": "text-double-space",
    "rules": [
     "P07"
    ],
-   "sha256": "6b9e5451e3555bdebe503b9caa331023f11d85a895d0f6f23e12c578d6ba9377"
+   "sha256": "7f21a4bcdfd2bdbcc089de390ddb1beed69b9a0942becac2b974c5d676431f72"
   },
   "text-duplicate-sentence-mark.py": {
    "plugin": "text-duplicate-sentence-mark",
    "rules": [
     "P99"
    ],
-   "sha256": "6c109e5f9b4dd6f4c56f54be5077b9398753220ef96034949caab3297046b1a9"
+   "sha256": "3e55a36e91e3deab04cffd3ef04f520d4bf581ddbe3a169d2447bdcca72dbe61"
   },
   "text-duplicate-sentence.py": {
    "plugin": "text-duplicate-sentence",
    "rules": [
     "P17"
    ],
-   "sha256": "82a8858eb4daa01d65e925459281cdeb2470a4a79bfac28cf4db5e035b43e698"
+   "sha256": "bd87599f68d7b0becc90483b341bf0493baf39e19bf284a943257f82c1f3da0e"
   },
   "text-ecommerce-spaced.py": {
    "plugin": "text-ecommerce-spaced",
    "rules": [
     "P39"
    ],
-   "sha256": "d0bc7ae893e91b0da429d6a76a7051bfa077a843e9b8b2df375c2d92c67a3a8f"
+   "sha256": "e0250ae1eae3a62aaf1d8f0a60483731aaa48c6da8a44bf247b06b835fa055d3"
   },
   "text-ellipsis.py": {
    "plugin": "text-ellipsis",
    "rules": [
     "P05"
    ],
-   "sha256": "28217b52c1fb303478f557b309da6d7381f7654abb668b0f82beaa7f4051bfea"
+   "sha256": "3e8e12d2f205c292e16ca59353cba936aaafde4a17c54b4a0da464819e58d5f8"
   },
   "text-em-dash.py": {
    "plugin": "text-em-dash",
    "rules": [
     "ST01"
    ],
-   "sha256": "faf1d4860b084e2ba363d7648e5bd148cc330ce3bf6a532843fd326ed51a86c9"
+   "sha256": "5d14552ae32a46c998824dbdf88853ff7a5fd80859d3b8392e5aab9b8d3d3a93"
   },
   "text-emoji-list.py": {
    "plugin": "text-emoji-list",
    "rules": [
     "B11"
    ],
-   "sha256": "73efde4ae214169b0e24e1656cbd90b2ea60b902e79819445c8dc87792540074"
+   "sha256": "b5d6755413fd2c69b05626834dcd92792f2cc5de82d0054f2984da41d54456a9"
   },
   "text-en-dash.py": {
    "plugin": "text-en-dash",
    "rules": [
     "ST02"
    ],
-   "sha256": "09bbb1fddadad9782487afcf562a9dc268208be7688973a2402e59429e28b45c"
+   "sha256": "639f052363e4a46e4e5363a93d02c7cf6fd668d7cf63aa6683ae64409d301c86"
   },
   "text-en-length.py": {
    "plugin": "text-en-length",
    "rules": [
     "W01"
    ],
-   "sha256": "1cc6318b043fd1d52f92121c404cb4144248b6ded02891febfc882cba9105eaf"
+   "sha256": "2c8028eaca1a012f41b05453932ea73eef6a89400f433e2c8556fd7d199268bf"
   },
   "text-english-residue.py": {
    "plugin": "text-english-residue",
    "rules": [
     "P52"
    ],
-   "sha256": "32293f6d2dcc0d56f965f35426bb1e479bf3ab5404bb65a6505901abe1433412"
+   "sha256": "0ed8432f31fdb904dadeb5f0bbbbbe70af03e2bed0a0babe078914a42073549c"
   },
   "text-english-run-latin.py": {
    "plugin": "text-english-run-latin",
    "rules": [
     "P87"
    ],
-   "sha256": "7d650472009f1a1401f185b0cca1d46107c0619118f939b27539d338b2ded55d"
+   "sha256": "abf8900951e27b2aad0e437fc49ccc68e4adb2a5ff86ac55477767d608418a1f"
   },
   "text-fullwidth-punct.py": {
    "plugin": "text-fullwidth-punct",
    "rules": [
     "P34"
    ],
-   "sha256": "7b3de9c87858d569d263edef8268ede594a733397cced7e7188bce2a650f4e79"
+   "sha256": "b24287c1b0746aa21f8cb42983f013099daf58b6a5c85a51919a8f1f5da2189b"
   },
   "text-heading-level-one.py": {
    "plugin": "text-heading-level-one",
    "rules": [
     "B01"
    ],
-   "sha256": "e3f050470419995c234a99196bbb96f0e3cda085ae03609986a1b2c0e08f237e"
+   "sha256": "15c51a88e43a7084a686090c55f655fde9ae3b3a97449d4c7437a6a732e4e68a"
   },
   "text-heading-shape.py": {
    "plugin": "text-heading-shape",
    "rules": [
     "B02"
    ],
-   "sha256": "4f1f5996e819882da89e12d8f962fb4e5ef59d1e2290b9a5d155af013e640710"
+   "sha256": "9b9e38c1b86974b4b84ecb94f02d62fac118b305116381268e7f67a65c779512"
   },
   "text-html-jsx.py": {
    "plugin": "text-html-jsx",
    "rules": [
     "B05"
    ],
-   "sha256": "3882109771f88b1044f8a12652a0f56fa5021a129721d483bcedd31723d354c4"
+   "sha256": "4ba10f6e526daa7f853c60bd5e253c5831c8f56120ff76beb683cf80efe8438c"
   },
   "text-inline-ordinals.py": {
    "plugin": "text-inline-ordinals",
    "rules": [
     "ST07"
    ],
-   "sha256": "2b774c04620deaddd254efe41a290148c2332c4c4bbb7c792ab1bd888859a7a7"
+   "sha256": "d720d2facf50f4e5fb2f2e1357e1f125b1b31605bef7891fb5fbddf56f4b7cd6"
   },
   "text-invisible-chars.py": {
    "plugin": "text-invisible-chars",
    "rules": [
     "P14"
    ],
-   "sha256": "6207c856214b5fdcdca3e9fe2adfca53d2e86ecb82e8b20561c52bc8b543db2b"
+   "sha256": "8d994277a058fc9c25d6cecb828de6c34b117708b510fa50110c516c01ece1aa"
   },
   "text-ko-hanja.py": {
    "plugin": "text-ko-hanja",
    "rules": [
     "P09"
    ],
-   "sha256": "d5475d2922b9327ad6d907875c6083429d9d158f0215895c60f83c3f4591db32"
+   "sha256": "dae58f76e55045f1ed79fa8d83128d072d41a1777c599edef475a00d94dc5853"
   },
   "text-latin-residue.py": {
    "plugin": "text-latin-residue",
    "rules": [
     "P30"
    ],
-   "sha256": "904ac1989529f96974bfe235b16bd783d997fe97ba5ce19a3eb4179602fd2d99"
+   "sha256": "0f39e275e9f9207b2fd69be451eacba8cca855fc2417758ce0493e3400fe8b51"
   },
   "text-legal-article-numbering.py": {
    "plugin": "text-legal-article-numbering",
    "rules": [
     "P102"
    ],
-   "sha256": "11e658ddf84032b885cff47d1f0bf4cf5dd6f2566cba020d20984ae19cec4d11"
+   "sha256": "60f26779e1638ba86df5acf2799a6da4b77edd3bef4e99e470c1d9ab1d1f7053"
   },
   "text-list-blank-lines.py": {
    "plugin": "text-list-blank-lines",
    "rules": [
     "B07"
    ],
-   "sha256": "b8c655f4d12c02f15fbf01b145cec964ae2655cd160b1d4c719685339fec06c5"
+   "sha256": "5a3dd99867741d29d64a5fc9f3b402fb9645ec3c881bcce6168c1c9d72a9dfcc"
   },
   "text-list-inline.py": {
    "plugin": "text-list-inline",
    "rules": [
     "B08"
    ],
-   "sha256": "d71a09488341e856aad8aa2405ea46ab219b662641a605fd26f8d1988fd3692f"
+   "sha256": "e3081dff3e0f511c0fe343a3fe8d3fdc25fac1172bd7dd34e2cad463b4ea8c68"
   },
   "text-mixed-script.py": {
    "plugin": "text-mixed-script",
    "rules": [
     "P08"
    ],
-   "sha256": "03b1490ed1a15c898947dbddd2d711a9571695fe5e4090e358aef3d05d96196d"
+   "sha256": "6dfe5509430300cf823e4e4746eb3d60cd8e74897514170357b3e572df500605"
   },
   "text-org-renamed.py": {
    "plugin": "text-org-renamed",
    "rules": [
     "R02"
    ],
-   "sha256": "f9ba17a4049bba622a6accac4cd88d1661e22bffdbf1f52cac15206a2b778653"
+   "sha256": "074c034ecd94de6e327c565f257da5e09d33b044762cdd8fe4ec7df0891cfb41"
   },
   "text-original-marker.py": {
    "plugin": "text-original-marker",
@@ -1229,49 +1285,63 @@
    "rules": [
     "R06"
    ],
-   "sha256": "302798c25d1b90774aca704d5fc5c3700466aa216ce2a9b0da4e2d3bd14361d7"
+   "sha256": "6f8277d613e98ff3309cf439ac490a208c73b4222cb9b4aa85c6c5101e896216"
   },
   "text-para-opener.py": {
    "plugin": "text-para-opener",
    "rules": [
     "ST06"
    ],
-   "sha256": "d9fe8e540f48959c0d397e68969b201ba73afdcd19ae0fd7efb27b0f2bd4d8e1"
+   "sha256": "921ac6839809cfcda41d8cc1b48b0827dc4c823688ec19c86723ccfc1c36fe90"
   },
   "text-paragraph-length.py": {
    "plugin": "text-paragraph-length",
    "rules": [
     "W02"
    ],
-   "sha256": "463d5b1d13950278976570cf358d406ad73768991ba31e3ea754f836db4929e3"
+   "sha256": "4ca836f53ea0a57e6bf5a61951d2e3cfa8370e42d02687af236683434c63e414"
   },
   "text-percent-style.py": {
    "plugin": "text-percent-style",
    "rules": [
     "P51"
    ],
-   "sha256": "d02bbae65149a225567ca846a0fe54e1a15d160f05239bea9bb9f156e1145f18"
+   "sha256": "bd7d62390698a052cd24804abe82632f85a95398370b1097285966a4747d0a96"
   },
   "text-pestline-stray-latin.py": {
    "plugin": "text-pestline-stray-latin",
    "rules": [
     "P89"
    ],
-   "sha256": "7b61832788db1828e635951df756c60857cb3a33677e5674cd35374603952cb2"
+   "sha256": "f533065147beae47b887eae73690a31f84975bb33d75c72c246901274986a5af"
   },
   "text-price-claim.py": {
    "plugin": "text-price-claim",
    "rules": [
     "R03"
    ],
-   "sha256": "54f8acef927c520c9324252e3184f1b088b88599c9ac791108dbebcfdd0b7e06"
+   "sha256": "66afce169598f0fd2898dedba62ee54e5fa98b54e904363812e9d34d7413ad55"
   },
   "text-pt-variant.py": {
    "plugin": "text-pt-variant",
    "rules": [
     "P53"
    ],
-   "sha256": "1062926b39460378033aa5c057fd9ce3ffb218d66d5ff6ee95b12ae06aa005e4"
+   "sha256": "8a76d8203bf6062326b651beb73a080fea125e8e037be6ff678d000a1dbdae07"
+  },
+  "text-reg-all-items-report.py": {
+   "plugin": "text-reg-all-items-report",
+   "rules": [
+    "R41"
+   ],
+   "sha256": "c795f51822d4838240794022d6c268a1d039dcebdf017bfbe60aba90d99719f1"
+  },
+  "text-reg-annex-template.py": {
+   "plugin": "text-reg-annex-template",
+   "rules": [
+    "R40"
+   ],
+   "sha256": "4c60760dbcaea231ff0ef648a674c615311db60724761f7d4d406ffb7ad26319"
   },
   "text-reg-cn-ord-halfwidth.py": {
    "plugin": "text-reg-cn-ord-halfwidth",
@@ -1279,6 +1349,20 @@
     "R24"
    ],
    "sha256": "bf99cf6cf73ad0ac7b5e804932a8c3e1321a4edb2845b225ea9e0279ee3ae4d1"
+  },
+  "text-reg-exemption-direction.py": {
+   "plugin": "text-reg-exemption-direction",
+   "rules": [
+    "R42"
+   ],
+   "sha256": "88ca71b5d81d73bdecd1d9b58097300288fc59eecddfa79840710e26c1cbfdb4"
+  },
+  "text-reg-export-import-direction.py": {
+   "plugin": "text-reg-export-import-direction",
+   "rules": [
+    "R43"
+   ],
+   "sha256": "c71985e8368154eb30eb1f9acdc25f358927f48aad56691094610a723fac74f1"
   },
   "text-reg-heat-contract-qualifier.py": {
    "plugin": "text-reg-heat-contract-qualifier",
@@ -1341,133 +1425,133 @@
    "rules": [
     "P45"
    ],
-   "sha256": "a087556ab41126ca5887204364f43e138dad5118248544a6fb07798d119156ac"
+   "sha256": "cd134c2deb291872ebd6d0956db0d96574f08259ff5ee823439285ad9f2afae0"
   },
   "text-repeat-word.py": {
    "plugin": "text-repeat-word",
    "rules": [
     "P10"
    ],
-   "sha256": "74433ecdaf453d3ffed00eba78b0c2d9f5f6714cd37c635a6bf2c4c5f7f61bc4"
+   "sha256": "a87e7dcf0987ad923a82a64db42e3888832b42482a5b07102fb82daf70d8cfa0"
   },
   "text-reversal-hook.py": {
    "plugin": "text-reversal-hook",
    "rules": [
     "ST05"
    ],
-   "sha256": "afa5b57b4e0a660f687fa844610e418c1730a1ce63d01c7af86b39b3f835eed4"
+   "sha256": "f78e7bc7c41b764f5a15f771184d9dcb5af0c9ec327d151715ba400825a2f2a1"
   },
   "text-sentence-case.py": {
    "plugin": "text-sentence-case",
    "rules": [
     "P58"
    ],
-   "sha256": "b59cb6c4f81f257230509f422d128de2eeead847c646dea4e85466e0746c46be"
+   "sha256": "6d94f601aa725e6d57aa1a587fee74c4c4e81a42202d39e295bd6371c5be6bbe"
   },
   "text-signer-ownership.py": {
    "plugin": "text-signer-ownership",
    "rules": [
     "R08"
    ],
-   "sha256": "d4a06f5a67ac0140df18325a3c6aae236000a31f6042d4c364e015a82d7a998f"
+   "sha256": "bf424fcdd983d543e90e0c02c9f5e10af5864d32987f09d5e6d92e0c89b6fc0d"
   },
   "text-space-before-punct.py": {
    "plugin": "text-space-before-punct",
    "rules": [
     "P15"
    ],
-   "sha256": "a6f71070aa5ec9157a38c749461dc517bd2c12a572b010728361f7f273258a77"
+   "sha256": "970bf003d319808ffc9e93972187d5c7a3b6160aaf57d8349a5d3de81586a304"
   },
   "text-table-bullet-match.py": {
    "plugin": "text-table-bullet-match",
    "rules": [
     "P41"
    ],
-   "sha256": "b4dc10b6644312af77746d2f744e6105742adeed92545a1c49c04ba78af29be4"
+   "sha256": "e0a7d0fb6839ec00620a2f492c7f6905fec36ff8cfe8fc2d5d4ac4d15863a893"
   },
   "text-term-consistency.py": {
    "plugin": "text-term-consistency",
    "rules": [
     "P74"
    ],
-   "sha256": "833807d64f7d13a7969bc42b7a14278e7cfb29df9fda06f3f432ef9a249c3688"
+   "sha256": "801005330c9e85b0156b03dfe630849c4d7e4ab381b93740c815d13a43d28fc1"
   },
   "text-term-form-guard.py": {
    "plugin": "text-term-form-guard",
    "rules": [
     "P78"
    ],
-   "sha256": "fe569d558e505309307fba5c2553f99f295036af50e5738d952097b30d2dad1e"
+   "sha256": "c05b9e0405364e05e54d6e2eee737a7697de9ab864d2d9bca138c76eb713e184"
   },
   "text-term-localized.py": {
    "plugin": "text-term-localized",
    "rules": [
     "P31"
    ],
-   "sha256": "5a36c49b6a8376be96d721a177ccc1d3be2359bee1fa168c1793045d11f1f4db"
+   "sha256": "14181fbc84cc2d58d50c8d5fb7d53a8d9ad2ec307d8d90730f6ad10a62573630"
   },
   "text-tool-trace.py": {
    "plugin": "text-tool-trace",
    "rules": [
     "R07"
    ],
-   "sha256": "80340ef36fabaaf09d9e9f09b4c0e71d5ae23d65fd6380e0713cb858911ed204"
+   "sha256": "4b24635cf175361b1964a4242eda223d25a319942471213150408c7e13d99e2c"
   },
   "text-triple-blank.py": {
    "plugin": "text-triple-blank",
    "rules": [
     "P13"
    ],
-   "sha256": "5cf2eb128886ef545a363cdeab2d075224175cf722c61a3016ab40fd6cd5345a"
+   "sha256": "3ae52da5765123d6a36f4bd322aeef597617e1e2f12eff6a998cbebb5421a514"
   },
   "text-unbalanced-markup.py": {
    "plugin": "text-unbalanced-markup",
    "rules": [
     "P16"
    ],
-   "sha256": "9a33d211213584a2cef6c5b9d091481015faa60644286c0603ad29ed7a7ccd91"
+   "sha256": "d2edcdb47475af1310c32d65336a5d08f5284954c1f1ddb9687a2bef1bc7f1fc"
   },
   "text-wr-abstract-heading.py": {
    "plugin": "text-wr-abstract-heading",
    "rules": [
     "WR04"
    ],
-   "sha256": "abaa4965e74680b1a53cae88065eb950c76dc8d1b6d0ab2430f5fcfa82be381a"
+   "sha256": "879429e9e771396c8583bed53b5fed876bb25b8d4e5262aef3cb2b6be4028eaa"
   },
   "text-wr-discourse.py": {
    "plugin": "text-wr-discourse",
    "rules": [
     "WR02"
    ],
-   "sha256": "57a6b8efab87386beba8c84aecb85e4b76348001960c4387f89f6c11091127c2"
+   "sha256": "eedd88e578031370e7e4d8bc59e5f0d4c459eb57f6269c6a936552ee17c44e47"
   },
   "text-wr-firsthand.py": {
    "plugin": "text-wr-firsthand",
    "rules": [
     "WR03"
    ],
-   "sha256": "8b6342a057d4b563c0fe4508bbf1c302df55329f4fbb7d52620ed5edbc6d9c07"
+   "sha256": "d66df492a64654426aea203a25a95dcc440a04200bfa710f64dbdf8489749c26"
   },
   "text-wr-refs-count.py": {
    "plugin": "text-wr-refs-count",
    "rules": [
     "WR05"
    ],
-   "sha256": "2d7bbb2eb6aa17da35747acb7703e24d2d2062125bf7b9a500c6f34f97e10c94"
+   "sha256": "dd2ac1e18edb24098e5c2674d0ad61277802ba3da1ef4ffd774c56c6fb992a0d"
   },
   "text-wr-scope-heading.py": {
    "plugin": "text-wr-scope-heading",
    "rules": [
     "WR01"
    ],
-   "sha256": "660f6f3e6c3c1a64bb19bc06a2f61407eb19dc9a9532122dc942ea17543e323c"
+   "sha256": "7509b19d1e140ca9e28de35c9a1662e9776201b6cca3e74e42918924cfcd2535"
   },
   "text-wrong-script.py": {
    "plugin": "text-wrong-script",
    "rules": [
     "P56"
    ],
-   "sha256": "514cc8f34ef738bfcec1682f24b1d5ff26fb093c853bfc0a35be3c330aa19ee7"
+   "sha256": "9a2aadf93ee4dd431219b39f6dde3321fe05ea4bdb1ac2f5707a3c80dfe1c0c2"
   }
  },
  "rules": {
@@ -1580,7 +1664,7 @@
    "severity": "error"
   },
   "I05": {
-   "desc": "正文图片路径必须是 /images/blog/<slug>/<name>.webp",
+   "desc": "正文图片路径必须是 /images/insights/<slug>/<name>.webp",
    "severity": "error"
   },
   "I06": {
@@ -1672,7 +1756,7 @@
    "severity": "error"
   },
   "M10": {
-   "desc": "kind 必填且只能是 blog / regulation",
+   "desc": "kind 必填且只能是 insight / regulation",
    "severity": "error"
   },
   "M11": {
@@ -1736,7 +1820,11 @@
    "severity": "warning"
   },
   "P102": {
-   "desc": "zh 母版写「第六条」时，译文不得把它降格成「章/节」",
+   "desc": "zh 母版某一条写「第六条」时，该条译文不得把它降格成「章/节」",
+   "severity": "warning"
+  },
+  "P103": {
+   "desc": "同块本语俗名与拉丁学名指向不一致（已知错形表命中）",
    "severity": "warning"
   },
   "P11": {
@@ -1840,7 +1928,7 @@
    "severity": "error"
   },
   "P36": {
-   "desc": "标识型数字（监管代码 / 税号 / 文号 / 限值）逐块存活",
+   "desc": "标识型数字（监管代码 / 税号 / 文号 / 限值 / 中文金额展开值）逐块存活",
    "severity": "error"
   },
   "P38": {
@@ -2183,8 +2271,52 @@
    "desc": "引号契约短语（加热温度/时长）限定词守卫",
    "severity": "error"
   },
+  "R26": {
+   "desc": "2026-11-25 REG284 回流（文号式题录）；v2 同日全库把关回流：zh 母版官方题名带文号属官方原文逐字保留（如「海关总署公告2025年第257号（关于…的公告）」），v1 对 zh 也判红致 9 篇误伤；v2 豁免 zh 母",
+   "severity": "error"
+  },
+  "R27": {
+   "desc": "法规标题须可辨发布方为中国（本语「中国」锚点词形在场）",
+   "severity": "warning"
+  },
+  "R28": {
+   "desc": "法规 excerpt 必须是本语一个完整句（内部不得出现第二个句末标点）",
+   "severity": "warning"
+  },
+  "R29": {
+   "desc": "特殊化妆品注册 vs 普通化妆品备案——两制度词形不得压成同一词",
+   "severity": "warning"
+  },
+  "R30": {
+   "desc": "法规「受理」不得译成「许可 / 批准」",
+   "severity": "warning"
+  },
+  "R31": {
+   "desc": "法规「禁止…但特殊情况经审批可例外」不得整层丢掉禁止主句",
+   "severity": "error"
+  },
+  "R35": {
+   "desc": "法规正文单行「YYYY. …」年份起首块被 Markdown 解析成有序列表",
+   "severity": "error"
+  },
+  "R40": {
+   "desc": "解读段「附件模板按官方原文下载」整句漏译",
+   "severity": "error"
+  },
+  "R41": {
+   "desc": "B22「全项目检验报告」被缩成部分项目",
+   "severity": "error"
+  },
+  "R42": {
+   "desc": "B35「可不提交」被译成禁止提交（义务方向反转）",
+   "severity": "error"
+  },
+  "R43": {
+   "desc": "法规解读段「出口玩具首次报检」被译成「进口申报」（实物流向反转）",
+   "severity": "warning"
+  },
   "S01": {
-   "desc": "顶层只允许 blog/ 与 regulation/ 两个目录；articles/ 旧布局已停止支持。",
+   "desc": "顶层只允许 insight/ 与 regulation/ 两个目录；articles/ 旧布局已停止支持。",
    "severity": "error"
   },
   "S02": {
@@ -2306,34 +2438,34 @@
  },
  "selftest": {
   "assets-cover-contract.py": {
-   "sha256": "0dda2b1ab4000cf3a1ea8138cb9ed96b6f527d6f1de6034d15e50bfc9a22d89a"
+   "sha256": "ddaa35bbe2a66f8e779ce6377cc8ee0bdbb9a9663bcae603bad32b4bb9245b7a"
   },
   "assets-image-alt.py": {
    "sha256": "8040eaab3c2067eaad728e7741ac8cc561afbf69537f6f7b8f071a772ccdd9ce"
   },
   "assets-image-count.py": {
-   "sha256": "950b3bcbca2d4609b846320710c1340ff5e3830ba37e19d09e9072e6a194ae63"
+   "sha256": "fc67e62e9fdb23d8b61db06092017a3ede6b8aed620e986ff3c9836a902f9982"
   },
   "assets-image-external.py": {
-   "sha256": "c6c5c3479940963d8e8d010140d6afe15a5348a8a6f888e25d1da3f27a081cba"
+   "sha256": "de9ec3336c7efb582568141954dc3b2bc5ed2c27533fcaae0262085bfe5b4cb5"
   },
   "assets-image-integrity.py": {
-   "sha256": "4676bd561ba0cc47c8dfae73abf3ed7bffc77d763097685ffdabcd1c5ac4fd7d"
+   "sha256": "787f2b095cc1c23950480b025962c50aebd1921007e7a5b65d30a4a55df71182"
   },
   "assets-image-min-width.py": {
-   "sha256": "209368c868f4a0635965dde6bbb74fd083d74e835f316d6c93315eff940cf11e"
+   "sha256": "e214d6117b74c2ccd39b61dbd36a37a2063b15e26bd1cbfcbeb8638fb18b16d9"
   },
   "assets-image-name-seo.py": {
-   "sha256": "51d18b0fdbcbb45020efbdde088fe10902d775a9d3c44283e179275a8da8e9f7"
+   "sha256": "c2697629836df507896802ea5e4a76523e0cc42cccb5e23d445cc438e318f0c2"
   },
   "assets-image-path.py": {
-   "sha256": "4b8bf28afeb21bb579a6b3de7f9bc6c9347f3a08783cecf5b093fddac31c837b"
+   "sha256": "6651ecf0d8fb679cb312e70e63d06dd7aa82b8011bf8e4912b5973b391d067bd"
   },
   "assets-image-referenced.py": {
-   "sha256": "e3e5277621b589129f7faf0dca90a5657642677b825b9af15b1317cc9334907d"
+   "sha256": "8f680bb3de2b7dae400268cc4378581bd921536be18c88370f44308007f4ed66"
   },
   "assets-image-weight.py": {
-   "sha256": "9f257df6731638041e06361da26e699e3e3e629a48a0e5c55f24c35d831fe6be"
+   "sha256": "b986795d6bc24d6d4bf1051239510ad03dea2e01e89081adb0f569e436700772"
   },
   "assets-reg-no-images.py": {
    "sha256": "f9789bacc6d1caaf02506d840d119e04364394aeea9e769bba7a4581ae152124"
@@ -2351,7 +2483,7 @@
    "sha256": "98245b599a680f288668afc4683d5414b23af9dc6c68d4497b14708f13b90587"
   },
   "frontmatter-date-valid.py": {
-   "sha256": "aa66cf99854165287ee860123116b3580cc3b3890a22c8fcf4f9662fd14997d4"
+   "sha256": "1dd757723ae55d868110dd48481955dacc15a6eaa901a99871f2e88415695247"
   },
   "frontmatter-doc-number-no-year.py": {
    "sha256": "4eee43370dd73798c3b14ccd2fa2668839b5057c7d6e5a5ec11a103c430b97ce"
@@ -2375,7 +2507,7 @@
    "sha256": "19f2df1eedb9748c67c4dcbf8b9d631f348e50d42c716c5c175eef6df1d15e3f"
   },
   "frontmatter-kind-vs-dir.py": {
-   "sha256": "23aea3f52ca5f1febd4f9a416601e67158c3f6e5eafcf8d102887cc376788a87"
+   "sha256": "b7c437c661cd980394362d2b2c94b73f0268f2df127f27cd4ac2e73a967ca6b7"
   },
   "frontmatter-locales-complete.py": {
    "sha256": "0499b5a8fbebab03d5470feba659048ebdbdc9ef30256881a683e6404c16c5a4"
@@ -2395,11 +2527,14 @@
   "frontmatter-reg-category.py": {
    "sha256": "c38f8dc21843d7100a3dcbbcde08c17e88abc41b492766a43fa76bb735d91059"
   },
+  "frontmatter-reg-excerpt-single-sentence.py": {
+   "sha256": "9642064b2267f9fb11c72ee04cc67aa32c547a8eb5d2ff5a21bdb9465ff018fe"
+  },
   "frontmatter-reg-issuer.py": {
    "sha256": "b74d2a2f8de11a3778a868dd173b98c006ab00f844b5c44150ec952640701370"
   },
   "frontmatter-reg-meta-align.py": {
-   "sha256": "eb736cb09fa4ad50f58df59e3a3c321a649f3e896745aa1a8a10ee87682f40b5"
+   "sha256": "3230567ed197a95ca5033ef703ae8b81536302d256e2c5024e163f0be5a489db"
   },
   "frontmatter-reg-no-date.py": {
    "sha256": "e3731109d1179a28ca661df23c0325434f0d4e6e85ac961b5cce2c1ac35fb9af"
@@ -2409,6 +2544,12 @@
   },
   "frontmatter-reg-service.py": {
    "sha256": "1cf4d5473b2b1322e87b6a799aba5718aee1b3a17bd1cda8405b9946ffc47520"
+  },
+  "frontmatter-reg-title-anchor.py": {
+   "sha256": "f317139561a16c7bf2af0ac712e8bed6a823129da652a546b92ce7b8c73bee81"
+  },
+  "frontmatter-reg-title-stack.py": {
+   "sha256": "30931ae673de18af81d6867fccdc01ead0a43aa9a6a85b6f920ad5e8240d2f00"
   },
   "frontmatter-rewrite-guard.py": {
    "sha256": "2ac427abc6ab48ec6d9bbe38058f9cb34d50df0641dc8a81b34ecacc6ef5fb79"
@@ -2435,28 +2576,28 @@
    "sha256": "379ba49304f6f9118348cb74ab3d608381582513a412b99282d550950982bf29"
   },
   "glossary-banned-words.py": {
-   "sha256": "af0b25dbec32e4d2fd6f6b166ecbe2b130c81cca7e952afaaac241f37845328b"
+   "sha256": "11c6cbff42f8757a252d30a07c4ba79f4fea0ac96c75cfac4ad9cf7c1b0d572c"
   },
   "glossary-term-excerpt.py": {
-   "sha256": "44cc254659914ac5e2dcefe9c19bfcf261f885bf4f7dbbb3820d1a2eed737429"
+   "sha256": "f9e33904e897b5b0021e3e3d1263b7b9d1827bc5025e5fe725e48c780403e9a8"
   },
   "glossary-term-presence.py": {
-   "sha256": "ee8f400d74c07f2de11682722006f58de791eb4cd344b2997c6ede864b3de0e1"
+   "sha256": "d47eebcc612615885a79d74297e9807579d4d982a8c501962365fcee8667a355"
   },
   "glossary-term-refs.py": {
-   "sha256": "c99efafd9c1cd5beb4bcd93fad45541a5642aeafc4f0d784a239aeb72c051011"
+   "sha256": "e815b60f9809ce1285c2544cad63251dd04445073fce729764f743ba0983d1b0"
   },
   "glossary-term-scope.py": {
-   "sha256": "55b2c14b10c863ef3de2e13e1c521c35b41e4bae932f4616d4e8662d2043a8af"
+   "sha256": "dd6d49aee65b70c70316b8a2997747d4cb0b58e4db34ce5f29ac382c96636024"
   },
   "glossary-term-title.py": {
-   "sha256": "d2377000718ab7123569111ee270a7b96a5f98a5a9feecb01693a199c4f7f511"
+   "sha256": "48aa97c8e07125cfb5cd0c4089004141d4ecf15a9e37b82d1bc614cf101b7007"
   },
   "hygiene-article-glossary.py": {
-   "sha256": "1c6c0d84be13eea27f995e82de947f0ef3d65319d0f1bfae3f836ac65a7aca7e"
+   "sha256": "f496d16597493cb5da578098ee2060190c5e87affef0a1143b468d18293a0223"
   },
   "input-encoding.py": {
-   "sha256": "a22b2ecaaf3b38dc3614f655c8f032ab12b89887ada6608b073573f39d8c42e2"
+   "sha256": "07dd8497eced609f0bbcdaabe801e5bc89d1a49f7e5c03a05d72921d3e372811"
   },
   "language-arabic-stop.py": {
    "sha256": "b3c0d81bc8e61dc7a927cb472dc82e983f3c973317d81a7ddcd82652b2a746a0"
@@ -2500,6 +2641,9 @@
   "language-latin-orthography.py": {
    "sha256": "06844d3efa50117ea6720f725a75feb2d58890642872c2af99ba1d6e00416069"
   },
+  "language-latin-vernacular-mismatch.py": {
+   "sha256": "d4564d5dfd12f9079fe542544ad151f2d3c699c3a486ef0ef4dadc9793097d2e"
+  },
   "language-neighbor-contamination.py": {
    "sha256": "059f3d76135f49e7bc9a82391af748226f7ce9fa2b2dda0648ddbfde87727ea2"
   },
@@ -2507,7 +2651,7 @@
    "sha256": "b7757164f747091565b1372505855331b49d0f8813ffef135a6ea07ed9588465"
   },
   "language-quote-form.py": {
-   "sha256": "972cafa0b33b5e6c1dcdabae839ca42c893a0563869a5c698e46fea320e5a6e4"
+   "sha256": "ec11365023c5db06aaa7212e678279eddc98ed89e01c5cfe66bb491efdcb9fbd"
   },
   "language-quote-pairing.py": {
    "sha256": "dd3dcb8b2b11964402ebf8975d627d34657073e9db54dde569a4fa2fe84920ba"
@@ -2515,11 +2659,20 @@
   "language-references-untranslated.py": {
    "sha256": "576c95a44a28a1a3fb8f86070f89434ee2a27eab5f15e9a5ff778d789299bce4"
   },
+  "language-reg-acceptance-not-approval.py": {
+   "sha256": "a803e82ede544fe8bc069e215cc8537344ded62ebc84352af3f44370d2ee2741"
+  },
   "language-reg-date-block.py": {
    "sha256": "afa81d6c236582f219b25ad7223428858b98dba39233c6bb395734eb89a00086"
   },
   "language-reg-disease-untranslated.py": {
    "sha256": "6acb0a86f86158ca76722a9d355406b487e0174cddab4c26ddc688576cfbfceb"
+  },
+  "language-reg-prohibition-main-clause.py": {
+   "sha256": "c857db3ada0bce8ab014d6208b0863924796acf648aebfb49ddcadb3d33e77d5"
+  },
+  "language-reg-two-regime.py": {
+   "sha256": "662d6164f702fba998290343823ed8eaaefdc99f2639ca6858308b63acc1798b"
   },
   "language-sci-name-abbrev.py": {
    "sha256": "1f73733e019bc207f081df0272c52d315d99ab2fbeed0094f96ece89d968c920"
@@ -2555,10 +2708,10 @@
    "sha256": "5089081bc7b202829c6967fcdabe7dd9700d1021a74fe568453aa311701d4ec6"
   },
   "numbers-body-facts.py": {
-   "sha256": "b344434019dbf1b07c003956e3efc05accf35bee0e83565233f3a2b5e24de893"
+   "sha256": "09444a6cd03399ccb606683f66932ef1c522936816ba87a056dd332c028fce57"
   },
   "numbers-code-identity.py": {
-   "sha256": "3a63062ba0c6c4bb03a186716b3d7ab395576ee460831f255580f6f7e44a80d7"
+   "sha256": "9ebd018a45d363be9bad3a579d0b8f7bdcb68ecf87ac5e9663dedac1f8c11c28"
   },
   "numbers-currency-symbol.py": {
    "sha256": "048b811857fcbb40312383d16b6e7d333de126ae32cf61e7695b38db070440db"
@@ -2567,13 +2720,13 @@
    "sha256": "26e3b41e9034e502e0b17ef7719ecd04979fbef9c9928167772307cc4aae8c18"
   },
   "numbers-digit-desc.py": {
-   "sha256": "db11c790e863d774089601aa9da30126e0e8771652a3b42458ca372f14744d83"
+   "sha256": "9fbb55bb7d27e5faf39e5ce343b2da400ed6da02d58ec06e7834643a4d82712c"
   },
   "numbers-excerpt-facts.py": {
    "sha256": "8afa6f610bfc13a256d5dccef3f09eb345cbaed801152a2ba6551f36ad3a59b7"
   },
   "numbers-foreign-currency.py": {
-   "sha256": "2346c5c81754e8f5bb834477397cbc553a2600372dc8bd02e6cf0ae890249653"
+   "sha256": "d43a105a53fa746de933b12abac8c4d977ffaaafd824fec4d9c60c4fdfa56b1a"
   },
   "numbers-image-dup-ref.py": {
    "sha256": "5bac78db1d9c1607d9283e6512f66a98fcb31bbb46ccfc10496e8a5211f34771"
@@ -2621,7 +2774,7 @@
    "sha256": "17b992d405646a0ce88d5c14dc17b6bc758ae6886ef439e97eec75f03e22a4ae"
   },
   "parity-field-compression.py": {
-   "sha256": "23abca6a9f086e1da636c9ccf03e0b01a548bda12cae532c227ada7fc01710a5"
+   "sha256": "e7db4d6613c5837b6c21c927f8a9361af7da367f9bede7c1913a80fc3ea97145"
   },
   "parity-frontmatter-structure.py": {
    "sha256": "01e053e4a20f6ff49aa130d9ed51740e22e2cb6187e53e9ff1c7626962d6917a"
@@ -2648,37 +2801,40 @@
    "sha256": "c60d6cb674169346ac79b3eb4781b8c228d61d3c5a570bf7f08edae50bbedd4e"
   },
   "structure-asset-path.py": {
-   "sha256": "2e2f3ac210dcf47a3f805a1aaa41820d6c377e681621c5fb5af986bd054bf802"
+   "sha256": "e1897732305672f4da7a2a400bf24d375627384787b26a869eeec0ad402b4fdf"
   },
   "structure-dup-block-marker.py": {
    "sha256": "ff456907ae3b58f9d63213742c0fb5d656d442f37af674105dc8130f6ec4f60c"
   },
   "structure-file-type.py": {
-   "sha256": "c3c741abf361c049a57a4bb582ffe07bd28028579fd8c559a88777149fc5ddbf"
+   "sha256": "633dbb9780e762d07255094a826dbfdebf90a2c37241ed214a7d6d9be78f2edd"
   },
   "structure-line-ending.py": {
-   "sha256": "53f9ab88a6c11bc2fc08c297e54fcd70d708a0005fdffe61c2daa00d62db3369"
+   "sha256": "b25c726cc1ce3b1fe93e5f561ca5ebd5f76e21ba9641977f3050e0268e155065"
   },
   "structure-locale-known.py": {
-   "sha256": "9cbfe09a6760fc40ebc83a76b5257cd3a6df68ead85239d13584ab307024bac1"
+   "sha256": "3bf977175c55b3c3333e719d5eab4a03b3ec0d1ec206ab5abdb524ee2f0cdc07"
   },
   "structure-locales-complete.py": {
-   "sha256": "326942b4566864112e85ac643d916c9438a55a711a0b658863c92ceddd925c95"
+   "sha256": "311593ee467552d4f065831d55b2868d0c265245a11130e90d8bfcaec249a983"
   },
   "structure-package-size.py": {
-   "sha256": "149abcc2e17f0331a143707f3b625a17bce5c2b0db14239b3a84cfaadc3fe72a"
+   "sha256": "ea1fa2c34a7f2226585eec32509d81357f85b32caf12fb3b4fcff5bd1aa2550d"
   },
   "structure-path-whitelist.py": {
-   "sha256": "2a2449428f6abed2c6d198457dd9a48437d1ae46f7f4e116d3fe09f80bb5f9bf"
+   "sha256": "f69b51584952d00cb2544485027a7f0892215786e773b26ad8c45d98ed6f855f"
+  },
+  "structure-reg-year-line-list.py": {
+   "sha256": "2b84933899efbb8d2f84452add80ac50f1d2579ebea36d62efaf82798537c82e"
   },
   "structure-slug-shape.py": {
-   "sha256": "0810676fb9e7100a48c5de1049434d96eba2a7fa44bc8bcdd063cba6047e598e"
+   "sha256": "0230ed7cf665a6cf379257e876595079169a141a5a7c1f6bd9afa5cbab4a7e38"
   },
   "structure-top-layout.py": {
-   "sha256": "b5a9eb21a429137333bd7ee4f8420dcb253905c0cf75c29b9d9fe53cd6bf2054"
+   "sha256": "9e01d6997ba1ea5ad10f7f9ccfe6d07aeaed1b04c59131548faa4cbed20bad32"
   },
   "text-absolute-negation.py": {
-   "sha256": "d63a8aaf64f4f6bd3a544fcd95ff2c41649c07081125996a9e1ed171a436662d"
+   "sha256": "bb1e4d1c190c892762458d8a46d10bb1f1867f15d844be9a1b0ac79475871323"
   },
   "text-acronym-paren-space.py": {
    "sha256": "7b07e0e785dedd41f0523e15aa92533301bb6097d82d9545c0e041c5cfb864f5"
@@ -2720,10 +2876,10 @@
    "sha256": "b98afad4ceba3db7607e8bcb0bdead6e89704936f247dbb44a122933e54db99a"
   },
   "text-concept-contrast.py": {
-   "sha256": "01b5bd58f1fd3c054ba0d708e201b8c1ac8ec35bddb9efe4c8fc9c82f83bebcb"
+   "sha256": "e4e9d21fb7b870e103e6067884742039c2b4d6002adbb82389b792b881e2b7ad"
   },
   "text-context-phrase-guard.py": {
-   "sha256": "5c6ceefb2093989864f957ed7c52584852d393df64408cdf5fef463630aab692"
+   "sha256": "8220ccd1e59c600fab92ecb98a608fb123b46f313694e396f2cb2d6659294ea5"
   },
   "text-cta-colon.py": {
    "sha256": "c8222fe4060730b104df67e75ed9d2e4f51c4309da4a4488b8f6d76a4ceed326"
@@ -2771,7 +2927,7 @@
    "sha256": "970f0513a56e426dd3d44945565df254e753bcdaac0e6209f52364213222b46c"
   },
   "text-en-length.py": {
-   "sha256": "23b834f0681aa581e8862133b3c7a9cd94df70404fc20c534c2bcf81cedbafc4"
+   "sha256": "d5774a3ff4d2cb9ce0dacbc804046f37a529ccb42c05bd289e668890255548ba"
   },
   "text-english-residue.py": {
    "sha256": "34f0789473dda693a43663723a0aa39d4260a75bd5aaaa0223ce83ee0fdd8b53"
@@ -2825,13 +2981,13 @@
    "sha256": "6bd151750e2c37a64199767d7deac119e954c39e389b1531285db0ec02c30d05"
   },
   "text-overpromise.py": {
-   "sha256": "33259ffe07a046843d0e8e3840da635f9b84c31409aec2e267eb6206a55a3fe2"
+   "sha256": "fb0c83b9365afa8f86084cfaac83b5fa4ac3455f9f1b67c166bfe486a95cc544"
   },
   "text-para-opener.py": {
    "sha256": "2a483328c8894ba7996dd5c2d1feecdff72ac60324d32fcf1937af68d4881c65"
   },
   "text-paragraph-length.py": {
-   "sha256": "e82a6f1323c66f28c34c0f113170c4920f1eb0636b6c8fdf78257708254c2610"
+   "sha256": "3ad7fc6c9aeaaf25e354f1ea78763bad92f444509a8c965f8e4640455109ab4e"
   },
   "text-percent-style.py": {
    "sha256": "32f52bba635f00af11b52b1eae05876b5e535ea3e30f4a5b03f60cee5234e3fc"
@@ -2845,8 +3001,20 @@
   "text-pt-variant.py": {
    "sha256": "1985592e1d4e244c9e309d09e66824ba6e74e59f5f8d4c5a29cd7e02466892da"
   },
+  "text-reg-all-items-report.py": {
+   "sha256": "0f658c8bf0e442b908b4547cba50943dd5f4ac40dfdba5702702d400139aa8a4"
+  },
+  "text-reg-annex-template.py": {
+   "sha256": "fa0b6e2ec41ee8025cc9eccdefca9f9b61022f814c38cfe7ed340cffe03ad0ad"
+  },
   "text-reg-cn-ord-halfwidth.py": {
    "sha256": "40c6e4239918b42eaf75d374c5d8b08ece62215cf4e222a08fcdbbdc6816e07c"
+  },
+  "text-reg-exemption-direction.py": {
+   "sha256": "8d9893ebbaa5b538bfb5fb4549193d1f08bbfc67a4ac9dcd5fc4631afd09f378"
+  },
+  "text-reg-export-import-direction.py": {
+   "sha256": "be1c37a5d4d2c2e738f549b54732850d9f67b73fba445cdbe8a694f52a795684"
   },
   "text-reg-heat-contract-qualifier.py": {
    "sha256": "17a568a192a280c348848d2b562e495972b664a3596cbac10f8d31c82d47082c"
@@ -2876,13 +3044,13 @@
    "sha256": "304e84a5155169a5926085265935e06289eda7b12cc6a5782d7c7f4c7c075452"
   },
   "text-repeat-word.py": {
-   "sha256": "8d6af3b41653604efc6d03449c3b59a66b8be77a6410a75d2d0dc8188a8c02d8"
+   "sha256": "cb0047a135ad2a13607afc555e9257722d7cdf47e24408d87ae1866b54798ed0"
   },
   "text-reversal-hook.py": {
    "sha256": "967ead2cb1cc158d4e06e20668403fbae77c549aeb56a4e44824ebe9c0d5bc9d"
   },
   "text-sentence-case.py": {
-   "sha256": "16b7fd7b212b7c5ba20f8f9c43e2b721328aa35d3bbf9105080198a1a7126ca6"
+   "sha256": "58fc711782edd6ee77221ddca4b9aa3b3a1ebf8804e12def14a7146c3c8a1a28"
   },
   "text-signer-ownership.py": {
    "sha256": "d6766d8d31f395d0b056e5cd8f22728e85c62d092cbb2bcf49a448cb7e9cc16d"
@@ -2894,13 +3062,13 @@
    "sha256": "195c518d7ebd19dffcf3b69eb532dde9e2687387cad9c7e2aef92b290fb0e0b1"
   },
   "text-term-consistency.py": {
-   "sha256": "a261ab18556caf3680a2d662ecdcbf6b533842e1ae2074e840a8a1067545ef1d"
+   "sha256": "fcd8883729ae86e20605d452d9a383ed0318de6aac2aa1ce902674040eb74d93"
   },
   "text-term-form-guard.py": {
-   "sha256": "8458705b706d93720577f0bfa7009d1d253564266ce9198f8888514d4e9f5910"
+   "sha256": "a447a2cab91b4b0989825dd08a61ed38df255779c2b8f224eb874a918b1f2515"
   },
   "text-term-localized.py": {
-   "sha256": "c8cf1233d89231e2e9a683abdabccb2d4bd2febdc7c92acaeb096bc0cc047198"
+   "sha256": "836ec575340166851d358fa2f664d88fa300cec4e07be93fad44905f3a5aec1a"
   },
   "text-tool-trace.py": {
    "sha256": "50731df748995c6db2ab3a2c592ef255b9ff06998b8ae062b0e880a5d2b94631"
@@ -2912,19 +3080,19 @@
    "sha256": "7adcafccf6b7093795441dc008d1e2ce4f76cbfda75766e589d31c1e46da3e9a"
   },
   "text-wr-abstract-heading.py": {
-   "sha256": "b04e86e36db09033b89fa9b08f56a12829d117d808ef53a80e1289cfbd334983"
+   "sha256": "ba9d232c8b679cd35baeead5442bf9bd75421864a8b7346f3bc695748b461d7a"
   },
   "text-wr-discourse.py": {
-   "sha256": "b851c968ab53a3f8d3879560ef8e315518b8453a836700c14837336d887419e8"
+   "sha256": "972aa762cfceeaa971c2854c69867a950913b4724e1c47a42017a0ebf930dc0b"
   },
   "text-wr-firsthand.py": {
-   "sha256": "79d356215d8c12217be84b3094fbd3c719d90e6a2b4618fdb43c0e70b9e72347"
+   "sha256": "20df8a09d1fd308f76f791b1ecef1adc143faddce118a76afc73b0a1691f81bb"
   },
   "text-wr-refs-count.py": {
-   "sha256": "d7a05a4a36bc89b7d517314d4c27863294ba4ad012bcb62ee06f849deb930755"
+   "sha256": "3d6be4fbee25e396f95fe89b8623a0c08410a93c0acbb1f71e55a77c34e16890"
   },
   "text-wr-scope-heading.py": {
-   "sha256": "251e4b0bbdeba19abfe8d7cd5dc5b0b23f837b7c04e6d86b5ff21a860ea393fa"
+   "sha256": "32e7e6906ab45db610196bfbe34eab87c1cf3366b4c7de04d24c36520ffce729"
   },
   "text-wrong-script.py": {
    "sha256": "bce3b624e783523a5d8632a0d2ca24caa72f4eedeb7bb9806b9009ed28dbfeb0"
@@ -2938,16 +3106,16 @@
    "sha256": "86a1d88f716a0a0247e0a8fb0005808924426939f1124a8c486d41a0ade39e6f"
   },
   "_glossary_audit.py": {
-   "sha256": "bf222bb9441f49260fb3b826f57f13f2129894d0d60c2776555150903aae0fd1"
+   "sha256": "cef8088b234e92ae4f8c89565af382885f818622a59011b1ffe0b1eba3163672"
   },
   "_health.py": {
    "sha256": "be2607c4b60a4b989b4839e73b7f958e73f38c15127c5e56b9df5f2c761a49f1"
   },
   "_lang.py": {
-   "sha256": "c1b3b7ef81c891f593f5eea92b787ebef82293f88c63eef272d91c5667baab01"
+   "sha256": "7e61416f9ae89da557b268c524384bc0b804ad2b028c4efb4cc18cd3137db51d"
   },
   "_language.py": {
-   "sha256": "f491e86b9fd7b18400ace9e7e40af9adf0686c101f2c8c2847980b504d99f94a"
+   "sha256": "185fa1f867559edaf82e178e88c51c7ea8e7bd8eafe885242175562510c022c9"
   },
   "_lexicon.py": {
    "sha256": "a3c2be05814d40e28cbfef4ad57646afb3e22bb59cf86b1aeb29d83b7089a940"

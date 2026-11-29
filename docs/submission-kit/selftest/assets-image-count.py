@@ -8,7 +8,7 @@ import _harness as H                                     # noqa: E402
 
 
 def mutate(work):
-    art = H.article_root(work, "blog")
+    art = H.article_root(work, "insight")
     src = next((art / "images" / art.name).glob("china*.webp"))
     for k in range(6):
         (art / "images" / art.name / ("extra-shot-%d.webp" % k)).write_bytes(

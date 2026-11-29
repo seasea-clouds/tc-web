@@ -27,22 +27,30 @@ export default function RegulationRows({
 
   return (
     <>
-      {/* 桌面：表格 */}
+      {/* 桌面：表格。table-fixed + colgroup 按比例分列 —— 自动布局会按内容
+          分配宽度，文号最长可达 86 字符（含修订说明与生效日期），一旦不换行
+          就把整列撑满、把标题列挤没。固定比例后任何语言都不会破版。 */}
       <div className="hidden md:block overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
-        <table className="w-full text-left border-collapse">
+        <table className="w-full table-fixed text-left border-collapse">
+          <colgroup>
+            <col className="w-[20%]" />
+            <col className="w-[40%]" />
+            <col className="w-[20%]" />
+            <col className="w-[20%]" />
+          </colgroup>
           <thead>
             <tr className="bg-[#F4F6F9] text-[#5F6F7F] text-sm">
-              <th className="px-4 py-3 font-semibold whitespace-nowrap">{texts.colDocNumber}</th>
-              <th className="px-4 py-3 font-semibold">{texts.colTitle}</th>
-              <th className="px-4 py-3 font-semibold whitespace-nowrap">{texts.colPublished}</th>
-              <th className="px-4 py-3 font-semibold whitespace-nowrap">{texts.colEffective}</th>
+              <th className="px-4 py-3 font-semibold align-bottom">{texts.colDocNumber}</th>
+              <th className="px-4 py-3 font-semibold align-bottom">{texts.colTitle}</th>
+              <th className="px-4 py-3 font-semibold align-bottom">{texts.colPublished}</th>
+              <th className="px-4 py-3 font-semibold align-bottom">{texts.colEffective}</th>
             </tr>
           </thead>
           <tbody>
             {docs.map((doc) => (
               <tr key={doc.slug} className="border-t border-gray-100 hover:bg-[#FAFBFD] transition-colors">
-                <td className="px-4 py-4 text-sm text-[#5F6F7F] whitespace-nowrap align-middle">{doc.docNumber}</td>
-                <td className="px-4 py-4 align-middle">
+                <td className="px-4 py-4 text-sm text-[#5F6F7F] align-middle break-words">{doc.docNumber}</td>
+                <td className="px-4 py-4 align-middle break-words">
                   <a
                     href={`/${locale}/regulations/${doc.slug}/`}
                     className="font-semibold text-primary-navy hover:text-gold transition-colors"
@@ -50,8 +58,8 @@ export default function RegulationRows({
                     {doc.title}
                   </a>
                 </td>
-                <td className="px-4 py-4 text-sm text-[#5F6F7F] whitespace-nowrap align-middle">{doc.publishedLabel}</td>
-                <td className="px-4 py-4 text-sm text-[#5F6F7F] whitespace-nowrap align-middle">
+                <td className="px-4 py-4 text-sm text-[#5F6F7F] align-middle break-words">{doc.publishedLabel}</td>
+                <td className="px-4 py-4 text-sm text-[#5F6F7F] align-middle break-words">
                   {doc.effectiveLabel || '—'}
                 </td>
               </tr>

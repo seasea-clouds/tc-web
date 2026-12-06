@@ -148,7 +148,7 @@ export async function sendReportEmail(
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        from: env.EMAIL_FROM || "send@sinotradecompliance.com",
+        from: env.EMAIL_FROM || "info@sinotradecompliance.com",
         to: email,
         subject: `Your Compliance Report — ${moduleLabel} — SinoTrade Compliance`,
         html: buildEmailHtml({

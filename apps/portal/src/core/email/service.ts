@@ -7,7 +7,7 @@ function getProvider(): EmailProvider {
   if (!_instance) {
     _instance = new ResendProvider({
       apiKey: process.env.RESEND_API_KEY ?? "",
-      from: process.env.EMAIL_FROM ?? "send@sinotradecompliance.com",
+      from: process.env.EMAIL_FROM ?? "info@sinotradecompliance.com",
     });
   }
   return _instance;

@@ -22,7 +22,7 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 _KIT = os.path.dirname(_HERE)
 sys.path.insert(0, _KIT)
 
-from plugins import _glossary_audit as audit                        # noqa: E402
+from tools import _glossary_audit as audit                        # noqa: E402
 
 _MDX = """---
 title: "测试标题"

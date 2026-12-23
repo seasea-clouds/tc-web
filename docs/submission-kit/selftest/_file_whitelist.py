@@ -59,18 +59,14 @@ def check(name, ok, detail=""):
 def write(root, rel, text=""):
     p = os.path.join(root, rel.replace("/", os.sep))
     os.makedirs(os.path.dirname(p), exist_ok=True)
-    io.open(p, "w", encoding="utf-8", newline="\n").write(text)
+    # 原地覆盖走 integrity.write_bytes：写盘被杀毒/索引瞬时占用时退避重试
+    # （errno 22，见 core/integrity.py）。
+    IG.write_bytes(p, text.encode("utf-8"))
 
 
-def main(argv=None):
-    ap = argparse.ArgumentParser(description="文件白名单自检")
-    ap.add_argument("--tmp", metavar="DIR", required=True,
-                    help="临时根目录（本臂要造隔离树）")
-    args = ap.parse_args(argv)
-    tmp_root = os.path.abspath(args.tmp)
-    os.makedirs(tmp_root, exist_ok=True)
-
-    # ① 真包
+def _check_real_kit():
+    """① 真包现状：scan(KIT) 零违规、包内无 tmp/、pack 排除 tmp/、
+    tools 索引覆盖全部工具文件（新增必须登记 CATALOG）。"""
     findings, extras = KH.scan(KIT)
     check("真包无非白名单文件", not findings,
           ", ".join("%s %s" % (f[0], f[1]) for f in findings[:5]))
@@ -85,7 +81,9 @@ def main(argv=None):
           "未登记 %s / 多余 %s" % (sorted(set(on_disk) - set(CATALOG)),
                                    sorted(set(CATALOG) - set(on_disk))))
 
-    # ② 逐文件清单（v628）：允许存在 = 运行时 + SEALED + assets + 注册表插件
+
+def _check_manifest_layers():
+    """② 逐文件清单（v628）：允许存在 = 运行时 + SEALED + assets + 注册表。"""
     allowed = IG.allowed_files(KIT)
     man0, merr0 = IG.load_manifest(KIT)
     check("真包封签清单可验签", bool(man0), merr0)
@@ -98,7 +96,13 @@ def main(argv=None):
           "core/evil.py" not in allowed and "root-evil.txt" not in allowed
           and "data/whitelist.json" not in allowed)
 
-    # ③ 隔离树
+
+def _build_work_tree(tmp_root):
+    """③ 隔离树：文件布局 + 临时密钥签一份新格式清单（不复制真私钥）。
+
+    没有清单时 allowed 只剩运行时文件，基线会满屏 H01，测不出真实语义。
+    返回 (work, reg_backup)：reg_backup 供 ⑧ 的「缺注册表」用例还原。
+    """
     work = os.path.join(tmp_root, "whitelist-arm")
     if os.path.isdir(work):
         shutil.rmtree(work)
@@ -124,8 +128,6 @@ def main(argv=None):
         "shared": {}, "selftest": {},
     }, ensure_ascii=False, indent=1) + "\n")
 
-    # 隔离树用**临时密钥**签一份新格式清单（不复制真私钥）：没有清单时
-    # allowed 只剩运行时文件，基线会满屏 H01，测不出真实语义。
     seed = ed25519.generate_seed()
     pub = ed25519.public_key(seed)
     IG.PUBLIC_KEY_HEX = pub.hex()
@@ -136,6 +138,8 @@ def main(argv=None):
         IG.sign_manifest(seed, man_w))
     io.open(os.path.join(work, "data", "sealed.zip"), "wb").write(
         IG.pack_sealed_zip(work))
+    reg_backup = io.open(os.path.join(work, "data", "rules_registry.json"),
+                         encoding="utf-8").read()
 
     f0, _e0 = KH.scan(work)
     check("隔离树基线零违规", not f0,
@@ -144,8 +148,12 @@ def main(argv=None):
           KH._rel_norm(".gitignore") == ".gitignore", KH._rel_norm(".gitignore"))
     check("封签四件不判违规（信任根不可清）",
           not any(r == "H01" and p.startswith("data/") for r, p, _d in f0))
+    return work, reg_backup
 
-    # ⑧ 插件指纹：未登记 / 已登记但内容改了，都必须判 H01 且进 extras
+
+def _check_plugin_fingerprint(work, reg_backup):
+    """⑧ 插件指纹：未登记 / 篡改都判 H01 且进 extras；还原转绿；
+    缺注册表只报不动且不归档插件（拆包防线）。"""
     write(work, "plugins/extra-gate.py", "# extra\n")
     f_new, e_new = KH.scan(work)
     check("未登记插件判 H01（扩展名整目录放行已取消）",
@@ -162,9 +170,7 @@ def main(argv=None):
     write(work, "plugins/rule.py", "# rule\n")
     check("插件指纹还原后转绿", not KH.scan(work)[0])
 
-    # 缺注册表：只报不动（拆包防线），且不把插件当违规文件整批归档
     reg_path = os.path.join(work, "data", "rules_registry.json")
-    reg_backup = io.open(reg_path, encoding="utf-8").read()
     os.remove(reg_path)
     f_noreg, e_noreg = KH.scan(work)
     check("缺注册表只报不归档（避免拆包）",
@@ -174,6 +180,10 @@ def main(argv=None):
           and "plugins/rule.py" not in e_noreg)
     write(work, "data/rules_registry.json", reg_backup)
 
+
+def _check_purge(work, tmp_root):
+    """四类违规检出 + purge 语义：免疫射程小于违规判定、原位置清空、
+    空父目录一并清理、豁免文件保留、apply=False 只列不动。"""
     write(work, "core/deep/notes.md", "# deep\n")
     write(work, "plugins/x.json", "{}\n")
     write(work, "tools/notes.txt", "t\n")
@@ -201,21 +211,27 @@ def main(argv=None):
           os.path.exists(os.path.join(work, "core/a.py"))
           and os.path.exists(os.path.join(work, "plugins/rule.py")))
 
-    # ④ restore 已移除（v629）：取回路径改为「直接从待删除拷回」
+
+def _check_restore_semantics(work):
+    """④ restore 已移除（v629）：取回 = 直接从待删除拷回；旧清单不承认。"""
     check("restore 命令已移除（编写者取回无意义，维护者直接拷回）",
           not hasattr(KH, "restore"))
     check("旧 whitelist.json 不再被承认（清单外，会被归档）",
           "data/whitelist.json" not in IG.allowed_files(work))
 
-    # ⑤ 熔断
+
+def _check_purge_limit(work, tmp_root):
+    """⑤ 熔断：待移动超过 PURGE_LIMIT 时拒绝执行（防白名单写错拆包）。"""
     for i in range(KH.PURGE_LIMIT + 2):
         write(work, "core/zz/bulk-%02d.md" % i, "x\n")
     blocked = KH.purge_foreign(work, dest_root=os.path.join(tmp_root, "wl-arch"))
     check("超阈值 → 熔断拒绝移动", blocked == [],
           "返回 %d 项" % len(blocked))
-
-    # ⑥ 工具包内不许有临时目录（v466）：整目录归档，不逐文件搬
     shutil.rmtree(os.path.join(work, "core", "zz"), ignore_errors=True)
+
+
+def _check_kit_tmp_dir(work, tmp_root):
+    """⑥ 工具包内不许有临时目录（v466）：整目录归档，不逐文件搬。"""
     arch = os.path.join(tmp_root, "wl-arch")
     write(work, "tmp/sub/tool.out", "x\n")
     f_tmp, e_tmp = KH.scan(work)
@@ -231,10 +247,36 @@ def main(argv=None):
             if os.path.exists(os.path.join(arch, d, "tmp", "sub", "tool.out"))]
     check("归档保留 tmp 内容（可回溯）", bool(kept), kept[:1])
 
-    # ⑦ README 规则
+
+def _check_readme():
+    """⑦ README 规则：逐文件清单与入口自愈必须写明。"""
     readme = io.open(os.path.join(KIT, "README.md"), encoding="utf-8").read()
     check("README 写明逐文件清单与入口自愈",
           "文件白名单" in readme and "plugins" in readme and "入口自愈" in readme)
+
+
+def main(argv=None):
+    """编排各检查项（第五批尾批：按检查项拆分，报告 §499）。
+
+    断言顺序与拆分前逐条一致：①② → ③ 造隔离树 → ⑧ 指纹 → purge →
+    ④ restore → ⑤ 熔断 → ⑥ kit 内 tmp → ⑦ README。
+    """
+    ap = argparse.ArgumentParser(description="文件白名单自检")
+    ap.add_argument("--tmp", metavar="DIR", required=True,
+                    help="临时根目录（本臂要造隔离树）")
+    args = ap.parse_args(argv)
+    tmp_root = os.path.abspath(args.tmp)
+    os.makedirs(tmp_root, exist_ok=True)
+
+    _check_real_kit()
+    _check_manifest_layers()
+    work, reg_backup = _build_work_tree(tmp_root)
+    _check_plugin_fingerprint(work, reg_backup)
+    _check_purge(work, tmp_root)
+    _check_restore_semantics(work)
+    _check_purge_limit(work, tmp_root)
+    _check_kit_tmp_dir(work, tmp_root)
+    _check_readme()
 
     print("\nFAIL %d / 断言 %d" % (len(fails), total[0]))
     return 0 if not fails else 1

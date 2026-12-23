@@ -42,7 +42,6 @@ CATEGORY = "text"
 APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["body"]
 SEVERITY = "warning"
-ENABLED = True
 
 COVERAGE = {"langs": "all", "zones": ["body"]}
 
@@ -298,5 +297,3 @@ def run(view, emit):
                  "同一个词" % (concept, zh_n, concept, mine_n, pair, other_n, why))
 
 
-def review(finding, view):
-    return finding

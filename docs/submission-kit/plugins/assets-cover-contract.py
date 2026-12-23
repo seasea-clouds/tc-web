@@ -4,8 +4,12 @@
 博客强制要封面；尺寸必须是 1200×630（站方列表卡片与社交分享固定比例）。
 法规不使用配图，豁免。
 """
-from core.consts import COVER_SIZE
+
 from core.pkgio import image_integrity, image_size
+
+# COVER_SIZE（原 core/consts/metadata.py，第四批 4a 归位：单用名随判据走）
+
+COVER_SIZE = (1200, 630)
 
 RULE = "I02"
 RULES = [RULE]
@@ -14,7 +18,6 @@ CATEGORY = "assets"
 APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["images"]
 SEVERITY = "error"
-ENABLED = True
 
 # 判据真实射程（自检台架据此校验注入点；写窄了会误报，写宽了等于没校验）
 COVERAGE = {"langs": "all", "zones": ['images', 'package']}
@@ -44,5 +47,3 @@ def run(view, emit):
                  "cover.webp 必须精确 1200×630，实际 %d×%d" % size)
 
 
-def review(finding, view):
-    return finding

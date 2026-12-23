@@ -24,7 +24,6 @@ CATEGORY = "text"
 APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["parsed"]
 SEVERITY = "error"
-ENABLED = True
 
 # 判据真实射程（自检台架据此校验注入点；写窄了会误报，写宽了等于没校验）
 COVERAGE = {"langs": "all", "zones": ['body']}
@@ -38,8 +37,26 @@ RATIONALE = {
                     "两套都查，命中即报、每语一处。"
                     "v2.x（REG311 回流）：法规条目官方原文区（`<!-- original -->` "
                     "之后）逐字保留法定时限，`within 24 hours` 一类命中不再按承诺"
-                    "判；解读区与 insight 全篇仍在射程，注入解读区的承诺必报。",
+                    "判；解读区与 insight 全篇仍在射程，注入解读区的承诺必报。"
+                    "v2.30（REG346 现状二，第 5 批）：法规解读段复述法定时限"
+                    "（within N hours / N 小时内）按官方义务转述豁免——"
+                    "_STATUTORY_TIME_RE 只匹配「数字＋时间单位」复述形态，"
+                    "保证/寄样类承诺词不豁免；insight 全篇照判。",
 }
+
+
+# REG346 现状二（第 5 批，R57②判据侧落地）：法规解读段复述法定时限
+# （官方「应当在 24 小时内报告」→ en `within 24 hours`）不是服务承诺。
+# promise|* 的 within-24-hours 词形对 regulation 解读段豁免（官方区豁免
+# 之外的第二层）；insight 全篇照判（「24 小时内寄样」仍是营销承诺）。
+_STATUTORY_TIME_RE = re.compile(
+    r"(?i)within\s+\d+\s*(?:working\s+)?(?:hours?|days?|months?|years?)\b"
+    r"|\b\d+\s*(?:小时|个小时|个工作日|日|天)(?:之?内)?")
+
+
+def _statutory_spans(body):
+    """法定时限复述串的字符区间列表（regulation 解读段豁免用）。"""
+    return [(m.start(), m.end()) for m in _STATUTORY_TIME_RE.finditer(body)]
 
 
 _PROHIBIT_RE = re.compile(
@@ -66,13 +83,16 @@ def official_cut(art, body):
     return body.find(ORIGINAL_MARKER)
 
 
-def first_hit(pats, body, cut):
-    """按词表顺序返回首个命中词；命中落在豁免区（官方区/禁止上下文）则跳过。"""
+def first_hit(pats, body, cut, skip_spans=()):
+    """按词表顺序返回首个命中词；命中落在豁免区（官方区/禁止上下文/法定
+    时限复述区间）则跳过。skip_spans 默认空——旧调用与自检臂不受影响。"""
     for pat, meta in pats:
         for term, pos in _hits(pat, meta["mode"], body):
             if _prohibited_context(body, pos):
                 continue
             if cut >= 0 and pos >= cut:
+                continue
+            if any(s <= pos < e for s, e in skip_spans):
                 continue
             return term
     return None
@@ -84,13 +104,14 @@ def run(view, emit):
         for lg in sorted(art.parsed):
             body = art.body(lg) or ""
             cut = official_cut(art, body)
-            hit = first_hit(table.get("*", ()), body, cut)
+            # REG346：法规解读段复述法定时限（within N hours / N 小时内）
+            # 按官方义务转述处理，整段豁免该形态；insight 不豁免。
+            skips = _statutory_spans(body[:cut]) if cut >= 0 else ()
+            hit = first_hit(table.get("*", ()), body, cut, skips)
             if not hit:
-                hit = first_hit(table.get(lg, ()), body, cut)
+                hit = first_hit(table.get(lg, ()), body, cut, skips)
             if hit:
                 emit(RULE, SEVERITY, "%s/%s" % (lg, art.slug),
                      "正文出现过度承诺（寄样安排/保证/时限）: %r" % hit)
 
 
-def review(finding, view):
-    return finding

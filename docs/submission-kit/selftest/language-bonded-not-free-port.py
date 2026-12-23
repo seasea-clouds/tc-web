@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
-"""自检：P88 —— 母版「保税区域」被 fr 译成 zone franche"""
+"""自检：P88 v2 —— 母版「保税区域」被 fr 译成 zone franche 仍须报红。
+（REG332 回流新增「免税同块豁免」后，确认正向形态未被豁免。）"""
 import sys
 from pathlib import Path
 

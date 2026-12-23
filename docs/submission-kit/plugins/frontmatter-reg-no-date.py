@@ -11,7 +11,6 @@ CATEGORY = "frontmatter"
 APPLIES_TO = ["regulation"]
 NEEDS = ["meta"]
 SEVERITY = "error"
-ENABLED = True
 
 # 判据真实射程（自检台架据此校验注入点；写窄了会误报，写宽了等于没校验）
 COVERAGE = {"langs": "all", "zones": ['metadata']}
@@ -35,5 +34,3 @@ def run(view, emit):
                  "effectiveAt（施行日）两个日期（当前 date=%r）" % art.meta.get("date"))
 
 
-def review(finding, view):
-    return finding

@@ -35,7 +35,10 @@ import os
 import re
 import sys
 
-_KIT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+try:
+    from tools._common import KIT_DIR as _KIT
+except ImportError:      # 臂动态加载/直接运行无包上下文：回落本地推导（同值）
+    _KIT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 _ROOT = os.path.dirname(_KIT)
 sys.path.insert(0, _KIT)
 from core import db

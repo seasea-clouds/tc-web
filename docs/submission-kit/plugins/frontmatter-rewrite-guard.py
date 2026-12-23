@@ -15,7 +15,6 @@ CATEGORY = "frontmatter"
 APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["fm_errors"]
 SEVERITY = "error"
-ENABLED = True
 
 COVERAGE = {"langs": "all", "zones": ["frontmatter", "body"]}
 
@@ -55,5 +54,3 @@ def run(view, emit):
                      % keys)
 
 
-def review(finding, view):
-    return finding

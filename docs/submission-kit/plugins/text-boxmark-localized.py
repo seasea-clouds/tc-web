@@ -15,7 +15,6 @@ CATEGORY = "text"
 APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["body", "master"]
 SEVERITY = "warning"
-ENABLED = True
 
 COVERAGE = {"langs": "all", "zones": ["body"]}
 
@@ -55,5 +54,3 @@ def run(view, emit):
                          "包装标识只有英文逐字串，缺本语标注形")
 
 
-def review(finding, view):
-    return finding

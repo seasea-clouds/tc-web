@@ -8,6 +8,8 @@ REG298 审计发现 it 把「可不提交本条第（二）和（三）项内容
 
 只扫否定义务短语，不扫一般「不」字，避免误伤「不满足条件」等条件句。
 """
+import re
+
 RULE = "R42"
 RULES = [RULE]
 PHASE = 60
@@ -15,7 +17,6 @@ CATEGORY = "text"
 APPLIES_TO = ["regulation"]
 NEEDS = ["parsed", "master"]
 SEVERITY = "error"
-ENABLED = True
 
 COVERAGE = {"langs": "all", "zones": ["body"]}
 
@@ -46,6 +47,30 @@ _FORBID = (
 )
 
 
+# 站方 11-29 回流：禁止短语必须与「提交」动作同句才算义务反转。
+# REG298 的 it「non devono essere presentati」有 present；而 cnipa-trademark
+# 的 de「sie darf nicht einfach eine Fotokopie sein」（不能简单复印）无提交
+# 动作，是合法禁止，旧判据扫整块误报 16 语。
+_SUBMIT_WORDS = (
+    "submit", "submitted", "submission", "present", "presented", "presentation",
+    "file", "filed", "filing", "einreich", "vorleg", "vorgeleg", "vorlage", "übermitt",
+    "presenta", "presentar", "entreg", "sousmet", "soumet", "dépos", "depos",
+    "podáv", "předlo", "predlo", "prilo", "wymagane", "zło", "benyújt", "beküld",
+    "инsend", "indsende", "levere", "presentera", "læg", "anmeld",
+    "подач", "представ", "отправ", " Mandatory", "szükséges", "kell",
+    "töz", "tész", "esetén", "kérvény",
+)
+
+
+def _sentences(text):
+    return re.split(r"(?<=[.;;!?。！？；])\s+|\n+", text or "")
+
+
+def _has_submit(sent):
+    low = sent.lower()
+    return any(w.lower() in low for w in _SUBMIT_WORDS)
+
+
 def run(view, emit):
     for art in view.articles:
         zblocks = art.blocks("zh")
@@ -68,14 +93,12 @@ def run(view, emit):
                      % (idx + 1, len(blocks)))
                 continue
             low = blocks[idx].lower()
-            hit = next((p for p in _FORBID if p in low), None)
+            hit = next((p for p in _FORBID
+                        if any(p in s.lower() and _has_submit(s)
+                               for s in _sentences(blocks[idx]))), None)
             if hit:
                 emit(RULE, SEVERITY, "%s/%s" % (lg, art.slug),
                      "豁免被译成禁止提交：母版第 %d 块为「可不提交」，"
                      "译文同块出现禁止性短语 %r，义务方向反转" % (idx + 1, hit))
-
-
-def review(finding, view):
-    return finding
 
 

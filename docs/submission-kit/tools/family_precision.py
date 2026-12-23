@@ -54,7 +54,10 @@ import json
 import os
 import sys
 
-KIT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+try:
+    from tools._common import KIT_DIR as KIT
+except ImportError:      # 臂动态加载/直接运行无包上下文：回落本地推导（同值）
+    KIT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if KIT not in sys.path:
     sys.path.insert(0, KIT)
 

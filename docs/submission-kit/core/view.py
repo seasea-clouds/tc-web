@@ -123,7 +123,7 @@ class ArticleView(object):
     def mdx_info(self):
         """{lang: {...}}：每语 mdx 的路径事实与解码结果。
 
-        键含 tail / lang / fname / size / decode_error / text。
+        键含 tail / lang / fname / size / decode_error / text / has_cr。
         路径不合规（不在 content/<lang>/<slug>.mdx）的 mdx 不进入本字典，
         单独落在 mdx_bad_path。
         """
@@ -139,9 +139,16 @@ class ArticleView(object):
                     continue
                 lang, fname = m.group(1), m.group(2)
                 rec = {"tail": t, "lang": lang, "fname": fname,
-                       "size": len(data), "decode_error": None, "text": None}
+                       "size": len(data), "decode_error": None, "text": None,
+                       "has_cr": b"\r" in data}
                 try:
-                    rec["text"] = _decode(data)
+                    decoded = _decode(data)
+                    # 读入路径统一归一为 LF（CRLF 与裸 CR → \n）。归一必须
+                    # 发生在按 \n\n 切块之前：否则 \r\n\r\n 切不开，整篇正文
+                    # 粘成 1 个块，P23/S08 等块级判据大面积假红。原始字节仍留在
+                    # self.files 里，S07 行尾判据按字节如实报 CRLF；has_cr 只作
+                    # 结构类判据的根因提示用，不另开重复 finding。
+                    rec["text"] = decoded.replace("\r\n", "\n").replace("\r", "\n")
                 except UnicodeDecodeError as exc:
                     b = data[exc.start:exc.start + 1]
                     rec["decode_error"] = (exc.start, b[0] if b else 0)
@@ -157,9 +164,14 @@ class ArticleView(object):
 
     @property
     def mdx(self):
-        """{lang: str}：可解码的 mdx 正文原文。"""
+        """{lang: str}：可解码的 mdx 正文原文（已归一为 LF）。"""
         return {lg: r["text"] for lg, r in self.mdx_info.items()
                 if r["text"] is not None}
+
+    def has_cr(self, lg):
+        """该语 mdx 原始字节是否含 CR（CRLF 或裸 CR）。归一后的文本已不含
+        CR，CR 事实只能从原始字节记下来，供结构类判据附根因提示。"""
+        return bool(self.mdx_info.get(lg, {}).get("has_cr"))
 
     @property
     def unknown_locales(self):

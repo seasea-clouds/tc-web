@@ -13,7 +13,6 @@ CATEGORY = "structure"
 APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["sizes"]
 SEVERITY = "error"
-ENABLED = True
 
 # 判据真实射程（自检台架据此校验注入点；写窄了会误报，写宽了等于没校验）
 COVERAGE = {"langs": "all", "zones": ['package', 'body']}
@@ -32,11 +31,19 @@ RATIONALE = {
           "【REG294 回流 2026-11-25】CNIPA 商标 FAQ 指南 70 问（zh 官方全文 1.7 万字）"
           "逐问成块 79 块，ka/el/bg/ru 等语向可见字符 4.9–6.2 万（与 en 同篇幅，非粘 HTML），"
           "4.5 万阈值仍误报 11 语。超长官方全文型法规合理上沿约 6.2 万；阈值上调至 7 万，"
-          "仍远低于自检臂注入的 11 万（粘整页 HTML），保留原检测能力。",
+          "仍远低于自检臂注入的 11 万（粘整页 HTML），保留原检测能力。"
+          "【REG337 回流 2026-11-29】食品安全法 154 条母版仅 2.9 万可见字符，"
+          "en 10.7 万 / ka 11.4 万（W02 膨胀 5.1/3.6 倍）全超固定 7 万阈值，"
+          "25 语 S06 误报。改动态上沿 max(7万, 母版可见字符×5.1)：正常长篇放行，"
+          "粘整页 HTML（与母版篇幅无关的超量文本）仍照报，保留原检测能力。",
 }
 
-# 可见字符内容上限：正常法规 ≤3.5万，超长全文型 ≤6.2万，粘整页 HTML 远超此值
-_MAX_MDX_VISIBLE = 70000
+# 可见字符内容上限：固定下限 7 万（历史基线），超长法规按母版可见字符×膨胀上沿
+# 动态放宽。REG337 实证：食品安全法 154 条母版仅 2.9 万可见字符，但 en 10.7 万、
+# ka 11.4 万（拉丁 5.1 / dense 3.6 倍膨胀，见 README W02），固定 7 万阈值全红。
+# 粘整页 HTML 的注入样本（11 万+ 无关文本，与母版篇幅无关）仍远超动态上沿照报。
+_MAX_MDX_VISIBLE_FLOOR = 70000
+_EXPANSION_CAP = 5.1
 
 
 def _visible_count(text):
@@ -45,17 +52,22 @@ def _visible_count(text):
     return len(re.sub(r"[\s\*_`#>\[\]\-\(\)]", "", text or ""))
 
 
+def _visible_limit(master_vis):
+    """按母版篇幅给出可见字符上沿：短篇走固定下限，长篇按膨胀上沿放宽。"""
+    return max(_MAX_MDX_VISIBLE_FLOOR, int(master_vis * _EXPANSION_CAP))
+
+
 def run(view, emit):
     if view.total_bytes > MAX_PACKAGE_BYTES:
         emit(RULE, SEVERITY, "-", "包总大小 %.1f MB > 60 MB"
              % (view.total_bytes / 1048576.0))
     for art in view.articles:
+        master_vis = _visible_count(art.body(art.master_lang))
+        limit = _visible_limit(master_vis)
         for lg in art.oversized_mdx:
             # 字节超限的语种做内容量二次判定：多字节编码膨胀 ≠ 粘 HTML
-            if _visible_count(art.body(lg)) <= _MAX_MDX_VISIBLE:
+            if _visible_count(art.body(lg)) <= limit:
                 continue
             emit(RULE, SEVERITY, art.slug, "%s/%s.mdx 超过 100KB" % (lg, art.slug))
 
 
-def review(finding, view):
-    return finding

@@ -19,7 +19,6 @@ CATEGORY = "text"
 APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["parsed", "master"]
 SEVERITY = "error"
-ENABLED = True
 
 COVERAGE = {"langs": "all", "zones": ["body"]}
 
@@ -67,5 +66,3 @@ def run(view, emit):
                         "/".join(repr(x) for x in sorted(zs))))
 
 
-def review(finding, view):
-    return finding

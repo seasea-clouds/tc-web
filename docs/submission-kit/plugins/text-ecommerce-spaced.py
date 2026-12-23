@@ -9,7 +9,7 @@ import re
 
 from plugins._health import _p39_hits
 from plugins._lexicon import phrase_block
-from plugins._shared import fmt_hits
+from plugins._fmt import fmt_hits
 
 RULE = "P39"
 RULES = [RULE]
@@ -18,7 +18,6 @@ CATEGORY = "text"
 APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["body"]
 SEVERITY = "error"
-ENABLED = True
 
 # 判据真实射程（自检台架据此校验注入点；写窄了会误报，写宽了等于没校验）
 COVERAGE = {"langs": ["af", "cs", "da", "de", "en", "id", "nl", "no",
@@ -52,5 +51,3 @@ def run(view, emit):
                      + fmt_hits([(ln, "%r" % w) for ln, w in hits]))
 
 
-def review(finding, view):
-    return finding

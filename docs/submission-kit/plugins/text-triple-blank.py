@@ -5,7 +5,11 @@
 """
 import re
 
-from core.consts import TRIPLE_NL_RE
+# TRIPLE_NL_RE（原 core/consts/claims.py，第四批 4a 归位：单用名随判据走）
+
+TRIPLE_NL_RE = re.compile(r"\n{3,}")
+
+
 
 RULE = "P13"
 RULES = [RULE]
@@ -14,7 +18,6 @@ CATEGORY = "text"
 APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["body"]
 SEVERITY = "warning"
-ENABLED = True
 
 # 判据真实射程（自检台架据此校验注入点；写窄了会误报，写宽了等于没校验）
 COVERAGE = {"langs": "all", "zones": ["body"]}
@@ -37,5 +40,3 @@ def run(view, emit):
                      "存在三连及以上空行（%d 处）"
                      % len(TRIPLE_NL_RE.findall(body)))
 
-def review(finding, view):
-    return finding

@@ -214,18 +214,22 @@ def _is_junk(relpath):
     return relpath.endswith((".pyc", ".pyo", "~"))
 
 
-def pack_package(path, zip_path):
+def pack_package(path, zip_path, keep=None):
     """把投稿包目录打为 zip（先决条件：调用方已完成 check 且 0 error）。
 
     - 只接受目录输入；zip 输入请先解包修改后重打
     - 剔除系统垃圾/隐藏文件/pyc（与 S05 口径一致）
     - 路径排序写入，保证同内容产出字节稳定的包
+    - keep：rel 前缀集合（如 {"insight/<slug>"}），只打这些前缀下的文件
+      （None = 整目录）——2026-12-23 超 100MB 拆分用：同一 staging 按组
+      过滤成多个 part 包，避免每组复制一份 staging
     返回 (文件数, zip 字节数)。
     """
     if not os.path.isdir(path):
         raise ValueError("打包仅支持目录输入: %s" % path)
     if os.path.abspath(zip_path).startswith(os.path.abspath(path) + os.sep):
         raise ValueError("输出 zip 不能位于包目录内部")
+    prefixes = tuple(sorted(keep)) if keep else None
     entries = []
     for root, dirs, names in os.walk(path):
         dirs[:] = sorted(d for d in dirs if not _is_junk(os.path.relpath(
@@ -233,8 +237,11 @@ def pack_package(path, zip_path):
         for n in sorted(names):
             full = os.path.join(root, n)
             rel = os.path.relpath(full, path).replace(os.sep, "/")
-            if not _is_junk(rel):
-                entries.append((rel, full))
+            if _is_junk(rel):
+                continue
+            if prefixes and not rel.startswith(prefixes):
+                continue
+            entries.append((rel, full))
     if not entries:
         raise ValueError("包目录为空: %s" % path)
     if os.path.exists(zip_path):

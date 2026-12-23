@@ -4,6 +4,7 @@
 以 zh 锚点在母版中的块序号定位，取各语言同一块序号的正文再判短语：
 术语表因此不依赖行号，也不受翻译后句子切分差异影响（P23 已保证逐块同构）。
 """
+from core.consts import _BLOCK_MISALIGN_CRLF_HINT
 from plugins._glossary import glossary_findings
 
 RULE = "S08"
@@ -13,7 +14,6 @@ CATEGORY = "glossary"
 APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["parsed", "glossary"]
 SEVERITY = "error"
-ENABLED = True
 
 # 判据真实射程（自检台架据此校验注入点；写窄了会误报，写宽了等于没校验）
 COVERAGE = {"langs": "all", "zones": ["body"]}
@@ -30,10 +30,16 @@ RATIONALE = {
 
 
 def run(view, emit):
+    arts_by_slug = {a.slug: a for a in view.articles}
     for rule, sev, loc, detail in glossary_findings(view):
-        if rule == RULE:
-            emit(rule, sev, loc, detail)
+        if rule != RULE:
+            continue
+        # 块级契约缺锚点：文件确含 CR 时附根因提示（S07 已另行按字节报
+        # 行尾问题，这里只点根因，不重复开 finding）。
+        lg, _slug = loc.split("/", 1)
+        art = arts_by_slug.get(_slug)
+        if art is not None and art.has_cr(lg):
+            detail += ("〔根因提示：" + _BLOCK_MISALIGN_CRLF_HINT + "〕")
+        emit(rule, sev, loc, detail)
 
 
-def review(finding, view):
-    return finding

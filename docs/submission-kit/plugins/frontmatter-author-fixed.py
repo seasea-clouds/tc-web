@@ -3,7 +3,11 @@
 
 站方按 author 建作者页，署名漂移会拆出多个作者条目。
 """
-from core.consts import AUTHOR
+
+# AUTHOR（原 core/consts/metadata.py，第四批 4a 归位：单用名随判据走）
+
+AUTHOR = "David Zhang"
+
 
 RULE = "M06"
 RULES = [RULE]
@@ -12,7 +16,6 @@ CATEGORY = "frontmatter"
 APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["meta"]
 SEVERITY = "error"
-ENABLED = True
 
 # 判据真实射程（自检台架据此校验注入点；写窄了会误报，写宽了等于没校验）
 COVERAGE = {"langs": "all", "zones": ['frontmatter', 'metadata']}
@@ -34,5 +37,3 @@ def run(view, emit):
                  "author 必须固定为 %s（当前: %r）" % (AUTHOR, meta.get("author")))
 
 
-def review(finding, view):
-    return finding

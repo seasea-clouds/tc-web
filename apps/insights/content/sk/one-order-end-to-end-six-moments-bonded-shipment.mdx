@@ -1,7 +1,7 @@
 ---
 title: "Šesť krokov na ceste objednávky z colného skladu a kto čo odovzdá"
 slug: "one-order-end-to-end-six-moments-bonded-shipment"
-date: "2027-06-01"
+date: "2028-02-20"
 category: "E-commerce"
 excerpt: "Objednávka z colného skladu prechádza šiestimi krokmi od schválenia po zúčtovanie; štyri rozhrania oddeľujú značku, platformu, plnenie a dohľad, dve tabuľky ukazujú odchýlky."
 references:
@@ -51,11 +51,11 @@ Vstupné údaje dávate len pri M1 a pravidlá potvrdzujete len pri M6; medzi t�
 Šesť riadkov na obrazovke je tiež jedna objednávka na riadok, po sedem bodov: číslo objednávky, platobný doklad, nákladný list, deklaračný zoznam, časový stav, bod odchýlky a výsledok lokalizácie.
 
 - SO260922-0417: platobný doklad PAY260922-0417, nákladný list SF7726001, deklaračný zoznam QD260922-0417; časový stav normálny, bez odchýlky, výsledok je zhodný.
-- SO260921-0088: platobný doklad PAY260921-0088, nákladný list SF7725880, deklaračný zoznam QD260921-0088; časový stav s dvojhodinovým oneskorením, odchýlka je, že deklaračný zoznam prichádza po nákladnom liste, výsledok lokalizácie je rad na deklarovanie.
+- SO260921-0088: platobný doklad PAY260921-0088, nákladný list SF7725880, deklaračný zoznam QD260921-0088; časový stav s 2-hodinovým oneskorením, odchýlka je, že deklaračný zoznam prichádza po nákladnom liste, výsledok lokalizácie je rad na deklarovanie.
 - SO260919-0305: platobný doklad PAY260919-0305, nákladný list SF7725312, deklaračný zoznam QD260919-0305; časový stav normálny, bez odchýlky, výsledok je zhodný.
 - SO260918-0210: platobný doklad PAY260918-0210, nákladný list SF7725210, deklaračný zoznam QD260918-0210; časový stav normálny, bez odchýlky, výsledok je zhodný.
 - SO260917-0158: platobný doklad PAY260917-0158, nákladný list SF7725158, deklaračný zoznam QD260917-0158; časový stav normálny, bez odchýlky, výsledok je zhodný.
-- SO260916-0127: platobný doklad PAY260916-0127, nákladný list SF7725127, deklaračný zoznam QD260916-0127; časový stav s hodinovým oneskorením, odchýlka je, že platobný doklad prichádza po objednávke, výsledok lokalizácie je spätné volanie kanála.
+- SO260916-0127: platobný doklad PAY260916-0127, nákladný list SF7725127, deklaračný zoznam QD260916-0127; časový stav s 1-hodinovým oneskorením, odchýlka je, že platobný doklad prichádza po objednávke, výsledok lokalizácie je spätné volanie kanála.
 
 Objednávka postupne prechádza platobným dokladom, nákladným listom a deklaračným zoznamom; keď tri doklady stoja vedľa seba, odchýlka sa ukáže v tom istom riadku. Pri objednávke, ktorej deklaračný zoznam prišiel dve hodiny po nákladnom liste, je výsledkom lokalizácie rad na deklarovanie, čo znamená, že tovar aj doklady dorazili a čaká sa práve deklarovanie; pri objednávke, ktorej platobný doklad prišiel hodinu po objednávke, je výsledkom spätné volanie kanála, čo znamená, že problém je v pomalom odpovedaní platobného kanála, nie v sklade a nie v deklarovaní. Keď je výnimka vystopovaná až sem, vykonávateľ vie, na koho sa obrátiť, bez opätovného vypočúvania celého reťazca.
 

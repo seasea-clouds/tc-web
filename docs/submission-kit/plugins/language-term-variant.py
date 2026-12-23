@@ -14,7 +14,6 @@ CATEGORY = "language"
 APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["parsed"]
 SEVERITY = "warning"
-ENABLED = True
 
 # 判据真实射程（自检台架据此校验注入点；写窄了会误报，写宽了等于没校验）
 COVERAGE = {"langs": "all", "zones": ['body', 'frontmatter']}
@@ -43,5 +42,3 @@ def run(view, emit):
                          % (good, bad, label))
 
 
-def review(finding, view):
-    return finding

@@ -32,7 +32,6 @@ CATEGORY = "text"
 APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["body"]
 SEVERITY = "warning"
-ENABLED = True
 
 # 2026-11-18：`term-zh` 的 variants / forbidden 已按语向落地（首轮挖词完成），
 # 原先的 `DATA_PENDING` 标记据此移除——`selftest/_rule_data.py` 要求「有标记必为
@@ -151,5 +150,3 @@ def run(view, emit):
                         counts[0][0]))
 
 
-def review(finding, view):
-    return finding

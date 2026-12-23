@@ -18,6 +18,7 @@
 """
 import json
 import os
+import shutil
 import subprocess
 import sys
 
@@ -112,6 +113,10 @@ def main():
         return 2
     base = os.path.join(os.path.abspath(tmp), "no-dup")
     fails = 0
+
+    # 清场：本臂无版本化清理，残留（如旧形态 blog/ 结构）会让 S01 计数虚增
+    if os.path.isdir(base):
+        shutil.rmtree(base)
 
     pa = os.path.join(base, "a")
     build_a(pa)

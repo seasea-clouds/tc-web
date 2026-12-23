@@ -124,13 +124,26 @@ def _assert_official_zone():
         raise SystemExit("R06 official_cut 未定位 marker：%r" % cut)
     if m.official_cut(Art("insight"), body_official) != -1:
         raise SystemExit("R06 insight 不应有官方区")
-    if m.first_hit(pats, body_intro, m.official_cut(Art("regulation"), body_intro)) is None:
-        raise SystemExit("R06 解读区承诺被误豁免")
+    # REG346（第 5 批）：法规解读段的 within 24 hours 是法定时限复述，豁免；
+    # insight 全篇同一形态照判（营销时限承诺）。
+    if m.first_hit(pats, body_intro,
+                   m.official_cut(Art("regulation"), body_intro),
+                   m._statutory_spans(body_intro.split(MARKER)[0])) is not None:
+        raise SystemExit("R06 法规解读段法定时限仍被当承诺报")
+    if m.first_hit(pats, body_intro, -1) is None:
+        raise SystemExit("R06 insight 全篇时限承诺漏报（防线被削弱）")
     if m.first_hit(pats, body_official, cut) is not None:
         raise SystemExit("R06 官方区法定时限仍被当承诺报")
     if m.first_hit(pats, body_official, -1) is None:
         raise SystemExit("R06 无 marker 时未全篇判（防线被削弱）")
-    print("R06 官方区豁免断言 5/5 PASS")
+    # 解读区非时限承诺（保证/寄样）不豁免：豁免正则只匹配数字+时间单位
+    intro2 = "我方保证审查一次通过。We guarantee approval.\n\n"
+    pats_g = [(r"(?i)\bguarantee\b", {"mode": "regex"})]
+    if m.first_hit(pats_g, intro2 + MARKER + law,
+                   m.official_cut(Art("regulation"), intro2 + MARKER + law),
+                   m._statutory_spans(intro2)) is None:
+        raise SystemExit("R06 解读区保证类承诺被误豁免")
+    print("R06 官方区/法定时限豁免断言 7/7 PASS")
 
 
 if __name__ == "__main__":

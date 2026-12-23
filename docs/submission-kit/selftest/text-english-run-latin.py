@@ -28,9 +28,25 @@ def _official_literal_layer():
     ordinary = ("The import of biological materials shall be subject to the "
                 "approval of the competent authority and the measures set out "
                 "in this announcement.")
-    return (not mod._english_runs(decl)
-            and not mod._english_runs(label)
-            and bool(mod._english_runs(ordinary)))
+    # 4c 去全局：_english_runs 改收 official 参数；旧实现读 run() 周期
+    # 留下的模块级 _OFFICIAL_RX（跨函数隐式依赖），现用 official_en_re 的
+    # 真实构建代码 + 最小 fixture view 显式构建（REG122 同款两条登记串）。
+    from plugins import _lexicon as _lx
+
+    class _Ctx:
+        def __init__(self, lx):
+            self.lexicons = lx
+            self.lexicon_cache = {}
+
+    class _V:
+        def __init__(self, lx):
+            self.ctx = _Ctx(lx)
+
+    official = _lx.official_en_re(_V({
+        "official-en-literal": [{"value": decl}, {"value": label}]}))
+    return (not mod._english_runs(decl, official)
+            and not mod._english_runs(label, official)
+            and bool(mod._english_runs(ordinary, official)))
 
 
 def mutate(work):

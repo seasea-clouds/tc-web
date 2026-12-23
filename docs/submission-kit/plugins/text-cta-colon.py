@@ -5,8 +5,12 @@
 """
 import re
 
-from plugins._shared import fmt_hits
-from core.consts import CTA_COLON_RE
+from plugins._fmt import fmt_hits
+
+# CTA_COLON_RE（原 core/consts/text_patterns.py，第四批 4a 归位：单用名随判据走）
+
+CTA_COLON_RE = re.compile(r"[:：]\s*\[[^\]]+\]\([^)]*/packages/")
+
 
 RULE = "P12"
 RULES = [RULE]
@@ -15,7 +19,6 @@ CATEGORY = "text"
 APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["body"]
 SEVERITY = "warning"
-ENABLED = True
 
 # 判据真实射程（自检台架据此校验注入点；写窄了会误报，写宽了等于没校验）
 COVERAGE = {"langs": "all", "zones": ["body"]}
@@ -30,13 +33,9 @@ def run(view, emit):
         for lg in art.langs:
             body = art.body(lg)
             tag = "%s/%s" % (lg, art.slug)
-            bare = re.sub(r"!\[[^\]]*\]\([^)]*\)", "\u2063", body)
-            bare = re.sub(r"\[[^\]]*\]\([^)]*\)", "\u2063", bare)
             hits = [(i, "CTA 用冒号引出链接")
                     for i, ln in enumerate(body.split("\n"), 1)
                     if CTA_COLON_RE.search(ln)]
             if hits:
                 emit(RULE, SEVERITY, tag, fmt_hits(hits))
 
-def review(finding, view):
-    return finding

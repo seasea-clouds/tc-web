@@ -4,8 +4,12 @@
 四元组 Jaccard 距离大于 SIMILARITY_LIMIT 即报，给出实际读数。
 """
 
-from core.consts import SIMILARITY_LIMIT
+
 from core.textutil import jaccard, ngrams
+
+# SIMILARITY_LIMIT（原 core/consts/thresholds.py，第四批 4a 归位：单用名随判据走）
+
+SIMILARITY_LIMIT = 0.95
 
 RULE = "L05"
 RULES = [RULE]
@@ -14,7 +18,6 @@ CATEGORY = "language"
 APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["parsed"]
 SEVERITY = "error"
-ENABLED = True
 
 # 判据真实射程（自检台架据此校验注入点；写窄了会误报，写宽了等于没校验）
 COVERAGE = {"langs": "all", "zones": ['body']}
@@ -39,5 +42,3 @@ def run(view, emit):
                      "正文与英文相似度过高（%.2f），疑似未翻译" % score)
 
 
-def review(finding, view):
-    return finding

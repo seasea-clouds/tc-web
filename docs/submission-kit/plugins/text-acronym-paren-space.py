@@ -8,7 +8,7 @@
 import re
 
 from core.textutil import _line_of
-from plugins._shared import fmt_hits
+from plugins._fmt import fmt_hits
 
 RULE = "P100"
 RULES = [RULE]
@@ -17,7 +17,6 @@ CATEGORY = "text"
 APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["body"]
 SEVERITY = "warning"
-ENABLED = True
 
 COVERAGE = {"langs": "all", "zones": ["body"]}
 
@@ -42,5 +41,3 @@ def run(view, emit):
                 emit(RULE, SEVERITY, tag, "缩写括号内侧有空格: " + fmt_hits(hits))
 
 
-def review(finding, view):
-    return finding

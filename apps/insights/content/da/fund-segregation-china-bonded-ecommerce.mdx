@@ -1,7 +1,7 @@
 ---
 title: "Sådan bevæger penge sig i nethandel med toldoplag, to adskillelser og tre led"
 slug: "fund-segregation-china-bonded-ecommerce"
-date: "2027-04-06"
+date: "2027-11-18"
 category: "E-commerce"
 excerpt: "Pengene samles i escrow og afregnes i cykler til den danske enhed; provision i yuan, skat tilbageholdt, varer mod fem dokumenter; kanaler adskilt, nodelog med brudpunkter og ansvarlig."
 references:
@@ -83,19 +83,19 @@ Linjerne med løbenummer 0,94 og 1,84 er manuelle testspor i demodataene; normal
 
 Afregningspartiregisteret holder ét parti pr. linje med fanerne alle partier, afventer valutaafregning og afregnet. Hver linje registrerer beløbet i oprindelig valuta, valutaen, kursen, yuan-ækvivalenten, afregningsdatoen og de vedhæftede dokumenter. Kursen og det omregnede beløb står på samme linje, så én multiplikation verificerer dem; status er enten afventer valutaafregning eller afregnet, og bilag vedhæftes pr. parti, ikke pr. ordre. Ethvert treledsflow ender i sidste ende på et afregningsparti, og linjen afstemmes først, når oprindelig valuta, kurs, yuanbeløb og bilag er fuldstændige.
 
-Tag partiet JS2026-09-A: det oprindelige beløb er 18 240,00 amerikanske dollars, omregnet med kursen 7,1200 giver 129 868,80 yuan, med tre bilag på linjen og status afventer valutaafregning. Når de fem dokumenter er fuldstændige, og banken godkender, går partiet fra afventende til afregnet; derefter betaler offshore-enheden oversøiske promotere fra den globale pulje.
+Tag partiet JS2026-09-A: det oprindelige beløb er 18 240,00 amerikanske dollars, omregnet med kursen 7,1200 giver 129 868,80 yuan, med 3 bilag på linjen og status afventer valutaafregning. Når de fem dokumenter er fuldstændige, og banken godkender, går partiet fra afventende til afregnet; derefter betaler offshore-enheden oversøiske promotere fra den globale pulje.
 
 De ni poster i demoregistret er listet parti for parti nedenfor.
 
-- JS2026-09-A, oprindeligt 18 240,00 amerikanske dollars, kurs 7,1200, yuan-ækvivalent 129 868,80, afregningsdato 2026-09-25, tre bilag, afventer valutaafregning.
-- JS2026-09-B, oprindeligt 9 640,00 amerikanske dollars, kurs 7,1150, yuan-ækvivalent 68 588,60, afregningsdato 2026-09-25, tre bilag, afventer valutaafregning.
-- JS2026-09-D, oprindeligt 7 420,00 amerikanske dollars, kurs 7,1200, yuan-ækvivalent 52 830,40, afregningsdato 2026-09-25, tre bilag, afventer valutaafregning.
-- JS2026-08-C, oprindeligt 24 180,00 amerikanske dollars, kurs 7,0980, yuan-ækvivalent 171 629,64, afregningsdato 2026-08-28, tre bilag, afregnet.
-- JS2026-08-E, oprindeligt 15 260,00 amerikanske dollars, kurs 7,0980, yuan-ækvivalent 108 315,48, afregningsdato 2026-08-28, tre bilag, afregnet.
-- JS2026-07-F, oprindeligt 21 890,00 amerikanske dollars, kurs 7,0810, yuan-ækvivalent 155 003,09, afregningsdato 2026-07-29, tre bilag, afregnet.
-- JS2026-09-C, oprindeligt 18 422,40 amerikanske dollars, kurs 7,1160, yuan-ækvivalent 131 093,80, afregningsdato 2026-09-24, tre bilag, afventer valutaafregning.
-- JS2026-09-G, oprindeligt 10 411,20 amerikanske dollars, kurs 7,1240, yuan-ækvivalent 74 169,39, afregningsdato 2026-09-22, tre bilag, afventer valutaafregning.
-- JS2026-09-L, oprindeligt 8 681,40 amerikanske dollars, kurs 7,1080, yuan-ækvivalent 61 707,39, afregningsdato 2026-09-19, tre bilag, afregnet.
+- JS2026-09-A, oprindeligt 18 240,00 amerikanske dollars, kurs 7,1200, yuan-ækvivalent 129 868,80, afregningsdato 2026-09-25, 3 bilag, afventer valutaafregning.
+- JS2026-09-B, oprindeligt 9 640,00 amerikanske dollars, kurs 7,1150, yuan-ækvivalent 68 588,60, afregningsdato 2026-09-25, 3 bilag, afventer valutaafregning.
+- JS2026-09-D, oprindeligt 7 420,00 amerikanske dollars, kurs 7,1200, yuan-ækvivalent 52 830,40, afregningsdato 2026-09-25, 3 bilag, afventer valutaafregning.
+- JS2026-08-C, oprindeligt 24 180,00 amerikanske dollars, kurs 7,0980, yuan-ækvivalent 171 629,64, afregningsdato 2026-08-28, 3 bilag, afregnet.
+- JS2026-08-E, oprindeligt 15 260,00 amerikanske dollars, kurs 7,0980, yuan-ækvivalent 108 315,48, afregningsdato 2026-08-28, 3 bilag, afregnet.
+- JS2026-07-F, oprindeligt 21 890,00 amerikanske dollars, kurs 7,0810, yuan-ækvivalent 155 003,09, afregningsdato 2026-07-29, 3 bilag, afregnet.
+- JS2026-09-C, oprindeligt 18 422,40 amerikanske dollars, kurs 7,1160, yuan-ækvivalent 131 093,80, afregningsdato 2026-09-24, 3 bilag, afventer valutaafregning.
+- JS2026-09-G, oprindeligt 10 411,20 amerikanske dollars, kurs 7,1240, yuan-ækvivalent 74 169,39, afregningsdato 2026-09-22, 3 bilag, afventer valutaafregning.
+- JS2026-09-L, oprindeligt 8 681,40 amerikanske dollars, kurs 7,1080, yuan-ækvivalent 61 707,39, afregningsdato 2026-09-19, 3 bilag, afregnet.
 
 ![Systemgrænsefladedemo med afregningspartier og dokumentbilag, linje for linje med yuan-ækvivalent, valuta, oprindeligt beløb, kurs, afregningsdato, bilagsantal og status](/images/insights/fund-segregation-china-bonded-ecommerce/settlement-batches-documents-demo.webp)
 

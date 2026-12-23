@@ -29,7 +29,12 @@ def title_shape_errors(title):
         errs.append("title 不能为空")
         return errs
     if len(title) > MAX_TITLE:
-        errs.append("title 超长（%d > %d）" % (len(title), MAX_TITLE))
+        # REG322 回流（2026-12-04 第 1 批）：出稿侧按同串自测 84 却被判
+        # 86——计数口径不明只能反复跑机检试错。消息直接给出计数口径与
+        # 计数字符串前 40 字符。
+        errs.append("title 超长（%d > %d；Python len 原始码点计数，"
+                    "计引号/换行/组合符；计数字符串前 40 字符 %r）"
+                    % (len(title), MAX_TITLE, title[:40]))
     if _title_bad_colon(title):
         errs.append("title 不得用冒号作副标题分隔（数字间的比例/时间除外）")
     if any(ch in TITLE_BAR_DASHES for ch in title):
@@ -49,8 +54,14 @@ def _title_bad_colon(title):
             continue
         prev = title[i - 1] if i else ""
         nxt = title[i + 1] if i + 1 < len(title) else ""
-        if not (prev.isdigit() and nxt.isdigit()):
-            return True
+        if prev.isdigit() and nxt.isdigit():
+            continue  # 数字间的比例/时间冒号（10:30）
+        # FEEDBACK 2026-12-03 回流（A-09 fi）：芬语族属格后缀 `GACC:n`
+        # 冒号后紧跟非空白小写字母，不是副标题分隔。仅两侧均字母、后接
+        # 小写字母时放行；`Title: Subtitle` 后接空格大写仍红。
+        if prev.isalpha() and nxt.isalpha() and nxt.islower():
+            continue
+        return True
     return False
 
 

@@ -14,6 +14,8 @@
   review_checklist.md   逐语审校必检清单与离群判定口径（全项目统一）
   suspects.md 另含 v2.22 契约 forbid 词形跨层泄漏疑点（S08/S09/S11 只判锚层）
   suspects.md 另含 v2.28 ar 公告发布机关被降格为进口主体的属格歧义疑点（R11）
+  suspects.md 另含 v2.30 S08 锚语落在标题块的标注（标题块同受契约约束，
+              anchors.md 对应块行尾标 ⚠；逐语标题照抄契约词形）
 
 设计口径（2026-11-08 REG16 / 2026-11-09 D3 / 2026-11-10 D4 三轮实证）：
   * 唯一基准＝zh 母版；en 只是首个译语，不作基准、不作中转。
@@ -346,6 +348,48 @@ sl/sw 曾因词形在 B15 而锚选 B20 打假红）；②forbid 旧形在锚块
 
 
 
+def _heading_anchor_scan(zh_body, zh_bs, terms=None):
+    """v2.30：S08 锚语落在标题块的标注（FEEDBACK 2026-12-12 两次复发）。
+
+    zh 锚契约的锚语落在母版 H2 标题块时，**标题块同样受术语契约约束**
+    （a1-classification-decision 的锚语「归类决定」：en 写同义改述
+    The class drives the test plan 被判缺失；第二篇 ja「分類決定」/ko
+    「분류 결정」写成同义变体再次复发）。阶段 3 预检没有「标题措辞是否
+    含契约词形」这一项，这里把该防线前移进审校材料：suspects.md 出逐语
+    简报要求（标题照抄契约词形），anchors.md 对应块行尾标 ⚠。
+
+    只读、低置信度标注，不改稿、不判分；terms 显式传入时零 IO（供
+    自检臂注入），否则从策略库加载，库不可用静默降级返回空。
+    """
+    if terms is None:
+        if _pdb is None:
+            return [], {}
+        try:
+            pv = _pdb.load_policy(str(KIT / "data" / "glossary.db"))
+            terms = _pdb.policy_spec(pv).get("terms") or []
+        except Exception:
+            return [], {}
+    notes, out = {}, []
+    for it in terms or []:
+        if not isinstance(it, dict):
+            continue
+        anchor = str(it.get("zh") or "").strip()
+        if not anchor or anchor not in zh_body:
+            continue
+        cid = str(it.get("id") or "?")
+        for i, b in enumerate(zh_bs):
+            if anchor in b and b.lstrip().startswith("#"):
+                notes.setdefault(i, []).append(cid)
+                kind_label = "require 词形" if it.get("require") else "登记词形"
+                out.append(
+                    "S08 契约 %s 的锚语「%s」落在 zh 标题块 b%02d：标题块同样"
+                    "受术语契约约束，逐语标题须照抄该契约%s（同义改述/"
+                    "变体判缺失，两次复发实证）"
+                    % (cid, anchor[:30], i + 1, kind_label))
+                break
+    return out, notes
+
+
 def _contract_forbid_leaks(content, langs, slug, zh_f, zh_body):
     """v2.22：契约 forbid 词形的跨层泄漏疑点（只读、低置信度）。
 
@@ -400,13 +444,167 @@ def _contract_forbid_leaks(content, langs, slug, zh_f, zh_body):
             if not isinstance(forb, dict):
                 continue
             forms = list(forb.get(lang) or []) + list(forb.get("*") or [])
-            hits = [f for f in forms if isinstance(f, str) and f and f in whole]
+            # FEEDBACK 2026-12-03 回流（REG361）：子串扫描把「同形不同义」
+            # 全报成疑点（hr jena⊂produljena 等）。改词边界 + 母版来源词：
+            # 词形前后为目标语字母/数字时跳过（不切断词），并附 zh 来源词
+            # 便于一眼判同形异义；已由 forbid_licensed_by 授权的来源词静默。
+            licensed = [str(x) for x in (it.get("forbid_licensed_by") or {}).get(lang, [])]
+            if isinstance((it.get("forbid_licensed_by") or {}).get(lang), str):
+                licensed = [str((it["forbid_licensed_by"])[lang])]
+            src = str(it.get("zh") or "")
+            hits = []
+            for f in forms:
+                if not isinstance(f, str) or not f:
+                    continue
+                if licensed and any(s and s in whole for s in licensed):
+                    continue
+                for m in re.finditer(re.escape(f), whole):
+                    a, b = m.start() - 1, m.end()
+                    before = whole[a] if a >= 0 else ""
+                    after = whole[b] if b < len(whole) else ""
+                    if (before.isalnum() or after.isalnum()):
+                        continue  # 子串命中（produljena 里的 jena）
+                    hits.append(f)
+                    break
             if hits:
+                extra = "；母版来源词「%s」" % src[:40] if src else ""
                 out.append(
-                    "%s 契约 %s 的禁用词形「%s」在本篇全文出现（%d 形命中）："
+                    "%s 契约 %s 的禁用词形「%s」在本篇全文出现（%d 形命中）%s："
                     "S08/S09/S11 只判锚块/锚层，须回读 zh 母版确认是旧形搬运"
-                    "还是本语合法实义" % (lang, cid, "、".join(hits[:3]), len(hits)))
+                    "还是本语合法实义" % (lang, cid, "、".join(hits[:3]), len(hits), extra))
     return sorted(set(out))
+
+
+_P137_TABLES = []
+
+
+def _p137_direction_tables():
+    """P137 反向形词表（inbound-wrong / outbound-wrong），懒加载一次。
+
+    返回 (inbound_map, outbound_map)，各为 {lang: [正则串]}；策略库不可用
+    返回 ({}, {})。与 P137 插件同一 judge-forms 数据源，审校准备器只读。
+    """
+    if not _P137_TABLES:
+        inbound, outbound = {}, {}
+        if _pdb is not None:
+            try:
+                pv = _pdb.load_policy(str(KIT / "data" / "glossary.db"))
+                J137 = _lexicon.bind_judge(pv, "P137")
+                inbound = dict(J137.judge("inbound-wrong") or {})
+                outbound = dict(J137.judge("outbound-wrong") or {})
+            except Exception:
+                inbound, outbound = {}, {}
+        _P137_TABLES.append((inbound, outbound))
+    return _P137_TABLES[0]
+
+
+def _p137_direction_of(zh_title):
+    """与 P137.direction_of 同口径的母版方向判定（避免跨模块依赖插件）。"""
+    if any(w in zh_title for w in ("进出口", "进出境")):
+        return None
+    if any(w in zh_title for w in ("进境", "进口")):
+        return "inbound"
+    if any(w in zh_title for w in ("出境", "出口")):
+        return "outbound"
+    return None
+
+
+def write_subject_table(out, langs, content, slug, zh_bs, cut):
+    """v2.29 表 1：义务主体抽查表（subjects.md，R82 口径的横向视图）。
+
+    挑选 zh 解读段含「自行」的块——R82 三条通用口径（拆句另起主语／
+    反身词回指委托方／逐句核对主语）的实证句型：母版「要求…并…自行…」
+    类双主体句最易把动作主语错位到监管方或第三方。每块 ZH 全文 + 47 语
+    同块全文并列，供逐语核对动作主语是否仍是委托方。无「自行」块时
+    输出跳过说明（不虚构抽查点）。返回表内块数。
+    """
+    hits = [i for i in range(min(cut, len(zh_bs))) if "自行" in zh_bs[i]]
+    lines = ["# 义务主体抽查表（v2.29，R82 口径）", ""]
+    if not hits:
+        lines += ["本篇 zh 解读段无「自行」类反身回指句（R82 实证句型不存在），",
+                  "主体抽查跳过；若通读发现双主体句仍按 R82 逐句核对主语。", ""]
+        (out / "subjects.md").write_text("\n".join(lines),
+                                         encoding="utf-8", newline="\n")
+        return 0
+    lines += [
+        "> **口径（R82）**：母版「要求…并…自行…」类双主体句，逐语核对动作主语",
+        "> 是否仍是委托方（申报人/注册人/生产者），不得错位到监管方或第三方；",
+        "> 常见错形：荷语族漏 `en moet … zelf`、突厥语族漏 `tələb etməli və özü`",
+        "> 类反身回指、主语换成监管机构。真错改稿；合理语序调整登记 KEEP。", "",
+        "本篇命中 %d 块：%s" % (len(hits),
+                               ", ".join("b%02d" % (i + 1) for i in hits)), ""]
+    by_lang = {}
+    for lang in langs:
+        p = content / lang / (slug + ".mdx")
+        _, _, bs = read_blocks(p)
+        by_lang[lang] = bs
+    for i in hits:
+        lines += ["## b%02d" % (i + 1), "", "ZH : " + zh_bs[i].replace("\n", " "), ""]
+        for lang in langs:
+            if lang == "zh":
+                continue
+            bs = by_lang.get(lang) or []
+            t = bs[i].replace("\n", " ") if i < len(bs) else "（缺块）"
+            lines.append("%s : %s" % (lang, t))
+        lines.append("")
+    (out / "subjects.md").write_text("\n".join(lines),
+                                     encoding="utf-8", newline="\n")
+    return len(hits)
+
+
+def write_direction_table(out, langs, content, slug, zh_f):
+    """v2.29 表 2：标题方向介词离群扫描（direction.md，P137 词表复用）。
+
+    复用 P137 的 judge-forms 反向形词表（inbound-wrong / outbound-wrong）
+    对全部 47 语 title 扫描，命中语向写入返回值（进 suspects.md）；表本体
+    列出母版方向与各语 title，供横向比对方向介词。未登记语向不报——与
+    P137 判据同口径（增量回流正常形态）。返回 suspects 行列表。
+    """
+    zh_title = zh_f.get("title", "")
+    direction = _p137_direction_of(zh_title)
+    inbound, outbound = _p137_direction_tables()
+    table = inbound if direction == "inbound" else \
+        outbound if direction == "outbound" else {}
+    label = {"inbound": "进境/进口", "outbound": "出境/出口"}.get(direction)
+    if not direction:
+        head = ("母版标题无方向词或为双向（%s），P137 口径不判，"
+                "方向抽查跳过。" % (zh_title or "（空）"))
+        hits = []
+    else:
+        head = "母版标题「%s」为%s向；各语 title 须表达**指向中国**而非来自中国。" % (
+            zh_title, label)
+        hits = []
+    lines = ["# 标题方向介词离群扫描（v2.29，P137 词表复用）", "",
+             head, "",
+             "> 命中反向形＝REG338 de `Importfrüchte aus China` 同型嫌疑，",
+             "> 逐语直读确认；词表误伤反馈维护者修 judge-forms 词行，",
+             "> 不得在稿件侧绕过。未登记语向不报（增量回流正常形态）。", "",
+             "| 语向 | title | 反向形命中 |", "|---|---|---|"]
+    for lang in langs:
+        p = content / lang / (slug + ".mdx")
+        head_, _, _ = read_blocks(p)
+        f = fields(head_)
+        ti = f.get("title", "")
+        hit = ""
+        if lang != "zh" and direction:
+            for rx_s in (table.get(lang) or []):
+                try:
+                    if re.search(rx_s, ti, re.IGNORECASE | re.UNICODE):
+                        hit = rx_s
+                        hits.append((lang, rx_s))
+                        break
+                except re.error:
+                    continue
+        lines.append("| %s | %s | %s |" % (lang, ti, hit or "—"))
+    lines += ["", "## 判定", "",
+              "1. 命中反向形＝真错嫌疑，回读 zh 母版定性；",
+              "2. 横向离群（多数语用 to China 类、独 1 语用 from China 类）",
+              "   即使未命中词表也须人工裁定；",
+              "3. 可机检缺陷当轮回流判据/词表，禁止只改单篇。", ""]
+    (out / "direction.md").write_text("\n".join(lines),
+                                      encoding="utf-8", newline="\n")
+    return ["标题方向疑反（P137 词表命中）：%s 命中 %r——见 direction.md，"
+            "母版为%s向" % (lg, pat, label) for lg, pat in hits]
 
 
 def _contract_coverage(zh_f, zh_body, langs):
@@ -630,6 +828,13 @@ def main():
 
     # v2.22：契约 forbid 词形跨层泄漏（S08/S09/S11 只判锚层，机检盲区）
     suspects.extend(_contract_forbid_leaks(content, langs, slug, zh_f, zh_body))
+    # v2.30：S08 锚语落在标题块（标题块同受契约约束，逐语标题照抄词形）
+    heading_suspects, heading_notes = _heading_anchor_scan(zh_body, zh_bs)
+    suspects.extend(heading_suspects)
+    # 标题块锚语的块必须进横向视图：自动锚挑选只收「解读段/学名/数字阈值/
+    # 末 3 块」，标题块（无数字无学名）可能漏掉，漏了 ⚠ 标注就无处渲染
+    # （A-07 实测：b02「备案不是进口商一个人的事」不在自动锚集合）。
+    key = sorted(set(key) | set(heading_notes))
     # v2.28：ar 公告发布机关属格歧义（R11；REG77/REG81 两次实证，出稿阶段复发）
     suspects.extend(_issuer_genitive_probe(content, langs, slug))
 
@@ -661,13 +866,24 @@ def main():
     anchor_lines = ["# 关键锚 47 语横向视图（人工复核用）", "",
                     "zh 块数 %d ｜译语 %d ｜自动锚 %d" % (n, len(langs), len(key)), ""]
     for i in key:
-        anchor_lines += ["## b%02d（zh）" % (i + 1), zh_bs[i], ""]
+        mark = ""
+        if i in heading_notes:
+            mark = "（⚠ S08 锚语落在标题块（%s）：逐语标题须照抄契约词形）" \
+                   % "、".join(heading_notes[i])
+        anchor_lines += ["## b%02d（zh）%s" % (i + 1, mark), zh_bs[i], ""]
         for lang in langs:
             p = content / lang / (slug + ".mdx")
             _, _, bs = read_blocks(p)
             anchor_lines.append("- **%s**: %s" % (lang, (bs[i] if i < len(bs) else "(缺)").replace("\n", " ")[:400]))
         anchor_lines.append("")
     (out / "anchors.md").write_text("\n".join(anchor_lines), encoding="utf-8", newline="\n")
+
+    # v2.29：R82 义务主体抽查表 + P137 标题方向离群扫描——先于 suspects.md
+    # 写盘执行，方向命中行才能进入 suspects。
+    n_subject = write_subject_table(out, langs, content, slug, zh_bs, cut)
+    dir_suspects = write_direction_table(out, langs, content, slug, zh_f)
+    suspects.extend(dir_suspects)
+
     (out / "suspects.md").write_text(
         "# 自动疑点（须回读 zh 母版人工判定，机检 PASS ≠ 语义终审）\n\n"
         "# 已验证假阳性不入本表：中文数字差 1、CJK 块长离群、截断视图否定词、\n"
@@ -682,7 +898,9 @@ def main():
 
     print("条目:", entry.name, "｜zh 块数:", n, "｜译语:", len(langs))
     print("关键锚:", len(key), "｜拉丁串:", len(sci_all), "｜自动疑点:", len(suspects))
-    print("新增产出: front_outliers.md / review_checklist.md / official_en.md")
+    print("新增产出: front_outliers.md / review_checklist.md / official_en.md"
+          " / subjects.md（主体抽查 %d 块）/ direction.md（方向命中 %d）"
+          % (n_subject, len(dir_suspects)))
     print("输出:", out)
     print("submission.json locales:", len(sub_meta.get("locales", [])))
     for s in suspects[:10]:

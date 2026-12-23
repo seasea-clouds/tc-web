@@ -14,7 +14,6 @@ CATEGORY = "numbers"
 APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["body"]
 SEVERITY = "error"
-ENABLED = True
 
 # 判据真实射程（自检台架据此校验注入点；写窄了会误报，写宽了等于没校验）
 COVERAGE = {"langs": "all", "zones": ["frontmatter"]}
@@ -56,5 +55,3 @@ def run(view, emit):
                 emit(RULE, SEVERITY, "%s/%s" % (lg, art.slug),
                      "摘要关键数字缺失（对照 %s）: %s" % (ml, missing))
 
-def review(finding, view):
-    return finding

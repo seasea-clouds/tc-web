@@ -1,7 +1,7 @@
 ---
 title: "Sis moments d'una comanda en dipòsit duaner i qui lliura què a cada pas"
 slug: "one-order-end-to-end-six-moments-bonded-shipment"
-date: "2027-06-01"
+date: "2028-02-20"
 category: "E-commerce"
 excerpt: "Una comanda en dipòsit duaner travessa sis moments fins al pagament; quatre interfícies separen marca, plataforma, operador i supervisió, i dues taules fixen cada desviació en un pas."
 references:
@@ -51,11 +51,11 @@ La línia temporal dels tres documents té una comanda per fila; les columnes s�
 Les sis files de la pantalla també són una comanda per fila, set elements cadascuna: número de comanda, document de pagament, full de transport, llista de declaració, estat temporal, element de desviació i resultat de localització.
 
 - SO260922-0417: document de pagament PAY260922-0417, full de transport SF7726001, llista de declaració QD260922-0417; estat temporal normal, cap desviació, resultat coincident.
-- SO260921-0088: document de pagament PAY260921-0088, full de transport SF7725880, llista de declaració QD260921-0088; estat temporal amb dues hores de retard, la desviació és que la llista de declaració arriba després del full de transport, resultat de localització cua de declaració.
+- SO260921-0088: document de pagament PAY260921-0088, full de transport SF7725880, llista de declaració QD260921-0088; estat temporal amb 2 hores de retard, la desviació és que la llista de declaració arriba després del full de transport, resultat de localització cua de declaració.
 - SO260919-0305: document de pagament PAY260919-0305, full de transport SF7725312, llista de declaració QD260919-0305; estat temporal normal, cap desviació, resultat coincident.
 - SO260918-0210: document de pagament PAY260918-0210, full de transport SF7725210, llista de declaració QD260918-0210; estat temporal normal, cap desviació, resultat coincident.
 - SO260917-0158: document de pagament PAY260917-0158, full de transport SF7725158, llista de declaració QD260917-0158; estat temporal normal, cap desviació, resultat coincident.
-- SO260916-0127: document de pagament PAY260916-0127, full de transport SF7725127, llista de declaració QD260916-0127; estat temporal amb una hora de retard, la desviació és que el document de pagament arriba després de la comanda, resultat de localització retorn del canal.
+- SO260916-0127: document de pagament PAY260916-0127, full de transport SF7725127, llista de declaració QD260916-0127; estat temporal amb 1 hora de retard, la desviació és que el document de pagament arriba després de la comanda, resultat de localització retorn del canal.
 
 Una comanda travessa per ordre el document de pagament, el full de transport i la llista de declaració; quan els tres documents es posen costat a costat, la desviació es veu a la mateixa fila. Per a la comanda amb la llista de declaració dues hores després del full de transport, el resultat de localització és cua de declaració, cosa que vol dir que tant la mercaderia com els documents han arribat i l'espera és de la declaració; per a la comanda amb el document de pagament una hora després de la comanda, el resultat és retorn del canal, cosa que vol dir que el canal de pagament va respondre lentament, no el magatzem ni la declaració. Quan l'anomalia s'ha rastrejat fins aquí, qui la gestiona ja sap a qui preguntar, sense haver de repreguntar tota la cadena.
 

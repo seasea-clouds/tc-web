@@ -43,7 +43,7 @@ class _LXView:
         lexicons = _POL.lexicons
 
 
-_OFFICIAL_EN_RE = _LX.set_official_en(_LXView())
+_OFFICIAL_EN_RE = _LX.official_en_re(_LXView())
 
 REG37_DECL = (
     "This consignment complies with the requirements specified in the "
@@ -168,13 +168,13 @@ def main():
     chk("_OFFICIAL_EN_RE 能整串匹配", bool(_OFFICIAL_EN_RE.fullmatch(REG37_DECL)))
 
     # ② 登记后：hy 的 ASCII 句点被官方串掩码吃掉，不报红
-    hits = _p42_hy_ascii_periods(_hy_with(REG37_DECL))
+    hits = _p42_hy_ascii_periods(_hy_with(REG37_DECL), _OFFICIAL_EN_RE)
     chk("hy 官方串句点被掩码（0 命中）", not hits)
 
     # ③ 负向对照：只换掉商品名/国别组合（变成未登记的形近串），句点应报红
     fake = REG37_DECL.replace("chilies from Lao PDR", "widgets from Nowhere")
     chk("负向串确实未登记", fake not in OFFICIAL_EN_LITERALS)
-    fake_hits = _p42_hy_ascii_periods(_hy_with(fake))
+    fake_hits = _p42_hy_ascii_periods(_hy_with(fake), _OFFICIAL_EN_RE)
     chk("未登记形近串的句点报红（>=1 命中）", bool(fake_hits))
 
     # ④ 形近串不得被合并：REG39（柬埔寨菠萝蜜）与本篇是不同整句
@@ -189,13 +189,13 @@ def main():
         sum("The batch of" in s and "certified by" in s
             for s in OFFICIAL_EN_LITERALS) >= 3)
     chk("REG70 hy 官方串内分句点被掩码（0 命中）",
-        not _p42_hy_ascii_periods(_hy_with(REG70_DECL)))
+        not _p42_hy_ascii_periods(_hy_with(REG70_DECL), _OFFICIAL_EN_RE))
     # ⑥ 负向对照：换商品名/国别成未登记形近串，分句点仍须报红
     fake70 = REG70_DECL.replace("Pecan Nuts to Be Exported from Uruguay",
                                 "Cashew Nuts to Be Exported from Nowhere")
     chk("REG70 负向串确实未登记", fake70 not in OFFICIAL_EN_LITERALS)
     chk("REG70 未登记形近串的分句点仍报红",
-        bool(_p42_hy_ascii_periods(_hy_with(fake70))))
+        bool(_p42_hy_ascii_periods(_hy_with(fake70), _OFFICIAL_EN_RE)))
 
     # ⑦ REG75（84 号柬埔寨龙眼干）：整串登记 + 掩码生效 + 与 REG39 分别立目
     chk("REG75 声明整句在 OFFICIAL_EN_LITERALS", REG75_DECL in OFFICIAL_EN_LITERALS)
@@ -207,13 +207,13 @@ def main():
         and any("Fresh Jackfruits from Cambodia" in s
                 for s in OFFICIAL_EN_LITERALS))
     chk("REG75 hy 官方串末 ASCII 句点被掩码（0 命中）",
-        not _p42_hy_ascii_periods(_hy_with(REG75_DECL)))
+        not _p42_hy_ascii_periods(_hy_with(REG75_DECL), _OFFICIAL_EN_RE))
     # ⑧ 负向对照：换商品名/国别成未登记形近串，句点仍须报红
     fake75 = REG75_DECL.replace("Dried Longan Exported from Cambodia",
                                 "Dried Mango Exported from Nowhere")
     chk("REG75 负向串确实未登记", fake75 not in OFFICIAL_EN_LITERALS)
     chk("REG75 未登记形近串的句点仍报红",
-        bool(_p42_hy_ascii_periods(_hy_with(fake75))))
+        bool(_p42_hy_ascii_periods(_hy_with(fake75), _OFFICIAL_EN_RE)))
 
     # ⑨ REG77（82 号巴基斯坦干坚果）：双句整串登记 + 掩码生效 + 与 REG27/REG70 分别立目
     chk("REG77 声明整句在 OFFICIAL_EN_LITERALS", REG77_DECL in OFFICIAL_EN_LITERALS)
@@ -228,13 +228,13 @@ def main():
         and any("The batch of pecan nuts certified" in s
                 for s in OFFICIAL_EN_LITERALS))
     chk("REG77 hy 官方串内分句点与串末句点均被掩码（0 命中）",
-        not _p42_hy_ascii_periods(_hy_with(REG77_DECL)))
+        not _p42_hy_ascii_periods(_hy_with(REG77_DECL), _OFFICIAL_EN_RE))
     # ⑩ 负向对照：换商品名/国别成未登记形近串，句点仍须报红
     fake77 = REG77_DECL.replace("Dried Fruits and Nuts to Be Exported from Pakistan",
                                 "Dried Nuts to Be Exported from Nowhere")
     chk("REG77 负向串确实未登记", fake77 not in OFFICIAL_EN_LITERALS)
     chk("REG77 未登记形近串的句点仍报红",
-        bool(_p42_hy_ascii_periods(_hy_with(fake77))))
+        bool(_p42_hy_ascii_periods(_hy_with(fake77), _OFFICIAL_EN_RE)))
 
     # ⑪ REG78（1 号法国苜蓿草）：两条证书声明 + 包装标识三条整串分别登记。
     # 植物检疫证书声明虽句首 This consignment，但议定书名与结尾 of/for 均不同
@@ -260,21 +260,21 @@ def main():
         and REG78_DECL_PHYTO != REG78_LABEL
         and REG78_DECL_SAN != REG78_LABEL)
     chk("REG78 植物检疫证书声明 hy 句点被掩码（0 命中）",
-        not _p42_hy_ascii_periods(_hy_with(REG78_DECL_PHYTO)))
+        not _p42_hy_ascii_periods(_hy_with(REG78_DECL_PHYTO), _OFFICIAL_EN_RE))
     chk("REG78 卫生证书声明 hy 句点被掩码（0 命中）",
-        not _p42_hy_ascii_periods(_hy_with(REG78_DECL_SAN)))
+        not _p42_hy_ascii_periods(_hy_with(REG78_DECL_SAN), _OFFICIAL_EN_RE))
     # ⑫ 负向对照：换商品名/国别或 GMOs 成未登记形近串，句点仍须报红
     fake78a = REG78_DECL_PHYTO.replace("alfalfa from France",
                                        "alfalfa pellets from Nowhere")
     chk("REG78 植物检疫声明负向串确实未登记",
         fake78a not in OFFICIAL_EN_LITERALS)
     chk("REG78 植物检疫声明未登记形近串的句点仍报红",
-        bool(_p42_hy_ascii_periods(_hy_with(fake78a))))
+        bool(_p42_hy_ascii_periods(_hy_with(fake78a), _OFFICIAL_EN_RE)))
     fake78b = REG78_DECL_SAN.replace("GMOs", "feed additives")
     chk("REG78 卫生证书声明负向串确实未登记",
         fake78b not in OFFICIAL_EN_LITERALS)
     chk("REG78 卫生证书声明未登记形近串的句点仍报红",
-        bool(_p42_hy_ascii_periods(_hy_with(fake78b))))
+        bool(_p42_hy_ascii_periods(_hy_with(fake78b), _OFFICIAL_EN_RE)))
     # 标识串形近负向：export→exported 即未登记（证明逐字登记而非模糊族）
     # ⑫ REG80（80 号非洲腰果）：与 REG18 可可豆串仅一词之差，必须分别立目
     chk("REG80 声明整句在 OFFICIAL_EN_LITERALS", REG80_DECL in OFFICIAL_EN_LITERALS)
@@ -286,12 +286,12 @@ def main():
         and REG18_DECL_COCOA in OFFICIAL_EN_LITERALS
         and REG80_DECL.replace("Nuts", "Cocoa Beans") == REG18_DECL_COCOA)
     chk("REG80 hy 官方串末 ASCII 句点被掩码（0 命中）",
-        not _p42_hy_ascii_periods(_hy_with(REG80_DECL)))
+        not _p42_hy_ascii_periods(_hy_with(REG80_DECL), _OFFICIAL_EN_RE))
     # 负向对照：换商品名成未登记形近串，句点仍须报红
     fake80 = REG80_DECL.replace("of Nuts from Africa", "of Sesame from Africa")
     chk("REG80 负向串确实未登记", fake80 not in OFFICIAL_EN_LITERALS)
     chk("REG80 未登记形近串的句点仍报红",
-        bool(_p42_hy_ascii_periods(_hy_with(fake80))))
+        bool(_p42_hy_ascii_periods(_hy_with(fake80), _OFFICIAL_EN_RE)))
 
     fake78c = REG78_LABEL.replace("export", "exported")
     chk("REG78 标识 export→exported 形近串确实未登记",
@@ -320,19 +320,19 @@ def main():
         and REG123_DECL_PHYTO != REG78_DECL_PHYTO
         and REG123_LABEL != REG78_LABEL)
     chk("REG123 植物检疫证书声明 hy 句点被掩码（0 命中）",
-        not _p42_hy_ascii_periods(_hy_with(REG123_DECL_PHYTO)))
+        not _p42_hy_ascii_periods(_hy_with(REG123_DECL_PHYTO), _OFFICIAL_EN_RE))
     chk("REG123 卫生证书声明 hy 句点被掩码（0 命中）",
-        not _p42_hy_ascii_periods(_hy_with(REG123_DECL_SAN)))
+        not _p42_hy_ascii_periods(_hy_with(REG123_DECL_SAN), _OFFICIAL_EN_RE))
     fake123a = REG123_DECL_PHYTO.replace("Mozambique", "Mozambik")
     chk("REG123 植物检疫声明换国名负向串确实未登记",
         fake123a not in OFFICIAL_EN_LITERALS)
     chk("REG123 植物检疫声明未登记形近串的句点仍报红",
-        bool(_p42_hy_ascii_periods(_hy_with(fake123a))))
+        bool(_p42_hy_ascii_periods(_hy_with(fake123a), _OFFICIAL_EN_RE)))
     fake123b = REG123_DECL_SAN.replace("GMOs", "feed additives")
     chk("REG123 卫生证书声明换 GMOs 负向串确实未登记",
         fake123b not in OFFICIAL_EN_LITERALS)
     chk("REG123 卫生证书声明未登记形近串的句点仍报红",
-        bool(_p42_hy_ascii_periods(_hy_with(fake123b))))
+        bool(_p42_hy_ascii_periods(_hy_with(fake123b), _OFFICIAL_EN_RE)))
     fake123c = REG123_LABEL.replace("export", "exported")
     chk("REG123 标识 export→exported 形近串确实未登记",
         fake123c not in OFFICIAL_EN_LITERALS)

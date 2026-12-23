@@ -37,10 +37,18 @@ def check(name, ok, detail=""):
 def run(args, stdin_data=None):
     env = dict(os.environ)
     env.pop("SUBMIT_KIT_ENTRY", None)
+    # stdin 固定 PIPE：子进程须确定性走 submit.py 的「非交互拒绝」分支
+    # （--all 无 --yes 的提示文案含 "--yes"，正是断言④要钉的形态）。
+    # 实测陷阱：本机 ConPTY 壳下 DEVNULL 与显式打开的 NUL 句柄 isatty() 均
+    # 返回 True（仅 PIPE 为 False），继承 tty 则走交互分支（EOF →「未输入
+    # yes」）→ 断言环境敏感假红。PIPE 时 communicate(None) 即刻关闭写端，
+    # 子进程读到 EOF，不会挂起。stdin_data 仅在显式传入时接管（input= 与
+    # stdin= 互斥）。
+    kwargs = {"stdin": subprocess.PIPE} if stdin_data is None else {}
     return subprocess.run([sys.executable, "-u", "submit.py"] + args,
                           cwd=KIT, env=env, input=stdin_data,
                           capture_output=True, text=True,
-                          encoding="utf-8", errors="replace")
+                          encoding="utf-8", errors="replace", **kwargs)
 
 
 def main(argv=None):

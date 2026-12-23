@@ -17,7 +17,6 @@ CATEGORY = "frontmatter"
 APPLIES_TO = ["regulation"]
 NEEDS = ["parsed"]
 SEVERITY = "error"
-ENABLED = True
 
 # 判据真实射程（自检台架据此校验注入点）
 COVERAGE = {"langs": "all", "zones": ["frontmatter"]}
@@ -51,5 +50,3 @@ def run(view, emit):
                      "请从文号中去掉）" % (hits, doc))
 
 
-def review(finding, view):
-    return finding

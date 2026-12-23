@@ -5,9 +5,13 @@
 """
 import re
 
-from plugins._shared import fmt_hits
+from plugins._fmt import fmt_hits
 from core.textutil import _line_of
-from core.consts import DBLSPACE_RE
+
+# DBLSPACE_RE（原 core/consts/claims.py，第四批 4a 归位：单用名随判据走）
+
+DBLSPACE_RE = re.compile(r"(?m)\S(  +)\S")
+
 
 RULE = "P07"
 RULES = [RULE]
@@ -16,7 +20,6 @@ CATEGORY = "text"
 APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["body"]
 SEVERITY = "warning"
-ENABLED = True
 
 # 判据真实射程（自检台架据此校验注入点；写窄了会误报，写宽了等于没校验）
 COVERAGE = {"langs": "all", "zones": ["body"]}
@@ -31,12 +34,17 @@ def run(view, emit):
         for lg in art.langs:
             body = art.body(lg)
             tag = "%s/%s" % (lg, art.slug)
-            bare = re.sub(r"!\[[^\]]*\]\([^)]*\)", "\u2063", body)
-            bare = re.sub(r"\[[^\]]*\]\([^)]*\)", "\u2063", bare)
+            # B-08 回流实测：掩码必须与原文**等长**。旧实现把图片/链接标记
+            # 折叠成单个 \u2063，再拿 bare 里的命中偏移到 body 上数行号——
+            # 任何位于标记之后的命中，行号整体前漂（uk 正文 12/14/20 行被
+            # 报成 10/12/16 行，审计要靠人工二次定位）。等长掩码保持偏移
+            # 一致，命中集合与旧行为完全相同，仅行号回查恢复精确。
+            bare = re.sub(r"!\[[^\]]*\]\([^)]*\)",
+                          lambda m: "\u2063" * len(m.group(0)), body)
+            bare = re.sub(r"\[[^\]]*\]\([^)]*\)",
+                          lambda m: "\u2063" * len(m.group(0)), bare)
             hits = [(_line_of(body, m.start()), "连续空格")
                     for m in DBLSPACE_RE.finditer(bare)]
             if hits:
                 emit(RULE, SEVERITY, tag, "出现连续空格: " + fmt_hits(hits))
 
-def review(finding, view):
-    return finding

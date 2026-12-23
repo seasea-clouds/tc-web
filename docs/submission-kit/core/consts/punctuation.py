@@ -97,6 +97,13 @@ P42_TAXON_JOIN_RE = re.compile(
 
 P42_ROMAN_HEAD_RE = re.compile(r"(?m)^[IVX]{1,5}\.(?=\s)")
 
+# v2.27（REG379 回流 2026-12）：hy 章号序数点。REG379 hy 译本分章写
+# `Գլուխ I.`～`Գլուխ VII.`（7 处），章号词在前、罗马数字不在行首——
+# 旧 P42_ROMAN_HEAD_RE 只掩行首 `^[IVX]{1,5}\.` 吃不到，章号序数点被误判
+# 句末 ASCII 句点（章号序数点不是句末；误改 `։` 反而破坏章号写法）。
+# 与 P42_ROMAN_HEAD_RE/hu 日期序数点同缺陷族：「数字/罗马后的点＝序数」。
+P42_HY_CHAPTER_RE = re.compile(r"Գլուխ\s+[IVXLC]{1,7}\.(?=\s)", re.U)
+
 
 # --- P44（v1.42）韩语阿拉伯数字与量词「개」之间的空格 -----------------
 # 14개 是正字法；14 개 是逐词硬拆。只收阿拉伯数字 + 개（고유어 수사
@@ -249,7 +256,10 @@ P58_ABBR = {
     # 分类学「亚种」标准缩写，学名按 P65 必须逐字保留，后跟种加词小写不是
     # 句首。5 字母同样吃不到 ≤3 启发式，逐条登记；只放行标记前的 subsp，
     # 不影响句首大写判据本身。
-    "např", "napr", "esim", "subsp",
+    # v2.28：REG440 实抓 sk `vyvezeny zpět, resp. dovezeny`——resp. 是
+    # cs/sk「respektive（即、或者说）」标准缩写（4 字母，≤3 启发式吃不到）。
+    # 全库 sk 4 篇 35 处、cs 1 处合法使用，逐条登记，与 např/napr/esim 同族。
+    "např", "napr", "esim", "subsp", "resp",
 }
 
 
@@ -260,36 +270,6 @@ P58_ABBR.update(LATIN_TAXON_AUTHOR_ABBR)
 P58_ABBR_ARM = frozenset()          # verjet 臂专用；实测该语无与之冲突的缩写点
 
 
-# --- P59（v2.01）本数式极性：母版「N% 以上」含本数，译文不得写成严格大于 ------
-# 由来：A6 逐语人工审核（r22 阶段 B）实抓 8 语把「IgG 含量定在 10% 以上」译成
-# 「超过 10%」——门槛被抬高一个点，而同块下一句「您的检测报告要能覆盖它」要求
-# 10 这个值本身合格，排除式与该句自相矛盾。
-# 根因不是漏改，是**漏检**：r5 那轮的探测器只认「该语向已被术语表钉住包含式」，
-# 未钉＝默认已包含＝把「没看见排除式标记」当成「看见不含本数」。⇒ 本条把判据
-# 从「库表反推」换成「形状直判」：母版块含 `N% 以上` ⇒ 该块对应译文块里
-# **数词紧邻的比较形**即红。
-# 数词锚定（模板里的 {N}＝母版该块的阈值数字）是必要条件：不带数词的
-# over／más／више 在同块里可能属于别的句子。窗口式（比较词前后 12 字符内出现
-# 数字）实测误报 6 语向（en "or above"、es "más del doble"、hi 「या उससे अधिक」、
-# it "superiore al doppio"、ru 「не выше」…），换成数词锚定后全部归零。
-# 否定词闸门：比较词与数词之间夹「不／未」（not／no／non／ikke／не／لا …）时
-# 不算——«не более 10%»／«no más del doble» 是另一极（上限），不是本条要抓的形状。
-# 白名单为什么不写：包含式正形（minst／cel puțin／angalau／«10% या उससे अधिक»）
-# 在结构上不可能命中排除式模板（比较词与数词之间没有「or more／أو أكثر」同位）。
-# 射程实测（tmp/a6/r24_polarity.py ①）：全语料 24 份中文母版只命中 A6 两块
-# （块19 阈值 10；块23 罚款档 30 与 5——「30% 以上 2 倍以下」同样是含本数区间），
-# 其余各篇 0 命中 ⇒ error 级不牵连带改面。
-# 落地面实测（同脚本②）：47 语 × 命中块 ＝ 0 命中。
-# 负控臂实测（同脚本③）：47 语各注入一条该语排除式，47/47 抓到、0 漏网；
-# 表本身由 `ast.get_source_segment` 从探针文件逐字节搬入（非手打本语针）。
-# 计数式（A6 块31「两个以上税号」）本轮**不入 P59**：{N} 要靠各语数词表，
-# 25 语拉丁数词＋22 语非拉丁数词＝手打 needle 面过大、假阳与漏检都难校；该块
-# 11 个曾写排除式的语向已由术语表 a6-b31-inclusive-two 逐语钉形（require＋forbid
-# 双向）。开放项记在 insights/系列层待裁清单.md。
-# 【编号说明】P59 这个号在 v1.97 曾预留给「引号不成对」尺并被实测否掉（各语
-# 引号规范不同，需先有按语种的引号表）；本条按顺序取用 P59 ⇒ 引号配对判据若做，
-# 取 P60。
-P59_MASTER_ANCHOR = re.compile(u"(\\d+(?:[.,]\\d+)?)\\s*%\\s*以上")
 
 
 P59_NEGWORDS = ("not ", "no ", "non ", "ne ", "ikke ", "inte ", "kein ", "nie ", "n\u00e3o ", "\u043d\u0435 ", "\u043d\u0456 ", "\u0644\u0627 ",)
@@ -310,4 +290,4 @@ for _p57lg in "ar bn en fa he hi ja ko ne si sw ta th ur zh".split():
     P57_THOUSANDS[_p57lg] = ","
 
 
-__all__ = ['EXCERPT_CLOSERS', 'EXCERPT_TERMINAL', 'JUNK_NAMES', 'JUNK_PARTS', 'P41_LABEL_SEP_RE', 'P41_LIST_RE', 'P42_CODE_RE', 'P42_DECIMAL_RE', 'P42_LATIN_QUOTE_RE', 'P42_MDLINK_DEST_RE', 'P42_ROMAN_HEAD_RE', 'P42_TAXON_ABBR_RE', 'P42_TAXON_JOIN_RE', 'P42_TH_RE', 'P42_URL_RE', 'P44_KO_COUNTER_RE', 'P56_LANG_SCRIPTS', 'P56_SCRIPT_RANGES', 'P58_ABBR', 'P58_ABBR_ARM', 'P58_CASED_SCRIPTS', 'P58_FENCE_RE', 'P58_INLINE_RE', 'P58_LANG_TERMS', 'P58_NO_CAP_LANGS', 'P58_TERMS', 'P59_MASTER_ANCHOR', 'P59_NEGWORDS']
+__all__ = ['EXCERPT_CLOSERS', 'EXCERPT_TERMINAL', 'JUNK_NAMES', 'JUNK_PARTS', 'P41_LABEL_SEP_RE', 'P41_LIST_RE', 'P42_CODE_RE', 'P42_DECIMAL_RE', 'P42_HY_CHAPTER_RE', 'P42_LATIN_QUOTE_RE', 'P42_MDLINK_DEST_RE', 'P42_ROMAN_HEAD_RE', 'P42_TAXON_ABBR_RE', 'P42_TAXON_JOIN_RE', 'P42_TH_RE', 'P42_URL_RE', 'P44_KO_COUNTER_RE', 'P56_LANG_SCRIPTS', 'P56_SCRIPT_RANGES', 'P58_ABBR', 'P58_ABBR_ARM', 'P58_CASED_SCRIPTS', 'P58_FENCE_RE', 'P58_INLINE_RE', 'P58_LANG_TERMS', 'P58_NO_CAP_LANGS', 'P58_TERMS', 'P59_NEGWORDS']

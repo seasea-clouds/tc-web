@@ -18,7 +18,6 @@ CATEGORY = "input"
 APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["decode_errors", "mdx"]
 SEVERITY = "error"
-ENABLED = True
 
 # 判据真实射程（自检台架据此校验注入点；写窄了会误报，写宽了等于没校验）
 COVERAGE = {"langs": "all", "zones": ['any']}
@@ -56,5 +55,3 @@ def run(view, emit):
                  "正文含 U+FFFD 替换字符，请确认源文件编码未被二次替换")
 
 
-def review(finding, view):
-    return finding

@@ -52,5 +52,8 @@ def main():
     test()
 
 
+import _harness as H                                     # noqa: E402
+
+
 if __name__ == "__main__":
-    main()
+    H.script_main(main, sys.argv[1:])

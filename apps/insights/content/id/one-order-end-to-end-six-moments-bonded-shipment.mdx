@@ -1,7 +1,7 @@
 ---
 title: "Enam simpul pesanan berikat dari awal hingga akhir dan siapa menyerahkan apa"
 slug: "one-order-end-to-end-six-moments-bonded-shipment"
-date: "2027-06-01"
+date: "2028-02-20"
 category: "E-commerce"
 excerpt: "Pesanan berikat melewati enam simpul hingga penyelesaian pembayaran; empat antarmuka memisahkan merek, platform, penyedia, dan pengawasan, dua tabel menandai tiap penyimpangan."
 references:
@@ -51,11 +51,11 @@ Garis waktu tiga dokumen satu pesanan satu baris; kolomnya nomor pesanan, dokume
 Keenam baris di layar juga satu pesanan satu baris, masing-masing tujuh item: nomor pesanan, dokumen pembayaran, surat jalan, daftar deklarasi, status waktu, item penyimpangan, dan hasil lokalisasi.
 
 - SO260922-0417: dokumen pembayaran PAY260922-0417, surat jalan SF7726001, daftar deklarasi QD260922-0417; status waktu normal, tidak ada penyimpangan, hasilnya konsisten.
-- SO260921-0088: dokumen pembayaran PAY260921-0088, surat jalan SF7725880, daftar deklarasi QD260921-0088; status waktu terlambat dua jam, penyimpangannya daftar deklarasi datang setelah surat jalan, hasil lokalisasi antrean deklarasi.
+- SO260921-0088: dokumen pembayaran PAY260921-0088, surat jalan SF7725880, daftar deklarasi QD260921-0088; status waktu terlambat 2 jam, penyimpangannya daftar deklarasi datang setelah surat jalan, hasil lokalisasi antrean deklarasi.
 - SO260919-0305: dokumen pembayaran PAY260919-0305, surat jalan SF7725312, daftar deklarasi QD260919-0305; status waktu normal, tidak ada penyimpangan, hasilnya konsisten.
 - SO260918-0210: dokumen pembayaran PAY260918-0210, surat jalan SF7725210, daftar deklarasi QD260918-0210; status waktu normal, tidak ada penyimpangan, hasilnya konsisten.
 - SO260917-0158: dokumen pembayaran PAY260917-0158, surat jalan SF7725158, daftar deklarasi QD260917-0158; status waktu normal, tidak ada penyimpangan, hasilnya konsisten.
-- SO260916-0127: dokumen pembayaran PAY260916-0127, surat jalan SF7725127, daftar deklarasi QD260916-0127; status waktu terlambat satu jam, penyimpangannya dokumen pembayaran datang setelah pesanan, hasil lokalisasi panggilan balik kanal.
+- SO260916-0127: dokumen pembayaran PAY260916-0127, surat jalan SF7725127, daftar deklarasi QD260916-0127; status waktu terlambat 1 jam, penyimpangannya dokumen pembayaran datang setelah pesanan, hasil lokalisasi panggilan balik kanal.
 
 Sebuah pesanan melewati dokumen pembayaran, surat jalan, dan daftar deklarasi secara berurutan; ketika ketiga dokumen diletakkan berdampingan, penyimpangan terlihat di baris yang sama. Untuk pesanan yang daftar deklarasinya datang dua jam setelah surat jalan, hasil lokalisasinya adalah antrean deklarasi, yang berarti barang dan dokumen sudah tiba dan yang ditunggu adalah deklarasi; untuk pesanan yang dokumen pembayarannya datang satu jam setelah pesanan, hasilnya panggilan balik kanal, yang berarti kanal pembayaran merespons lambat, bukan gudang dan bukan deklarasi. Ketika anomali dilacak sejauh ini, penangan tahu harus bertanya kepada siapa, tanpa menanyakan seluruh rantai lagi.
 

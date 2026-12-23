@@ -311,6 +311,44 @@ def _bump(conn):
 LEXICON_IDS = _schema.LEXICON_IDS
 LEXICON_SCOPES = _schema.LEXICON_SCOPES
 
+# ---- 列语义守卫（FEEDBACK 2026-12-03 REG370 回流，2026-12-04 第 1 批落地）----
+# REG370 实录：`glossary lexicon add --id term-localization --key yuan
+# --target el --value "γουάν"` 静默成功——该表 value 位是语向码、target 位
+# 才是词形，写反后库多出一行 `value='γουάν'`，且 lexicon list 文本视图肉眼
+# 不可见。此处按实测列语义（全表样例取证）对「语向位」做硬校验，仅拦 add；
+# 语向码集合取 core.consts.LOCALES（48 语）。
+#   value 位即语向：term-localization / term-zh / concept-family / latin-required
+#   key 位即语向：country / neighbor / latin-ascii / term-variant / family-suffix
+#   key 尾段（| 分隔）即语向：judge-forms / phrase-block（尾段允许 `*` 通配，
+#     phrase-block 存量有 `negation|*` 先例；judge-forms 存量 1606 行全为语向码）
+from core.consts import LOCALES as _LOCALES
+
+_VALUE_IS_LOCALE = ("term-localization", "term-zh", "concept-family",
+                    "latin-required")
+_KEY_IS_LOCALE = ("country", "neighbor", "latin-ascii", "term-variant",
+                  "family-suffix", "china-dest")
+_KEY_TAIL_IS_LOCALE = ("judge-forms", "phrase-block")
+
+
+def _validate_lexicon_columns(lid, key, value):
+    """add 前的列语义校验：语向位写错（如词形写进 value 位）直接拒绝。"""
+    if lid in _VALUE_IS_LOCALE and value not in _LOCALES:
+        raise PolicyError(
+            "%s 的 value 位必须是语向码，得到 %r——该表列语义为 "
+            "key=概念/母版词、value=语向、target=本语词形；词形请写到 "
+            "--target" % (lid, value[:40]))
+    if lid in _KEY_IS_LOCALE and key not in _LOCALES:
+        raise PolicyError(
+            "%s 的 key 位必须是语向码，得到 %r——该表列语义为 "
+            "key=语向、value=词形" % (lid, key[:40]))
+    if lid in _KEY_TAIL_IS_LOCALE:
+        tail = key.rsplit("|", 1)[-1] if "|" in key else ""
+        if tail != "*" and tail not in _LOCALES:
+            raise PolicyError(
+                "%s 的 key 须以语向码结尾（RULE|role|语向 或 用途|语向），"
+                "尾段 %r 非法；全语向通配用 `*`（仅 phrase-block 先例）"
+                % (lid, tail[:40]))
+
 
 def lexicon_write(db_path, action, lid, scope="global", key="", value="",
                   target="", meta=None, db_label=None):
@@ -330,6 +368,8 @@ def lexicon_write(db_path, action, lid, scope="global", key="", value="",
         raise PolicyError("%s 需要词形（--value）" % action)
     if action not in ("add", "delete", "clear"):
         raise PolicyError("词表 action 非法：%r" % action)
+    if action == "add":
+        _validate_lexicon_columns(lid, key, value)
     meta = meta or {}
     conn = connect(db_path)
     try:
@@ -438,6 +478,8 @@ def lexicon_replace_bulk(db_path, lid, rows, only_keys=None, db_label=None):
         raise PolicyError("词表 id 非法：%r（合法值 %s）"
                           % (lid, ", ".join(LEXICON_IDS)))
     rows = list(rows or [])
+    for key, value, _target, _meta in rows:
+        _validate_lexicon_columns(lid, key, value)
     conn = connect(db_path)
     try:
         conn.execute("BEGIN IMMEDIATE")
@@ -570,8 +612,12 @@ def _write_contract(conn, section, payload, base_revision=None, delete=False):
 
 
 def glossary_write(db_path, action, section, payload=None, cid=None,
-                   base_revision=None):
-    """统一的写事务：BEGIN IMMEDIATE + revision 乐观锁。"""
+                   base_revision=None, dry_run=False):
+    """统一的写事务：BEGIN IMMEDIATE + revision 乐观锁。
+
+    dry_run=True 时在同一事务内算出 changeset（含 revision 预演），随后
+    rollback——不落库、不升 policy 版本，也不写 applied_cs。
+    """
     conn = connect(db_path)
     try:
         conn.execute("BEGIN IMMEDIATE")
@@ -580,6 +626,9 @@ def glossary_write(db_path, action, section, payload=None, cid=None,
             res = _write_contract(conn, section, p, base_revision, delete=True)
         else:
             res = _write_contract(conn, section, payload, base_revision)
+        if dry_run:
+            conn.rollback()
+            return dict(res, dryRun=True)
         conn.commit()
         return res
     except sqlite3.IntegrityError as exc:
@@ -816,6 +865,7 @@ def doctor(db_path, kit_dir, plugins=None):
             diff = rule_registry.audit(kit_dir, reg)
             for key, label in (("unregistered", "未登记插件"),
                                ("missing", "注册表有但磁盘缺"),
+                               ("selftest_missing", "自检臂缺失（注册表有但磁盘缺）"),
                                ("hash_mismatch", "插件指纹不符"),
                                ("selftest_hash_mismatch", "自检臂指纹不符")):
                 for x in diff.get(key) or []:

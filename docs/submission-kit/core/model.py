@@ -12,6 +12,25 @@ import os
 
 from core.consts import KNOWN_RULES
 
+# ---------------------------------------------------------------- 进程内规则态（第五批 5a）
+# import/delete/adopt 落盘后由 CLI 注入当前已知规则集合，取代
+# importlib.reload(core.consts)（reload 会重建 consts 模块对象，from-import
+# 的既有绑定不刷新，语义可疑且只覆盖部分消费方）。None＝未注入，回落
+# consts 快照——普通命令进程生命周期内注册表不变，快照即实时。
+_DYNAMIC_KNOWN_RULES = None
+
+
+def set_known_rules(rules):
+    """进程内更新已知规则集合（rules import/delete/adopt 落盘后调用）。"""
+    global _DYNAMIC_KNOWN_RULES
+    _DYNAMIC_KNOWN_RULES = frozenset(rules or ())
+
+
+def get_known_rules():
+    """当前已知规则集合：注入态优先，回落 consts 快照。"""
+    return (_DYNAMIC_KNOWN_RULES if _DYNAMIC_KNOWN_RULES is not None
+            else KNOWN_RULES)
+
 # ---------------------------------------------------------------- v2.13 基础设施
 # I07：把「工具/配置坏了」与「稿子写错了」分开。C0* = 配置层（退出码 2），
 # F10 = 输入文件不可安全解码/读取（退出码 1），其余维持既有稿件规则。
@@ -74,9 +93,13 @@ class Finding:
 
     def __init__(self, rule, severity, slug, detail):
         # I07/I09：规则 ID 必须登记，severity 必须是枚举值；拼写错误不再静默忽略
-        if rule not in KNOWN_RULES:
-            raise ValueError("未注册规则 ID: %r（请登记到 KNOWN_RULES/RULE_META）" % rule)
-        if severity not in ("error", "warning"):
+        if rule not in get_known_rules():
+            raise ValueError("未注册规则 ID: %r（经 rules import 登记，"
+                             "或属 core 级内置）" % rule)
+        # v2140 info 档：报告型判据（候选生成器/透明化播报）用 info——
+        # 不计 error/warning、不改变退出码、不阻断交付，只进报告清单。
+        # 典型：P107 近形异写候选、口径透明化播报（P117 先例教训）。
+        if severity not in ("error", "warning", "info"):
             raise ValueError("非法 severity: %r" % severity)
         self.rule = rule
         self.severity = severity

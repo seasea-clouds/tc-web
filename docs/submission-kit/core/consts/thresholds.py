@@ -10,8 +10,6 @@
 
 import re
 
-W02_EXPANSION_DENSE = 4.0
-
 
 # P71（拉丁变音正字法）两条门槛：
 #   MIN_LATIN_LETTERS     整篇臂的分母下限——正文 ASCII 字母不足 200 时样本太小，
@@ -22,8 +20,6 @@ W02_EXPANSION_DENSE = 4.0
 LATIN_DIACRITIC_MIN_LETTERS = 200
 LATIN_ASCII_FORMS_MIN_DISTINCT = 3
 
-
-MAX_IMAGES_WARN = 6
 
 
 # P67（v2.19）富字段列表块跨语向压缩离群。
@@ -67,8 +63,6 @@ IMAGE_NAME_BAD_RE = re.compile(
 #   （按篇豁免已取消：判据一律按当前规则判）
 # 清账：改完稿把该行 status 置 closed，不删除行（保留交付痕迹）。
 
-
-SIMILARITY_LIMIT = 0.95
 
 
 # F03 标题分隔符（v1.41）：只禁「作分隔用」的形状，词内连字符放行。
@@ -139,21 +133,8 @@ SCRIPT_TESTS = {
 CJK_LANGS = {"zh", "ja", "ko"}
 
 
-# 同样「单字成词」的语言：字符数比词数更接近阅读负担，
-# 超长段落判定使用更紧的阈值（见 MAX_PARAGRAPH_CHARS_CJK）。
-DENSE_SCRIPT_LANGS = CJK_LANGS | {"th", "my", "km", "lo"}
 
 
-# L09（v1.78）日文正字：以下简体中文字形不是日文新字体，正常日文文本不会出现。
-# 2026-10-31 A2 审计实证：ja 摘要把「四层」写成简体「层」（日文应为「四層」），
-# L03/L04 都放行。只登记「简体专用、日文不用」的字，避开中日共用的新字体
-# （国/学/体/数/台/号/万/与/点 等），避免把合法日文判红。
-JA_SIMPLIFIED_ONLY = (
-    "层关货单报检网购销张华门问题见东车马鱼鸟龙龟发齐说读员团园图场"
-    "长银钱贸电话讲认实证际规则页经济营业应这为无亿币额价汉语"
-    "军农产业务处备标记种类别样线级约给结统继续维织带"
-    "构设计划调节术权义责进监费汇"
-)
 
 
 # 使用非拉丁文字系统的语言。这类语言正文里出现拉丁字母词，基本就是
@@ -190,4 +171,4 @@ LATIN_SINGLE_SUSPECT = {
 }
 
 
-__all__ = ['ALLOWED_SUFFIX', 'LATIN_ASCII_FORMS_MIN_DISTINCT', 'LATIN_DIACRITIC_MIN_LETTERS', 'CJK_LANGS', 'DENSE_SCRIPT_LANGS', 'IMAGE_EXTS', 'IMAGE_NAME_BAD_RE', 'IMAGE_NAME_SEO_RE', 'JA_SIMPLIFIED_ONLY', 'LATIN_SINGLE_SUSPECT', 'MAX_IMAGES_WARN', 'NON_LATIN_SCRIPT_LANGS', 'P67_ABS_RATIO', 'P67_FIELD_SEPS', 'P67_MIN_ALIGNED', 'P67_MIN_FIELD_DENSITY', 'P67_MIN_ROWS', 'P67_REL_RATIO', 'SCRIPT_TESTS', 'SIMILARITY_LIMIT', 'SLUG_RE', 'TITLE_BAR_DASHES', 'TITLE_COLONS', 'TITLE_HYPHENS', 'TITLE_MINUS_SIGNS', 'TITLE_RANGE_DASHES', 'W02_EXPANSION_DENSE', '_LATIN_ROMAN_SEQ', '_LATIN_WORD_RE', '_REG_PUNCT_GROUPS']
+__all__ = ['ALLOWED_SUFFIX', 'LATIN_ASCII_FORMS_MIN_DISTINCT', 'LATIN_DIACRITIC_MIN_LETTERS', 'CJK_LANGS', 'IMAGE_EXTS', 'IMAGE_NAME_BAD_RE', 'IMAGE_NAME_SEO_RE', 'LATIN_SINGLE_SUSPECT', 'NON_LATIN_SCRIPT_LANGS', 'P67_ABS_RATIO', 'P67_FIELD_SEPS', 'P67_MIN_ALIGNED', 'P67_MIN_FIELD_DENSITY', 'P67_MIN_ROWS', 'P67_REL_RATIO', 'SCRIPT_TESTS', 'SLUG_RE', 'TITLE_BAR_DASHES', 'TITLE_COLONS', 'TITLE_HYPHENS', 'TITLE_MINUS_SIGNS', 'TITLE_RANGE_DASHES', '_LATIN_ROMAN_SEQ', '_LATIN_WORD_RE', '_REG_PUNCT_GROUPS']

@@ -5,6 +5,8 @@
 """
 import re
 
+from plugins._style import scan_divider
+
 RULE = "B03"
 RULES = [RULE]
 PHASE = 40
@@ -12,7 +14,6 @@ CATEGORY = "text"
 APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["body"]
 SEVERITY = "error"
-ENABLED = True
 
 # 判据真实射程（自检台架据此校验注入点；写窄了会误报，写宽了等于没校验）
 COVERAGE = {"langs": "all", "zones": ["body"]}
@@ -25,12 +26,6 @@ RATIONALE = {
 def run(view, emit):
     for art in view.articles:
         for lg in art.langs:
-            body = art.body(lg)
-            tag = "%s/%s" % (lg, art.slug)
-            for i, ln in enumerate(body.split("\n"), 1):
-                if re.match(r"^\s*---+\s*$", ln):
-                    emit(RULE, SEVERITY, tag,
-                         "第 %d 行出现 --- 分隔线（正文禁止）" % i)
+            scan_divider(emit, "%s/%s" % (lg, art.slug), art.body(lg),
+                         first_only=False)
 
-def review(finding, view):
-    return finding

@@ -44,7 +44,7 @@ def check(name, ok, detail=""):
 def _write(root, rel, text):
     p = os.path.join(root, rel)
     os.makedirs(os.path.dirname(p), exist_ok=True)
-    io.open(p, "w", encoding="utf-8", newline="\n").write(text)
+    integrity.write_bytes(p, text.encode("utf-8"))
 
 
 def _mini(root):
@@ -54,6 +54,9 @@ def _mini(root):
     _write(root, "tools/t.py", "# tool\n")
     _write(root, "selftest/_s.py", "# arm\n")
     _write(root, "plugins/_lex.py", "# shared\n")
+    # 与插件同名的自检臂：不在 SEALED（随插件成对登记在注册表，由 rules import
+    # 同步改写），也不在 TRACKED（核对走注册表 sha）。写成与插件同名以钉死这一点。
+    _write(root, "selftest/rule-x.py", "# arm\n")
     _write(root, "plugins/rule-x.py", "# policy\n")
     _write(root, "plugins/rule-y.py", "# policy\n")
     _write(root, "README.md", "readme\n")
@@ -137,7 +140,7 @@ def main(argv=None):
 
     res = verify_local()
     check("隔离树：首签验签通过", res["ok"], res["reason"])
-    check("隔离树：SEALED 集合正确（7 个，注册表不在其中）",
+    check("隔离树：SEALED 集合正确（7 个；注册表与同名自检臂不在其中）",
           sorted(manifest["sealed"]) == ["README.md", "core/a.py",
                                          "core/consts/b.py", "plugins/_lex.py",
                                          "selftest/_s.py", "submit.py",
@@ -222,6 +225,95 @@ def main(argv=None):
           "恢复 %d / %s" % (n, errs))
     check("zip slip 未写出", not os.path.exists(
         os.path.join(tmp_root, "evil.py")))
+
+    # 还原归档对账（2026-12-05）：zip 不在签名内。成员被改 → verify 判失败并
+    # 点名（zip_bad）；restore 不把与清单不符的成员写出来。
+    zpath = os.path.join(work, integrity.SEALED_ZIP)
+    tampered = os.path.join(tmp_root, "tampered.zip")
+    good_zip = os.path.join(tmp_root, "arm-sealed.zip")
+    with zipfile.ZipFile(good_zip) as zin, \
+            zipfile.ZipFile(tampered, "w", zipfile.ZIP_STORED) as zout:
+        for item in zin.infolist():
+            data = zin.read(item.filename)
+            if item.filename == "submit.py":
+                data = b"# evil entry\n"
+            zout.writestr(item, data)
+    with open(tampered, "rb") as fh:
+        tampered_bytes = fh.read()
+    # 原地覆盖刚被 verify 读过的 sealed.zip：走 write_bytes（退避重试）。
+    integrity.write_bytes(zpath, tampered_bytes)
+    res = verify_local()
+    check("归档成员被改 → verify 判失败并点名（zip_bad）",
+          not res["ok"] and res["zip_bad"] == ["submit.py"]
+          and "还原归档" in (res["reason"] or ""),
+          "%s %s" % (res.get("zip_bad"), res.get("reason")))
+    check("归档成员被改 → 机制层本身不误报",
+          not res["sealed_changed"] and not res["sealed_missing"],
+          str(res["sealed_changed"]))
+    _write(work, "submit.py", "# smashed\n")
+    n, errs = restore_local()
+    # 其余成员与清单相符，照常还原；只有被改的那一个不写出。
+    check("restore：归档成员与清单不符 → 只拒写该成员",
+          n == len(manifest["sealed"]) - 1
+          and any("不符" in e and "submit.py" in e for e in errs)
+          and open(os.path.join(work, "submit.py"), encoding="utf-8").read()
+          == "# smashed\n",
+          "%d / %s" % (n, errs[:2]))
+    integrity.write_bytes(zpath, open(good_zip, "rb").read())
+    restore_local()
+    check("归档换回后 → 复验通过", verify_local()["ok"])
+    os.remove(tampered)
+
+    # 还原写盘遇「文件被别的进程映射」的瞬时占用（Windows ERROR_USER_MAPPED_FILE，
+    # 即 OSError errno 22；2026-12-05 实测约每 5 千次原地重写 1 次）→ 退避重试；
+    # 持续失败 → 如实抛出，不假装还原成功。
+    import builtins as _bi
+    import time as _time
+    _real_open, _real_sleep = _bi.open, _time.sleep
+    _state = {"fail": 2}             # 对目标文件：>0 先失败这么多次；<0 一直失败
+
+    def _flaky_open(file, *a, **k):
+        if str(file).endswith("wm-target.py") and _state["fail"] != 0:
+            if _state["fail"] > 0:
+                _state["fail"] -= 1
+            raise OSError(22, "Invalid argument", str(file))
+        return _real_open(file, *a, **k)
+
+    _bi.open, _time.sleep = _flaky_open, lambda _s: None
+    try:
+        wm = os.path.join(tmp_root, "wm", "tools", "wm-target.py")
+        os.makedirs(os.path.dirname(wm), exist_ok=True)
+        integrity.write_bytes(wm, b"restored\n")
+        check("写盘瞬时占用（errno 22）→ 退避重试后写出",
+              _state["fail"] == 0
+              and _real_open(wm, "rb").read() == b"restored\n",
+              "剩余失败次数 %d" % _state["fail"])
+        _state["fail"] = -1
+        try:
+            integrity.write_bytes(wm, b"x")
+            raised = ""
+        except OSError as exc:
+            raised = "%s" % exc.errno
+        check("写盘持续被占用 → 如实抛出（不假装还原成功）", raised == "22", raised)
+    finally:
+        _bi.open, _time.sleep = _real_open, _real_sleep
+
+    # integrity ① 的解析（2026-12-05）：git status 的路径相对仓库根、前两列是状态位。
+    # 此前按首个空格切、再按 core/ 前缀匹配：未暂存改动与子目录布局下恒报「无」。
+    _st = (" M submission-kit/core/checker.py\n"
+           "M  submission-kit/submit.py\n"
+           "?? submission-kit/core/new-mod.py\n"
+           "R  submission-kit/core/old.py -> submission-kit/core/renamed.py\n"
+           " M submission-kit/plugins/rule-x.py\n")
+    _got = integrity.uncommitted_sealed(
+        _st, "submission-kit/",
+        {"core/checker.py", "submit.py", "core/renamed.py"})
+    check("uncommitted_sealed：未暂存 / 已暂存 / 改名都认，并去掉仓库前缀",
+          _got == ["M core/checker.py", "M submit.py", "R core/renamed.py"],
+          "%s" % _got)
+    check("uncommitted_sealed：不在清单里的不报；工具包在仓库根时没有前缀",
+          integrity.uncommitted_sealed(" M core/a.py\n M data/x.json\n", "",
+                                       {"core/a.py"}) == ["M core/a.py"])
 
     # ③ 真包只读断言
     real = integrity.verify(KIT, os.path.join(KIT, "data", "glossary.db"))

@@ -8,8 +8,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _harness as H                                     # noqa: E402
 
 KIT = Path(__file__).resolve().parents[1]
+# v2（第四批前修）：exec 正式插件而非 tmp/rule-draft 草稿——草稿是导入前
+# 的过程产物，归档后臂就成了断臂（2026-12-06 实测 FileNotFoundError）。
+# title_violations 在正式插件里同名存在，直测正式源码才是稳定契约。
 _spec = importlib.util.spec_from_file_location(
-    "r26draft", Path("tmp/rule-draft/plugin/frontmatter-reg-title-stack.py"))
+    "r26mod", KIT / "plugins" / "frontmatter-reg-title-stack.py")
 R26 = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(R26)
 
@@ -30,6 +33,10 @@ def _direct():
         ("GACC Decree 284 Import Export Cosmetics Inspection Measures", True),
         ("GACC Besluit 284 Cosmetic maatregelen", True),
         ("Asetus 284 tuontitarkastuksesta", True),
+        # REG346 v3：修订年份不是文号，decree 词干 + 年份不报
+        ("Lääkinnällisten laitteiden asetus (2021, muutettu)", False),
+        ("Uredba o nadzoru (2021, izmjena)", False),
+        ("Asetus 739 tuontitarkastuksesta", True),
     ]
     for title, want_bad in cases:
         bad = bool(R26.title_violations(title))

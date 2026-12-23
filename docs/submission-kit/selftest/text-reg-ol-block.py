@@ -18,7 +18,9 @@ def mutate_zh_ol(work):
 
 
 def mutate_pl_date(work):
-    # REG121 实证：落款「17. sierpnia 2026」行首数字点被当成有序列表
+    # FEEDBACK 2026-12-03 回流：整行「日+点+月名+年」是本语正字法落款日期，
+    # 不是有序列表——此注入改为正向用例（R22 应 0 命中），由 H.main 的
+    # negative 参数排除（见 main 列表）。真列表仍由 mutate_zh_ol/ur 覆盖。
     p = H.lang_file(work, "pl", kind="regulation")
     H.write_body(p, H.body_of(p).rstrip("\n") + "\n\n17. sierpnia 2026\n")
 
@@ -31,8 +33,28 @@ def mutate_ur_exotic(work):
 
 
 if __name__ == "__main__":
-    raise SystemExit(H.main([
+    rc = H.main([
         ("R22", mutate_zh_ol, "zh 出现 1./2. 数字列表"),
-        ("R22", mutate_pl_date, "pl 落款日 17. sierpnia", "regulation"),
         ("R22", mutate_ur_exotic, "ur 乌尔都点 1۔ 异形序号", "regulation"),
-    ]))
+    ])
+    # 正向断言：落款日整行豁免后 R22 不报（注入后 0 命中，与负向臂互补）
+    import importlib.util as _ilu
+    _plug = Path(__file__).resolve().parent.parent / "plugin" / "text-reg-ol-block.py"
+    if not _plug.exists():
+        _plug = Path(H.KIT) / "plugins" / "text-reg-ol-block.py"
+    spec = _ilu.spec_from_file_location("r22", _plug)
+    mod = _ilu.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    ok = bool(mod._DAY_LEAD_DATE_RE.match("17. sierpnia 2026")) and \
+        not mod._DAY_LEAD_DATE_RE.match("1. 境外企业应当注册")
+    print("PASS pl 落款日整行豁免 / 真列表不豁免" if ok else
+          "FAIL pl 落款日整行豁免 / 真列表不豁免")
+    # REG442 回流：尾点落款日与「日号. 月名 年」起首句豁免；真列表不豁免
+    ok2 = (bool(mod._DAY_LEAD_DATE_RE.match("25. prosinca 2020."))
+           and bool(mod._DAY_LEAD_DATE_SENT_RE.match(
+               "1. tammikuuta 2022 alkaen uudet hakemukset arvioidaan."))
+           and not mod._DAY_LEAD_DATE_SENT_RE.match(
+               "1. Importers shall register before shipment."))
+    print("PASS REG442 尾点落款 / 句首日期句豁免" if ok2 else
+          "FAIL REG442 尾点落款 / 句首日期句豁免")
+    raise SystemExit(rc or (0 if (ok and ok2) else 1))

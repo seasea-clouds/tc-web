@@ -96,9 +96,19 @@ def main():
         "" if ok else "缺 %s" % missing))
     fails += 0 if ok else 1
 
-    # ⑤ submit.py 透传入口齐全且目标模块存在
+    # ⑤ 入口透传齐全且目标模块存在（2026-12-06 第二批拆分：入口命令层在
+    # cli/ 包，透传表随 main 迁入 cli/dispatch.py——扫描范围＝薄壳 + cli/）
     sub_src = read(os.path.join(KIT, "submit.py"))
-    missing = [a for a in PASSTHROUGH if ('"%s"' % a) not in sub_src]
+    cli_srcs = []
+    cli_dir = os.path.join(KIT, "cli")
+    if os.path.isdir(cli_dir):
+        for base, dirs, files in os.walk(cli_dir):
+            dirs[:] = sorted(d for d in dirs if d != "__pycache__")
+            for f in sorted(files):
+                if f.endswith(".py"):
+                    cli_srcs.append(read(os.path.join(base, f)))
+    entry_src = sub_src + "\n".join(cli_srcs)
+    missing = [a for a in PASSTHROUGH if ('"%s"' % a) not in entry_src]
     bad_mod = []
     for action, mod in PASSTHROUGH.items():
         p = os.path.join(KIT, "tools", "%s.py" % mod)

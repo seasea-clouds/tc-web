@@ -24,7 +24,6 @@ CATEGORY = "text"
 APPLIES_TO = ["regulation"]
 NEEDS = ["parsed"]
 SEVERITY = "error"
-ENABLED = True
 
 COVERAGE = {"langs": "all", "zones": ["body"]}
 
@@ -134,5 +133,3 @@ def run(view, emit):
                      % (", ".join(str(n) for n in lines[:6]), tnum, dnum, lg))
 
 
-def review(finding, view):
-    return finding

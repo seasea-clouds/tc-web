@@ -47,6 +47,9 @@ const REG_CATEGORIES = new Set([
 const REG_ISSUERS = new Set([
   'GACC', 'SAMR', 'NMPA', 'MARA', 'MOFCOM', 'STA', 'CNIPA',
   'NPC', 'SC', 'MIIT', 'MEE', 'NHFPC', 'NHC',
+  // 2026-12 新增：认证认可委（CNCA）、农产品质量安全中心（CAC）、
+  // 国家发改委（NDRC）、药品审评检查机构（NDCPA）
+  'CNCA', 'CAC', 'NDRC', 'NDCPA',
 ]);
 const REG_SERVICES = new Set([
   '/services/gacc/', '/services/label/', '/services/ccc/',
@@ -81,7 +84,26 @@ function parseFrontmatter(text) {
     if (mm) out[mm[1]] = mm[2].trim().replace(/^["']|["']$/g, '');
   }
   return out;
-}
+  }
+
+  /**
+   * frontmatter 重复键（parseFrontmatter 用 Object 赋值，第二次出现的同键会
+   * 静默覆盖第一次，从对象上看不出重复）。Next.js 走严格 YAML，重复键直接
+   * 抛 YAMLException 让整站构建失败 —— 2026-12 入库时 nmpa-announcement-64
+   * 有 47 个语言文件各带两个 category，站内检查全绿、构建才炸。
+   */
+  function findDuplicateKeys(text) {
+    const m = text.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+    if (!m) return [];
+    const seen = new Set(); const dups = [];
+    for (const line of m[1].split(/\r?\n/)) {
+      const mm = line.match(/^([a-zA-Z_][a-zA-Z0-9_]*):/);
+      if (!mm) continue;
+      if (seen.has(mm[1])) dups.push(mm[1]);
+      seen.add(mm[1]);
+    }
+    return dups;
+  }
 
 const langs = fs.readdirSync(CONTENT_DIR)
   .filter((d) => !d.startsWith('_') && fs.statSync(path.join(CONTENT_DIR, d)).isDirectory())
@@ -118,6 +140,11 @@ for (const lang of langs) {
       continue;
     }
 
+    const dups = findDuplicateKeys(raw);
+    if (dups.length) {
+      fail(`${rel}: frontmatter 有重复键 ${[...new Set(dups)].join(', ')}（YAML 解析会失败）`);
+      ok = false; violations.fm++;
+    }
     // 键集合
     const keys = Object.keys(fm);
     for (const k of keys) {
@@ -145,7 +172,7 @@ for (const lang of langs) {
       ok = false; violations.fm++;
     }
     if (fm.issuer && !REG_ISSUERS.has(fm.issuer)) {
-      fail(`${rel}: issuer="${fm.issuer}" 不在 13 个机构内`);
+      fail(`${rel}: issuer="${fm.issuer}" 不在机构枚举内`);
       ok = false; violations.fm++;
     }
     if (fm.related_service && !REG_SERVICES.has(fm.related_service)) {

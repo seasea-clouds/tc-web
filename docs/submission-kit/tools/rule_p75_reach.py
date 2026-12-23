@@ -24,7 +24,10 @@ import os
 import re
 import sys
 
-KIT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+try:
+    from tools._common import KIT_DIR as KIT
+except ImportError:      # 臂动态加载/直接运行无包上下文：回落本地推导（同值）
+    KIT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TOOLS = os.path.join(KIT, "tools")
 
 
@@ -39,13 +42,8 @@ def _load_audit():
 
 FA = _load_audit()
 
-MIN_ATTR = 5      # 与 plugins/text-concept-contrast.py 保持一致
-MIN_N = 3
-MIN_BLOCK = 2
-
-
-def cn_blocks(text):
-    return [b for b in re.split(r"\n\s*\n", text or "") if b.strip()]
+# 射程闸门常量与切块函数复用 family_audit（FA）单源，不再各抄一份
+#（第五批 5c：三常量与 cn_blocks 曾与 family_audit 逐字重复）。
 
 
 def concepts_pairs(fam):
@@ -75,7 +73,8 @@ def reach(fam, corp, concept, pair):
         na, nb = zh.count(concept), zh.count(pair)
         if not (na and nb):
             continue
-        both = len([b for b in cn_blocks(zh) if concept in b and pair in b])
+        both = len([b for b in FA._blocks_of(zh)
+                    if concept in b and pair in b])
         langs = [lg for lg, cell in (fam.get(concept) or {}).items()
                  if isinstance(cell, dict) and cell.get("mode") == "check"
                  and ((fam.get(pair) or {}).get(lg) or {}).get("mode") == "check"]
@@ -83,9 +82,9 @@ def reach(fam, corp, concept, pair):
                          else "INSIGHT",
                          pkg=pkg.split(os.sep)[-1],
                          na=na, nb=nb, both=both, langs=len(langs),
-                         attr=na >= MIN_ATTR and nb >= MIN_ATTR,
-                         block=(na >= MIN_N and nb >= MIN_N
-                                and both >= MIN_BLOCK)))
+                         attr=na >= FA.MIN_ATTR and nb >= FA.MIN_ATTR,
+                         block=(na >= FA.MIN_N and nb >= FA.MIN_N
+                                and both >= FA.MIN_BLOCK)))
     return rows
 
 

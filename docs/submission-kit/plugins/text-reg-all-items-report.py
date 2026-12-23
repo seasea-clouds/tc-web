@@ -15,7 +15,6 @@ CATEGORY = "text"
 APPLIES_TO = ["regulation"]
 NEEDS = ["parsed", "master"]
 SEVERITY = "error"
-ENABLED = True
 
 COVERAGE = {"langs": "all", "zones": ["body"]}
 
@@ -40,6 +39,10 @@ _ALL = (
     "ಎಲ್ಲಾ", "എല്ലാ", "toàn bộ", "tất cả", "toàn", "öň", "doly",
     "пълен", "всички", "цялост", "все", "всех", "полн", "повн",
     "усі", "поўн", "усе", "сай", "бүх", "бүкіл", "толық", "барлық", "সব", "tot", "samtlige", "fuldstændig", "όλω", "kaikki", "ensemble", "svih", "sve", "valamenny", "բոլոր", "सबै", "tutur", "úpln", "vseh", "vse", "gjitha", "свих", "све", "vyote", "ทุก", "всіх", "всі",
+    # 站方 11-29 清单回流：REG298 词表覆盖不全，11 语实测全量词干
+    "tam", "מלא", "cjelovit", "სრულ", "전항목", "पूर्ण",
+    "සම්පූර්ණ", "plotë", "kamili", "πλήρη", "সম্পূর্ণ",
+    "πλήρων", "সামগ্রিক",
 )
 
 _PARTIAL = (
@@ -91,10 +94,5 @@ def run(view, emit):
                 emit(RULE, SEVERITY, "%s/%s" % (lg, art.slug),
                      "全项目检验报告被缩成部分项目：母版第 %d 块要求「全项目」，"
                      "译文同块出现 partial/部分 类限定量" % (idx + 1))
-
-
-def review(finding, view):
-    return finding
-
 
 

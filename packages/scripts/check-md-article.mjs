@@ -415,13 +415,15 @@ function checkR08(content, relPath, lang) {
   const title = titleRaw[1];
   const titleLineNum = content.split('\n').findIndex(l => l.startsWith('title:')) + 1;
 
-  if (/[:：]/.test(title)) {
+  // 「Title: Subtitle」式冒号（冒号旁有空格）才是排版问题；
+  // 芬兰语属格 EU:n、爱沙尼亚语 EU:l 这类「字母:字母」是语法后缀，不判错。
+  if (/[:：]\s|\s[:：]/.test(title)) {
     addFinding({
       file: relPath, lang,
       rule: 'R08', severity: 'error',
       line: titleLineNum,
       text: `含半角/全角冒号: "${title.slice(0, 60)}"`,
-      description: '文章标题不应包含半角或全角冒号',
+      description: '文章标题不应包含「：」式分隔冒号（Title: Subtitle）',
     });
   }
 
@@ -734,7 +736,10 @@ function checkR15(content, relPath, lang) {
  */
 // Multi-language reference heading patterns
 // Uses generic matching with common reference-related keywords
-const REF_HEADING_RE = /^##\s+(?:Refer|Réf(?:érences?)?|Riferimenti|Hivatkozások|Verwysings|Viitteet|Rujukan|Marejeleo|İstinadlar|Παραπομπές|Αναφορ|Източни|Спасылкі|Референции|Препратки|Посилання|Ссылки|参考文献|참고|参考资料)/i;
+// 必须整行就是「参考文献」类标题（允许尾随括号注记），不能用前缀匹配 ——
+// 前缀会把 bg「Източникът на номера…（号码的来源）」、ca「Refer una etiqueta…（提及标签）」
+// 这类正文小标题误判成 References 章节。
+const REF_HEADING_RE = /^##\s+(?:References?|Références?|Riferimenti|Hivatkozások|Verwysings|Viitteet|Rujukan|Marejeleo|İstinadlar|Παραπομπές|Αναφορές|Източници|Спасылкі|Референции|Препратки|Посилання|Ссылки|参考文献|참고\s?문헌|参考资料)\s*(?:[（(][^)）]*[)）])?\s*$/i;
 
 function checkR16(content, relPath, lang) {
   const lines = content.split('\n');

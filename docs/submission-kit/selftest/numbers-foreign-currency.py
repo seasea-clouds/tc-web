@@ -97,6 +97,31 @@ def main():
          "REG313 az 正确人民币 yuan 不误报"),
         (0, "රුවාන් 20000 ත් 100000 ත් අතර දඩයක්",
          "REG313 非本币词形不误报"),
+        # REG337: 数字+만/천/억+원 是真金额（人民币误写韩元），不得按「原X」跳过
+        (1, "5만원 이상 10만원 이하의 벌금",
+         "REG337 万韩元误译人民币罚款，必报"),
+        (1, "5천원 이상의 벌금",
+         "REG337 千韩元误译人民币罚款，必报"),
+        (0, "1만 위안 이하의 벌금",
+         "REG337 正确人民币 위안 不误报"),
+        (0, "(1) 원 등록증 이제",
+         "REG337 回流后原注册证同形词仍不误报"),
+        # REG378: 越南语 đồng phục（校服）同形词，不得误报 VND
+        (0, "(2) Đồng phục học sinh, đồ lót và sản phẩm sợi cho trẻ sơ sinh",
+         "REG378 款项序号(2)邻近的 đồng phục(校服)为同形词，非VND"),
+        (0, "(1) Đồng phục học sinh chỉ được bán sau khi kiểm nghiệm定义",
+         "REG378 款项序号邻近校服不误报"),
+        (1, "50000 đồng tiền phạt", "REG378 真越南盾金额仍报（不因 phục 跳过）"),
+        # REG396 回流：原子能法 đồng vị（同位素）高频，句内数字窗口不得误判 VND
+        (0, "Đồng vị phóng xạ là các nuclit có cùng số hiệu nguyên tử (6) nhưng khối lượng khác nhau",
+         "REG396 đồng vị（同位素）为同形词，非VND"),
+        (0, "ứng dụng đồng vị phóng xạ, thiết bị phát bức xạ (32) và các loại tương tự",
+         "REG396 đồng vị + 条号数字 不误报"),
+        (0, "năm 2025 đồng thời quy định tại Điều 61",
+         "REG396 đồng thời 仍为同形词"),
+        (1, "50000 đồng", "REG396 结构判据下真金额仍报"),
+        (1, "5 triệu đồng tiền phạt", "REG396 带本语单位(兆)的真金额仍报"),
+        (1, "1,5 tỷ đồng", "REG396 带小数与本语单位(十亿)的真金额仍报"),
     ]
     fails = 0
     for exp, body, desc in checks:
@@ -111,5 +136,8 @@ def main():
     return 1 if fails else 0
 
 
+import _harness as H                                     # noqa: E402
+
+
 if __name__ == "__main__":
-    sys.exit(main())
+    H.script_main(main, sys.argv[1:])

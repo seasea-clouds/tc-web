@@ -3,8 +3,24 @@
 
 缺字段、多字段分两条报。法规多一个 related_service 合法字段。
 """
-from core.consts import (FRONTMATTER_KEYS, FRONTMATTER_KEYS_REG,
-                         FRONTMATTER_REQUIRED_REG)
+
+# FRONTMATTER_KEYS（原 core/consts/metadata.py，第四批 4a 归位：单用名随判据走）
+
+FRONTMATTER_KEYS = ["title", "slug", "date", "category", "excerpt", "references"]
+
+# FRONTMATTER_KEYS_REG（原 core/consts/metadata.py，第四批 4a 归位：单用名随判据走）
+# v1.59：法规（kind="regulation"）用另一套 frontmatter / 必填字段。
+# 两类共用同一个检查脚本与其余全部规则，只有以下差异。
+# v1.66（用户裁定）：法规只有两个日期 —— 发布日 published_at、施行日 effective_at。
+# 原来那个 date（「投稿日期」）与 published_at 语义重复，是 R16 报错的根源，直接删掉。
+FRONTMATTER_KEYS_REG = ["title", "slug", "category", "excerpt",
+                        "doc_number", "issuer", "published_at", "effective_at",
+                        "status", "source_url", "related_service"]
+
+# FRONTMATTER_REQUIRED_REG（原 core/consts/metadata.py，第四批 4a 归位：单用名随判据走）
+# related_service 允许缺省；其余必须齐
+FRONTMATTER_REQUIRED_REG = [k for k in FRONTMATTER_KEYS_REG if k != "related_service"]
+
 
 RULE = "F02"
 RULES = [RULE]
@@ -13,7 +29,6 @@ CATEGORY = "frontmatter"
 APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["parsed"]
 SEVERITY = "error"
-ENABLED = True
 
 # 判据真实射程（自检台架据此校验注入点；写窄了会误报，写宽了等于没校验）
 COVERAGE = {"langs": "all", "zones": ['frontmatter']}
@@ -43,5 +58,3 @@ def run(view, emit):
                      % (", ".join(extra), ", ".join(keys)))
 
 
-def review(finding, view):
-    return finding

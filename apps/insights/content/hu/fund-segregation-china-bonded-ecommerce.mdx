@@ -1,7 +1,7 @@
 ---
 title: "Hogyan mozog a pénz a vámraktári kereskedelemben, két elkülönítés és három szakasz"
 slug: "fund-segregation-china-bonded-ecommerce"
-date: "2027-04-06"
+date: "2027-11-18"
 category: "E-commerce"
 excerpt: "A pénz platformletétben, ciklusonként belföldre kerül; jutalék jüanban adólevonással, áru öt dokumentummal külföldre; csatornák különállók, napló töréseket és felelősöket rögzít."
 references:
@@ -83,11 +83,11 @@ A 0,94 és 1,84 sorszámú két sor kézi teszt nyoma a bemutató adatokban; a n
 
 A tételes elszámolási nyilvántartás soronként egy tételt tart, lapjai: minden tétel, devizabeváltásra vár és átváltott. Minden sor rögzíti az eredeti pénznem összegét, a pénznemet, az árfolyamot, a jüan-egyenértéket, a devizabeváltás dátumát és a csatolt dokumentumokat. Az árfolyam és az átváltott összeg ugyanabban a sorban van, így egy szorzás ellenőrzi őket; az állapot vagy devizabeváltásra vár, vagy átváltott, a csatolmányok pedig tételhez, nem rendeléshez kapcsolódnak. A három szegmenses áramlás végül minden elszámolási tételre lefut, és a sor csak akkor egyeztethető, ha az eredeti pénznem, az árfolyam, a jüanösszeg és a csatolmányok teljesek.
 
-Vegyük a JS2026-09-A tételt: az eredeti összeg 18 240,00 amerikai dollár, 7,1200 árfolyamon 129 868,80 jüan, három csatolmánnyal a sorban, állapota devizabeváltásra vár. Amikor az öt dokumentum teljes és a bank jóváhagyja, a tétel devizabeváltásra várból átváltottá válik; utána az offshore entitás a globális pénzalapból fizet a tengerentúli promótereknek.
+Vegyük a JS2026-09-A tételt: az eredeti összeg 18 240,00 amerikai dollár, 7,1200 árfolyamon 129 868,80 jüan, 3 csatolmánnyal a sorban, állapota devizabeváltásra vár. Amikor az öt dokumentum teljes és a bank jóváhagyja, a tétel devizabeváltásra várból átváltottá válik; utána az offshore entitás a globális pénzalapból fizet a tengerentúli promótereknek.
 
 A bemutató nyilvántartás kilenc rekordját alább tételenként soroljuk fel.
 
-- JS2026-09-A, eredeti 18 240,00 amerikai dollár, árfolyam 7,1200, jüan-egyenérték 129 868,80, devizabeváltási dátum 2026-09-25, három csatolmány, devizabeváltásra vár.
+- JS2026-09-A, eredeti 18 240,00 amerikai dollár, árfolyam 7,1200, jüan-egyenérték 129 868,80, devizabeváltási dátum 2026-09-25, 3 csatolmány, devizabeváltásra vár.
 - JS2026-09-B, eredeti 9 640,00 amerikai dollár, árfolyam 7,1150, jüan-egyenérték 68 588,60, devizabeváltási dátum 2026-09-25, három csatolmány, devizabeváltásra vár.
 - JS2026-09-D, eredeti 7 420,00 amerikai dollár, árfolyam 7,1200, jüan-egyenérték 52 830,40, devizabeváltási dátum 2026-09-25, három csatolmány, devizabeváltásra vár.
 - JS2026-08-C, eredeti 24 180,00 amerikai dollár, árfolyam 7,0980, jüan-egyenérték 171 629,64, devizabeváltási dátum 2026-08-28, három csatolmány, átváltott.

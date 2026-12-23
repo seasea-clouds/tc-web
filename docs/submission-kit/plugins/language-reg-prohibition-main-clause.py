@@ -27,7 +27,6 @@ CATEGORY = "language"
 APPLIES_TO = ["regulation"]
 NEEDS = ["parsed", "master"]
 SEVERITY = "error"
-ENABLED = True
 
 COVERAGE = {"langs": "all", "zones": ["body"]}
 
@@ -74,8 +73,8 @@ def evaluate(mblocks, tblocks, forms, lang, slug):
 
 
 def run(view, emit):
-    _lexicon.set_judge(view, RULE)
-    forms = _lexicon.judge(RULE, "prohibit")
+    J = _lexicon.bind_judge(view, RULE)
+    forms = J.judge("prohibit")
     if not forms:
         return
     for art in view.articles:
@@ -89,5 +88,3 @@ def run(view, emit):
                 emit(RULE, severity, where, detail)
 
 
-def review(finding, view):
-    return finding

@@ -5,8 +5,26 @@
 """
 import re
 
-from plugins._shared import fmt_hits
-from core.consts import INVISIBLE_ALWAYS, ZWNJ_OK_LANGS, ZWJ_OK_LANGS
+from plugins._fmt import fmt_hits
+
+# INVISIBLE_ALWAYS（原 core/consts/text_patterns.py，第四批 4a 归位：单用名随判据走）
+# v1.4：隐形/零宽字符（P14）。ZWNJ 在波斯/乌尔都/阿拉伯语是正字法，ZWJ 在僧伽罗/
+# 天城文/孟加拉/泰米尔等用于合字，按语言白名单放行；其余一律视为编辑器残留
+INVISIBLE_ALWAYS = {
+    "\u00ad": "SOFT-HYPHEN", "\u200b": "ZWSP", "\ufeff": "BOM",
+    "\u2060": "WORD-JOINER", "\ufffd": "REPLACEMENT-CHAR",
+    "\u200e": "LRM", "\u200f": "RLM", "\u202a": "LRE", "\u202b": "RLE",
+    "\u202c": "PDF", "\u202d": "LRO", "\u202e": "RLO",
+}
+
+# ZWJ_OK_LANGS（原 core/consts/text_patterns.py，第四批 4a 归位：单用名随判据走）
+
+ZWJ_OK_LANGS = {"si", "hi", "bn", "ta", "ne", "ka", "th"}
+
+# ZWNJ_OK_LANGS（原 core/consts/text_patterns.py，第四批 4a 归位：单用名随判据走）
+
+ZWNJ_OK_LANGS = {"fa", "ur", "ar", "ps"}
+
 
 RULE = "P14"
 RULES = [RULE]
@@ -15,7 +33,6 @@ CATEGORY = "text"
 APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["body"]
 SEVERITY = "warning"
-ENABLED = True
 
 # 判据真实射程（自检台架据此校验注入点；写窄了会误报，写宽了等于没校验）
 COVERAGE = {"langs": "all", "zones": ["body"]}
@@ -30,8 +47,6 @@ def run(view, emit):
         for lg in art.langs:
             body = art.body(lg)
             tag = "%s/%s" % (lg, art.slug)
-            bare = re.sub(r"!\[[^\]]*\]\([^)]*\)", "\u2063", body)
-            bare = re.sub(r"\[[^\]]*\]\([^)]*\)", "\u2063", bare)
             # 逐行定位（与历史口径一致）：行号是作者唯一能直接跳过去的位置，
             # 只报字符名会让作者全文搜不可见字符，等于没给可操作信息。
             hits = []
@@ -48,5 +63,3 @@ def run(view, emit):
                      "含隐形字符（多为编辑器/复制残留，应删除）: "
                      + fmt_hits(hits))
 
-def review(finding, view):
-    return finding

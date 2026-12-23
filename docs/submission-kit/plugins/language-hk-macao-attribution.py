@@ -25,7 +25,6 @@ CATEGORY = "language"
 APPLIES_TO = ["regulation", "insight"]
 NEEDS = ["parsed", "master"]
 SEVERITY = "warning"
-ENABLED = True
 
 COVERAGE = {"langs": "all", "zones": ['body']}
 
@@ -62,7 +61,7 @@ RATIONALE = {
 
 
 def run(view, emit):
-    _lexicon.set_judge(view, RULE)
+    J = _lexicon.bind_judge(view, RULE)
     for art in view.articles:
         ctx = getattr(art.pkg, "ctx", None)
         ml = (getattr(ctx, "master_lang", None)
@@ -72,14 +71,14 @@ def run(view, emit):
         if not any(a in m_body for a in ZH_HK):
             continue
         for lg in sorted(art.parsed):
-            if lg == ml or lg not in _lexicon.judge(RULE, "hk"):
+            if lg == ml or lg not in J.judge("hk"):
                 continue
             body = art.body(lg) or ""
             if "<!-- original -->" in body:
                 body = body.split("<!-- original -->", 1)[1]
-            hk_rx = re.compile(_lexicon.judge(RULE, "hk")[lg][0], re.I)
+            hk_rx = re.compile(J.judge("hk")[lg][0], re.I)
             cn_rx = re.compile(
-                (_lexicon.judge(RULE, "cn").get(lg) or [r"\bChina\b"])[0],
+                (J.judge("cn").get(lg) or [r"\bChina\b"])[0],
                 re.I)
 
             def _attributed(para):
@@ -110,5 +109,3 @@ def run(view, emit):
                  % (len(have), len(bare), bare[0].strip()[:80]))
 
 
-def review(finding, view):
-    return finding

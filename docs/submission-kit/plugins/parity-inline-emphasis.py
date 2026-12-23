@@ -13,7 +13,11 @@
 """
 from core.consts import _DETAIL_LABELS
 from core.consts import LBL_BOLD, LBL_CODE, LBL_ITEM_BOLD, LBL_ITALIC
-from core.textutil import _block_misalign_hints, _blocks_by_kind
+from core.consts import (
+    _BLOCK_MISALIGN_BOLD_HEADING_HINT, _BLOCK_MISALIGN_BOLD_HEADING_RE,
+    _BLOCK_MISALIGN_CRLF_HINT, _BLOCK_MISALIGN_ORPHAN_HINT,
+    _BLOCK_MISALIGN_ORPHAN_RE)
+from core.textutil import _blocks_by_kind
 
 RULE = "P26"
 RULES = [RULE]
@@ -22,7 +26,6 @@ CATEGORY = "parity"
 APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["parsed", "master", "outline"]
 SEVERITY = "error"
-ENABLED = True
 
 # 逐块比对的三个强调维度（顺序即报告顺序）
 EMPHASIS_DIMS = (LBL_BOLD, LBL_ITALIC, LBL_CODE)
@@ -38,6 +41,25 @@ RATIONALE = {
                     "大纲不相等时报一句概览，定位不到「第几块哪一维」，因此保留本条"
                     "单独出 finding。IMG 不比强调：图片块不承载行内强调。",
 }
+
+
+def _p26_hints(body, has_cr):
+    """P26 并列三类根因提示，固定顺序：章/节标题整行加粗、行尾 CRLF、条文号孤儿块。
+
+    判据判定（哪一块哪一维不一致）不变；只在报错文本尾部附提示，按固定
+    顺序并列命中的候选根因。前两项是结构错的首要根因（REG371：af 整篇 199
+    个 CR 致整篇合成一块、连带 P23/S08 大面积假红；旧提示直指孤块会把人
+    带偏），孤儿块排末位。CRLF 事实来自原始字节（读入已归一为 LF），
+    由调用方传 has_cr。
+    """
+    parts = []
+    if _BLOCK_MISALIGN_BOLD_HEADING_RE.search(body):
+        parts.append(_BLOCK_MISALIGN_BOLD_HEADING_HINT)
+    if has_cr:
+        parts.append(_BLOCK_MISALIGN_CRLF_HINT)
+    if _BLOCK_MISALIGN_ORPHAN_RE.search(body):
+        parts.append(_BLOCK_MISALIGN_ORPHAN_HINT)
+    return ("〔根因提示：" + "；".join(parts) + "〕") if parts else ""
 
 
 def run(view, emit):
@@ -69,14 +91,12 @@ def run(view, emit):
                         emit(RULE, SEVERITY, "%s/%s" % (lg, art.slug),
                              "第%d个%s块 的%s与 %s 不一致：基准 %s，本语言 %s%s"
                              % (n + 1, k, lab, ml, d[j], cd[j],
-                                _block_misalign_hints(body)))
+                                _p26_hints(body, art.has_cr(lg))))
                     if k == "LIST" and LBL_ITEM_BOLD in labels:
                         j = labels.index(LBL_ITEM_BOLD)
                         if j < len(d) and j < len(cd) and d[j] != cd[j]:
                             emit(RULE, SEVERITY, "%s/%s" % (lg, art.slug),
                                  "第%d个列表 的逐项加粗分布与 %s 不一致%s"
-                                 % (n + 1, ml, _block_misalign_hints(body)))
+                                 % (n + 1, ml, _p26_hints(body, art.has_cr(lg))))
 
 
-def review(finding, view):
-    return finding

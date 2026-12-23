@@ -4,7 +4,7 @@
 同一条 U+06D4 在 ar/fa 里是畸形字符（它们的句号是 U+002E / U+06D4 各不同），
 在 ur 是正字法。判据只看语向 + 码位，不看语义。
 """
-from plugins._language import check_arabic_stop
+from plugins._lang import check_arabic_stop
 
 RULE = "P70"
 RULES = [RULE]
@@ -13,7 +13,6 @@ CATEGORY = "language"
 APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["parsed"]
 SEVERITY = "error"
-ENABLED = True
 
 # 判据真实射程（自检台架据此校验注入点；写窄了会误报，写宽了等于没校验）
 COVERAGE = {"langs": "all", "zones": ['body', 'frontmatter']}
@@ -34,5 +33,3 @@ def run(view, emit):
         check_arabic_stop(view, art.parsed, art.slug, _add)
 
 
-def review(finding, view):
-    return finding

@@ -3,7 +3,11 @@
 
 逐图判体积并给出实际 KB；超重图会拖慢首屏。
 """
-from core.consts import MAX_IMAGE_BYTES
+
+# MAX_IMAGE_BYTES（原 core/consts/metadata.py，第四批 4a 归位：单用名随判据走）
+
+MAX_IMAGE_BYTES = 400 * 1024
+
 
 RULE = "I04"
 RULES = [RULE]
@@ -12,7 +16,6 @@ CATEGORY = "assets"
 APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["images"]
 SEVERITY = "error"
-ENABLED = True
 
 # 判据真实射程（自检台架据此校验注入点；写窄了会误报，写宽了等于没校验）
 COVERAGE = {"langs": "all", "zones": ['images']}
@@ -32,5 +35,3 @@ def run(view, emit):
                      "%s 超过 400KB（%.0fKB）" % (name, len(data) / 1024.0))
 
 
-def review(finding, view):
-    return finding

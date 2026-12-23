@@ -15,8 +15,8 @@
 
 import re
 
-from core.consts import KNOWN_RULES, LOCALES
-from core.model import Context
+from core.consts import LOCALES
+from core.model import Context, get_known_rules
 
 
 def _glossary_config_errors(spec):
@@ -39,7 +39,7 @@ def _glossary_config_errors(spec):
             errs.append("writing 段出现非对象条目")
             continue
         wid = str(w.get("id") or "<无 id>")
-        if str(w.get("rule") or "") not in KNOWN_RULES:
+        if str(w.get("rule") or "") not in get_known_rules():
             errs.append("writing 契约 %s 的 rule=%r 未注册" % (wid, w.get("rule")))
         wscope = str(w.get("scope") or "body")
         if wscope not in ("heading", "body", "meta", "link", "refs"):

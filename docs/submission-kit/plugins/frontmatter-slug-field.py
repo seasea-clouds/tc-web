@@ -11,7 +11,6 @@ CATEGORY = "frontmatter"
 APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["parsed"]
 SEVERITY = "error"
-ENABLED = True
 
 # 判据真实射程（自检台架据此校验注入点；写窄了会误报，写宽了等于没校验）
 COVERAGE = {"langs": "all", "zones": ['frontmatter']}
@@ -31,5 +30,3 @@ def run(view, emit):
                      "frontmatter slug 必须等于 %s" % art.slug)
 
 
-def review(finding, view):
-    return finding

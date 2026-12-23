@@ -15,7 +15,6 @@ CATEGORY = "text"
 APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["parsed"]
 SEVERITY = "error"
-ENABLED = True
 
 COVERAGE = {"langs": "all", "zones": ["body"]}
 
@@ -56,5 +55,3 @@ def run(view, emit):
                  "（“…” / „…“ / «…» / 「…」），代码与链接已剥离" % (line, hits))
 
 
-def review(finding, view):
-    return finding

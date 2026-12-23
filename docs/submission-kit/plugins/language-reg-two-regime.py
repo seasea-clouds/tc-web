@@ -30,7 +30,6 @@ APPLIES_TO = ["regulation"]
 NEEDS = ["parsed", "master"]
 # 校准为 warning：存量 47 语先不阻断；新篇据此提示人工复核，待存量清账后再评估升 error。
 SEVERITY = "warning"
-ENABLED = True
 
 COVERAGE = {"langs": "all", "zones": ["body"]}
 
@@ -41,7 +40,11 @@ RATIONALE = {
           "与仅备案块（b01、b03）按母版块索引对齐译文；词形表以 judge-forms 数据驱动，"
           "增补语向/词干不必改判据。存量已交付法规两制度译法尚未逐篇清账，框架层无"
           "「已交付」状态位可供区分，故三条子规则先按 warning 提示人工复核，不按 error "
-          "阻断；块数与母版不一致的语向跳过 B/C 对齐，避免错位误报。",
+          "阻断；块数与母版不一致的语向跳过 B/C 对齐，避免错位误报。"
+          "v2（REG372 回流 2026-12-04）：旧守卫仅凭「化妆品」字样进入判据，"
+          "大冬会通关须知含「进境食品、化妆品、动植物及其产品」且「临时备案登记」"
+          "为海关程序词，47 语 × 5 块共 202 条假 C warning；改为「特殊化妆品」与"
+          "「普通化妆品」两制度标志并存才触发，单制度/泛化妆品稿一律跳过。",
 }
 
 
@@ -71,8 +74,16 @@ def _hit(stems, text):
     return any(_norm(s) in low for s in stems)
 
 
+# REG442 回流：母版解读段常用「注册备案」连写作复合名词（「注册备案的产品」、
+# 「卡住注册备案进度」），并非「注册或者备案」双动作选择；块内两词同现即判 dual
+# 会把解读段误当双动作块，译语用一个概括词忠实翻译即报 B（本篇 68 warning）。
+# 全库 540 份 zh mdx 探针：30 份含连写、48 份含显式双动作、19 份两者兼有——连写
+# 是常见概括法。只有显式连接结构才算 dual；纯连写复合名词按单动作（filing）处理。
+_EXPLICIT_DUAL = re.compile(r"注册(?:或者|或|和|及|与|、|或着)备案|备案(?:或者|或|和|及|与|、)注册")
+
+
 def classify(master_blocks):
-    """母版块索引 → dual（注册+备案）/ filing（仅备案）/ other。"""
+    """母版块索引 → dual（显式注册/备案双动作）/ filing（仅备案）/ other。"""
     out = {}
     for i, block in enumerate(master_blocks):
         if _is_frontmatter(block):
@@ -82,12 +93,30 @@ def classify(master_blocks):
         reg = "注册" in body
         fil = "备案" in body
         if reg and fil:
-            out[i] = "dual"
+            # 「注册备案」连写复合名词不算双动作；先剥离连写再判显式结构
+            residual = body.replace("注册备案", "")
+            if _EXPLICIT_DUAL.search(residual) or ("注册" in residual and "备案" in residual):
+                out[i] = "dual"
+            else:
+                # 纯连写（或连写+角色词已剥离）→ 泛指两者的概括词，既非双动作块
+                # 也非单备案块；规则 B/C 都不适用（译语用一个概括词或分别写双词
+                # 都忠实），判 other 跳过 B/C。
+                out[i] = "other"
         elif fil:
             out[i] = "filing"
         else:
             out[i] = "other"
     return out
+
+
+def applies(mblocks):
+    """是否属于化妆品两制度篇：必须「特殊化妆品」与「普通化妆品」并存。
+
+    REG372 回流：仅凭「化妆品」字样会把海关通关须知里「进境食品、化妆品、
+    动植物产品」的临时备案登记误判为化妆品两制度，47 语 × 5 块假红。
+    """
+    joined = "\n".join(mblocks or [])
+    return "特殊化妆品" in joined and "普通化妆品" in joined
 
 
 def evaluate(lang, tblocks, mblocks, regs, fils):
@@ -127,7 +156,6 @@ def evaluate(lang, tblocks, mblocks, regs, fils):
 
 
 def run(view, emit):
-    _lexicon.set_judge(view, RULE)
     reg_map = _lexicon.judge_map(view, RULE, "registration")
     fil_map = _lexicon.judge_map(view, RULE, "filing")
     for art in view.articles:
@@ -140,7 +168,12 @@ def run(view, emit):
         # 本规则只判化妆品两制度（特殊化妆品注册 / 普通化妆品备案）。
         # 医疗器械等其它法规的「注册/备案」是通用程序词，不是两套制度；
         # 无此守卫时 REG286 47 语被误报 299 条（2026-11-25 实测）。
-        if "化妆品" not in "\n".join(mblocks):
+        # v2（REG372 回流 2026-12-04）：旧守卫只看「化妆品」字样，
+        # 长春大冬会通关须知含「进境食品、化妆品、动植物及其产品」，
+        # 其中「临时备案登记」是海关程序词，译语用 registrasie/registro 等
+        # 通用「登记」词形被误判制度错位，47 语 × 5 块共 202 条假 warning。
+        # 收紧为两制度标志**并存**才进入判据；仅出现「化妆品」不触发。
+        if not applies(mblocks):
             continue
         for lg in sorted(art.parsed):
             regs = reg_map.get(lg, [])
@@ -151,5 +184,3 @@ def run(view, emit):
                      "[%s] %s" % (sub, detail))
 
 
-def review(finding, view):
-    return finding

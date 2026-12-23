@@ -4,7 +4,7 @@
 公告发布方是中国，译文不能写「我が国／우리나라／ons land／vårt land／nước ta」
 一类读者本国视角，一律用该语的「中国」词形。条件完全由 zh 母版内容驱动。
 """
-from plugins._language import check_self_country
+from plugins._lang import check_self_country
 
 RULE = "P66"
 RULES = [RULE]
@@ -13,7 +13,6 @@ CATEGORY = "language"
 APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["parsed", "master"]
 SEVERITY = "error"
-ENABLED = True
 
 # 判据真实射程（自检台架据此校验注入点；写窄了会误报，写宽了等于没校验）
 COVERAGE = {"langs": "all", "zones": ['body']}
@@ -40,5 +39,3 @@ def run(view, emit):
         check_self_country(view, art.body(ml) or "", art.parsed, art.slug, ml, _add)
 
 
-def review(finding, view):
-    return finding

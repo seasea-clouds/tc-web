@@ -5,7 +5,7 @@
 """
 import re
 
-from plugins._shared import fmt_hits
+from plugins._fmt import fmt_hits
 from core.textutil import _line_of
 
 RULE = "P09"
@@ -15,7 +15,6 @@ CATEGORY = "text"
 APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["body"]
 SEVERITY = "warning"
-ENABLED = True
 
 # 判据真实射程（自检台架据此校验注入点；写窄了会误报，写宽了等于没校验）
 COVERAGE = {"langs": ["ko"], "zones": ["body"]}
@@ -40,5 +39,3 @@ def run(view, emit):
                 emit(RULE, SEVERITY, tag,
                      "韩语正文出现汉字（应改写为谚文）: " + fmt_hits(hits))
 
-def review(finding, view):
-    return finding

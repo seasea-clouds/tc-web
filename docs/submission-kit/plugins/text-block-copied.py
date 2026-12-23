@@ -7,9 +7,17 @@ P22/P23 只比块类型与规模、P25–P27 只比标记、L05 只算全篇相�
 """
 import re
 
-from core.consts import COPY_BLOCK_MIN, COPY_BLOCK_WORDS
+
 from core.textutil import _block_kind, _norm_copy
 from plugins._lang import _p35_quote_exempt
+
+# COPY_BLOCK_MIN（原 core/consts/metadata.py，第四批 4a 归位：单用名随判据走）
+# P35 整块照抄：低于该字符数的块不判（短句、编号、代码片段天然跨语言同形）
+COPY_BLOCK_MIN = 40
+
+# COPY_BLOCK_WORDS（原 core/consts/metadata.py，第四批 4a 归位：单用名随判据走）
+# P35 与英文比对时要求的词数下限（避免把 "S0 S1 S3" 类枚举判成未译）
+COPY_BLOCK_WORDS = 5
 
 RULE = "P35"
 RULES = [RULE]
@@ -18,7 +26,6 @@ CATEGORY = "text"
 APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["parsed", "master"]
 SEVERITY = "error"
-ENABLED = True
 
 # 判据真实射程（自检台架据此校验注入点；写窄了会误报，写宽了等于没校验）
 COVERAGE = {"langs": "all", "zones": ['body']}
@@ -64,5 +71,3 @@ def run(view, emit):
                          % (bi + 1, blk[:40]))
 
 
-def review(finding, view):
-    return finding

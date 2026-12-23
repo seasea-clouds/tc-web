@@ -17,7 +17,6 @@ CATEGORY = "text"
 APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["parsed"]
 SEVERITY = "error"
-ENABLED = True
 
 # 拉丁字母目标语（en 为源语言，不在内）；只扫这些语向的正文块
 COVERAGE = {"langs": ["af", "az", "ca", "cs", "da", "de", "es", "fi", "fr",
@@ -51,16 +50,15 @@ _PROPER = {"administration", "customs", "republic", "people's", "ministry",
            "protocol", "state", "department", "commission", "agency"}
 
 
-def _english_runs(block):
+def _english_runs(block, official=None):
     """疑似整段英文的连续词串 [(words, function_word_count)]。
 
     官方逐字保留串（lexicons official-en-literal）先整串剥离；法定声明起首
     （This consignment / CERTIFIED TRUE COPY 等）直接放行。此外要求该
     英文串的字母量占全块 ≥50%：本语正文里夹一个英文机构名不算漏译。
     """
-    _official = _lexicon.official_en()
-    if _official is not None:
-        block = _official.sub(" ", block)
+    if official is not None:
+        block = official.sub(" ", block)
     total = sum(1 for ch in block if ch.isalpha())
     if not total:
         return []
@@ -82,13 +80,13 @@ def _english_runs(block):
 
 
 def run(view, emit):
-    _lexicon.set_official_en(view)
+    official = _lexicon.official_en_re(view)
     for art in view.articles:
         for lg in sorted(art.parsed):
             if lg not in COVERAGE["langs"]:
                 continue
             for bi, block in enumerate(art.blocks(lg), 1):
-                hits = _english_runs(block)
+                hits = _english_runs(block, official)
                 if hits:
                     words, func = hits[0]
                     emit(RULE, SEVERITY, "%s/%s" % (lg, art.slug),
@@ -97,5 +95,3 @@ def run(view, emit):
                     break
 
 
-def review(finding, view):
-    return finding

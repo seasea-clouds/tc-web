@@ -28,7 +28,10 @@ import json
 import os
 import sys
 
-_KIT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+try:
+    from tools._common import KIT_DIR as _KIT
+except ImportError:      # 臂动态加载/直接运行无包上下文：回落本地推导（同值）
+    _KIT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, _KIT)
 from core import db
 
@@ -134,45 +137,113 @@ def module_name(fn):
 
 
 def imports_of(path):
-    """→ 本工具关注的目标名：plugins 内部模块 + _lexicon。"""
-    out = set()
+    """→ [(module_base, symbol)]：本工具关注的导入（4d 改函数粒度归因）。
+
+    `from plugins import _lang as LX` → ("plugins", "_lang")   模块级
+    `from plugins._lang import f`      → ("_lang", "f")        函数级
+    `import plugins._lang`             → ("_lang", "_lang")    模块级
+    """
+    out = []
     for node in ast.walk(ast.parse(open(path, encoding="utf-8").read(), path)):
         if isinstance(node, ast.ImportFrom):
             mod = node.module or ""
             if mod.startswith("plugins."):
-                out.add(mod.split(".", 1)[1])
+                base = mod.split(".", 1)[1]
+                out.extend((base, a.name) for a in node.names)
             elif mod == "plugins":
-                out.update(a.name for a in node.names)
-            for a in node.names:
-                out.add(a.name)              # 便于识别 `import _lexicon` 之类
+                out.extend(("plugins", a.name) for a in node.names)
         elif isinstance(node, ast.Import):
             for a in node.names:
                 if a.name.startswith("plugins."):
-                    out.add(a.name.split(".", 1)[1])
+                    short = a.name.split(".", 1)[1]
+                    out.append((short, short))
+    return out
+
+
+def module_func_reads(path):
+    """→ (函数直读表, 函数调用图, 模块级直读表)。
+
+    函数级归因（第四批 4d）：辅助模块按函数拆分表读取，插件
+    `from M import f` 只继承 f 的传递读取（含本模块调用闭包）；
+    模块级 import 仍按整模块并集（保守，保持旧语义）。合并前的
+    模块粒度归因在 _lang 并入 _language 的 4 张表后把 P42/P44 等
+    只用一个函数的插件误归因为全表使用（W6 假阳）。"""
+    tree = ast.parse(open(path, encoding="utf-8").read(), path)
+    names = {n.name for n in tree.body if isinstance(n, ast.FunctionDef)}
+    tables, calls = {}, {}
+    mod_tables = set()
+
+    def _reads(node, in_func):
+        t, c = set(), set()
+        for n in ast.walk(node):
+            if isinstance(n, ast.Call):
+                nm, lits = _call_name(n)
+                if nm == "phrase_block":
+                    use = lits[1] if len(lits) > 1 else None
+                    t.add("phrase-block:%s" % use
+                          if use else "phrase-block:*")
+                elif nm in ACCESSOR_ID:
+                    t.add(ACCESSOR_ID[nm])
+                elif in_func and isinstance(n.func, ast.Name) \
+                        and n.func.id in names:
+                    c.add(n.func.id)
+            elif isinstance(n, ast.Subscript):
+                val = n.value
+                if (isinstance(val, ast.Call)
+                        and isinstance(val.func, ast.Attribute)
+                        and val.func.attr == "shaped"):
+                    key = n.slice
+                    if isinstance(key, ast.Constant) \
+                            and key.value in SHAPED_KEY_ID:
+                        t.add(SHAPED_KEY_ID[key.value])
+        return t, c
+
+    for node in tree.body:
+        if isinstance(node, ast.FunctionDef):
+            t, c = _reads(node, True)
+            tables[node.name] = t
+            calls[node.name] = c
+        else:
+            t, _c = _reads(node, False)
+            mod_tables |= t
+    return tables, calls, mod_tables
+
+
+def _func_transitive(tables, calls, name, seen):
+    """f 及其本模块调用闭包的直读表并集。"""
+    if name in seen:
+        return set()
+    seen.add(name)
+    out = set(tables.get(name, ()))
+    for g in calls.get(name, ()):
+        out |= _func_transitive(tables, calls, g, seen)
     return out
 
 
 def analyse():
-    """→ {插件文件名: (规则号集合, 数据源集合)}，含经辅助模块的间接依赖。"""
+    """→ {插件文件名: 数据源集合}，含经辅助模块的间接依赖（4d：函数粒度）。"""
     files = sorted(f for f in os.listdir(PLUGIN_DIR) if f.endswith(".py"))
     direct = {}
     for fn in files:
         direct[fn] = data_reads(os.path.join(PLUGIN_DIR, fn))
 
     helper = {module_name(f): f for f in files if f.startswith("_")}
-    # 辅助模块之间也可能互相 import，做两轮传递足够（当前深度 1）
+    ftables, fcalls, mod_all = {}, {}, {}
+    for m, f in helper.items():
+        ft, fc, mt = module_func_reads(os.path.join(PLUGIN_DIR, f))
+        ftables[m], fcalls[m] = ft, fc
+        allr = set(mt)
+        for t in ft.values():
+            allr |= t
+        mod_all[m] = allr
     expanded = dict(direct)
     for fn in files:
-        seen, stack = set(), [fn]
-        while stack:
-            cur = stack.pop()
-            for dep in imports_of(os.path.join(PLUGIN_DIR, cur)):
-                if dep in helper and dep not in seen:
-                    seen.add(dep)
-                    stack.append(helper[dep])
         got = set(direct[fn])
-        for h in seen:
-            got |= direct[helper[h]]
+        for mod, sym in imports_of(os.path.join(PLUGIN_DIR, fn)):
+            if sym in helper:                    # 模块级 import → 整模块并集
+                got |= mod_all[sym]
+            elif mod in helper and sym in ftables[mod]:
+                got |= _func_transitive(ftables[mod], fcalls[mod], sym, set())
         expanded[fn] = got
     return expanded
 

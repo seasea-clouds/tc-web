@@ -7,8 +7,8 @@
 
 **两类文件，同一把尺**（口径见 README「治理」节）：
 
-    SEALED   机制层：core/、submit.py、tools/、selftest/、plugins/_*.py，
-             以及规则注册表 data/rules_registry.json
+    SEALED   机制层：core/、submit.py、tools/、selftest/_*.py（工具臂与台架）、
+             plugins/_*.py、README.md
              必须与签名清单**逐字节一致**。改动需私钥重签；分发后无私钥，
              因此「改了就验不过」。
     TRACKED  判据插件 plugins/*.py（不含 `_`）
@@ -20,13 +20,21 @@
 或原地改一条判据，`check` 立刻按新判据出结论，而验签仍是绿的——工具包
 分发给外部写作者之后，这等于「自带免检」。
 
+**不在 SEALED 的判据层文件**：规则注册表 `data/rules_registry.json`，以及与
+插件同名的自检臂 `selftest/<插件名>.py`。两者都由 `rules import|delete` 同步
+改写，以「注册表 ↔ 磁盘上每个插件/自检臂的 sha256 自洽」为准（入口自愈、
+`rules diff`、`doctor` 三处核对）。封进去的话，编写者每做一次合法导入，下一次
+入口就会把新文件「还原」成封签时的旧版。封签只收 `selftest/_*.py`。
+
 策略库（glossary.db）单独记**内容快照**：逐表有序行哈希 + `policy_version`。
 表哈希变了而版本号没变 → 说明有人绕过工具直接写库（异常）；版本号也变了 →
 正常变更，需核对 changeset 记录。
 
 **还原**：`sign` 同时产出 `data/sealed.zip`（SEALED 文件的原始字节）。
-SEALED 被改后可用它就地还原，不必有 git 历史；zip 本身被替换时，其摘要
-已进签名，验签会失败 → 从原始发布包重新取。
+SEALED 被改后可用它就地还原，不必有 git 历史。zip **不在签名内**（签名只
+覆盖清单）：还原时每个成员先与清单摘要比对，对不上不落盘（verified_member）；
+`verify` 另做整体对账（结果的 `zip_bad`），归档被替换、损坏或停在旧版都会
+点名——此时从原始发布包重新取。
 
 **信任根**：公钥硬编码在本文件 `PUBLIC_KEY_HEX`，其指纹另记在
 `data/trust_anchor.txt` 与 README。包内一切都能被改，唯有「指纹与包外记录
@@ -38,6 +46,7 @@ import io
 import json
 import os
 import sqlite3
+import time
 import zipfile
 
 from core import ed25519
@@ -49,7 +58,11 @@ TRUST_ANCHOR = "data/trust_anchor.txt"
 
 # 机制层：改它等于改判据引擎，必须持私钥重签
 SEALED_GLOBS = ("core/*.py", "core/consts/*.py", "submit.py",
-                "tools/*.py", "tools/hooks/*.py", "selftest/*.py",
+                # 2026-12-06 第二批入口拆分：入口命令层迁入 cli/ 包
+                #（submit.py 只剩薄壳），整个 cli/ 属机制层。
+                # fnmatch 的 * 可跨 `/`，"cli/*.py" 覆盖全部子层。
+                "cli/*.py",
+                "tools/*.py", "tools/hooks/*.py", "selftest/_*.py",
                 "plugins/_*.py",
                 # 本文件是框架约定与治理口径的唯一文档：只许维护者改并重签。
                 # 编写者的建议写在 FEEDBACK.md（RUNTIME，可写、不入封签）。
@@ -58,6 +71,9 @@ SEALED_GLOBS = ("core/*.py", "core/consts/*.py", "submit.py",
                 # 会同步改写注册表与插件；注册表若属 SEALED，入口自愈会把刚
                 # 导入的规则还原掉，「随时导入」就无法成立。判据层的真源改为
                 # 「注册表 ↔ 插件 sha 自洽」（见 allowed_files / selfheal）。
+                # 与插件同名的自检臂 selftest/<插件名>.py 同理不在此列
+                # （2026-12-05 修）：此前 `selftest/*.py` 整目录封签，合法导入
+                # 改写自检臂后，下一次入口会把新臂还原成旧版、再按注册表归档。
                 )
 # 判据面：同样必须一致（verify 默认严格），差异单独分类便于定位
 TRACKED_GLOBS = ("plugins/*.py",)
@@ -200,6 +216,11 @@ def allowed_files(root, manifest=None):
             for name in (data.get(key) or {}):
                 if str(name).endswith(".py"):
                     out.add("plugins/" + name)
+        # 自检臂与插件成对登记在注册表 selftest 表：同样视为白名单内，
+        # 否则每个已导入规则的自检臂都会被 kit_hygiene 误报 H01「清单外文件」。
+        for name in (data.get("selftest") or {}):
+            if str(name).endswith(".py"):
+                out.add("selftest/" + name)
     elif man:
         # 注册表缺失/损坏时回退到签名快照：否则 190+ 个插件会被判成
         # 「清单外」而整批归档（拆包）。只报 REGISTRY_ERROR 由 doctor 判红。
@@ -279,6 +300,86 @@ def sign_manifest(seed, manifest):
     return ed25519.sign(seed, manifest_bytes(manifest))
 
 
+def verified_member(zf, name, want_sha):
+    """从还原归档读一个成员并与清单摘要比对 → bytes；读不出或不符 → None。
+
+    zip 不在签名内，是「可被替换」的那一环：任何把它装回机制层的路径都必须
+    先过这一关。
+    """
+    if zf is None or not want_sha:
+        return None
+    try:
+        with zf.open(name) as src:
+            data = src.read()
+    except (KeyError, OSError, zipfile.BadZipFile, RuntimeError, EOFError):
+        return None
+    return data if _sha256_bytes(data) == want_sha else None
+
+
+def zip_bad(root, manifest):
+    """还原归档对账 → 不符路径的排序列表（空列表 = 归档与清单一致）。
+
+    清单里每个 SEALED 路径都必须在 sealed.zip 里且摘要一致。多出的成员无害
+    （还原只认清单键），不报。
+    """
+    want = manifest.get("sealed") or {}
+    zpath = os.path.join(root, SEALED_ZIP)
+    if not os.path.exists(zpath):
+        return ["(%s 缺失)" % SEALED_ZIP]
+    bad = []
+    try:
+        with zipfile.ZipFile(zpath) as zf:
+            for rel, sha in sorted(want.items()):
+                if verified_member(zf, rel, sha) is None:
+                    bad.append(rel)
+    except (OSError, zipfile.BadZipFile, RuntimeError, EOFError) as exc:
+        return ["(%s 损坏：%s)" % (SEALED_ZIP, exc)]
+    return bad
+
+
+def write_bytes(path, data, attempts=7):
+    """覆盖写出一个文件；被瞬时占用时短暂退避重试，仍失败则如实抛出。
+
+    Windows 上杀毒、搜索索引、同步盘会把刚写出的文件映射进内存再读；此时对它
+    做截断重写会得到 ERROR_USER_MAPPED_FILE（Python 里是 OSError errno 22
+    "Invalid argument"）。2026-12-05 实测：4 进程并发原地重写约 9 万次出现 18 次，
+    持续中位 24 ms、p90 115 ms。入口自愈每次调用都会走还原这条路，一次瞬时
+    占用不该让整个工具包判 C01；退避合计约 3 秒，只在真的撞上时才付出。
+    """
+    for i in range(attempts):
+        try:
+            with open(path, "wb") as out:
+                out.write(data)
+            return
+        except OSError:
+            if i + 1 >= attempts:
+                raise
+            time.sleep(0.05 * (2 ** i))
+
+
+def uncommitted_sealed(status_text, prefix="", sealed=None):
+    """`git status --porcelain` 的输出 → 清单里 SEALED 文件的未提交条目列表。
+
+    每项形如 "M core/x.py"（状态位 + 包内相对路径）。porcelain 的前两列是状态、
+    第三列起才是路径，而且路径相对**仓库根**——工具包在仓库子目录里时带前缀。
+    此前调用方按首个空格切分、再按 `core/` 等前缀匹配：未暂存的改动切出来的是
+    "M core/x.py"，子目录布局下又多一层前缀，两处都对不上，恒报「无」
+    （2026-12-05 实测）。范围以清单的 sealed 段为准：封签收哪些文件，这里就盯哪些。
+    """
+    sealed = sealed or set()
+    out = []
+    for line in (status_text or "").splitlines():
+        st, path = line[:2], line[3:].replace("\\", "/").strip()
+        if " -> " in path:                       # 改名：R  旧 -> 新
+            path = path.split(" -> ", 1)[1]
+        if prefix and path.startswith(prefix):
+            path = path[len(prefix):]
+        if path in sealed:
+            out.append("%s %s" % (st.strip() or "M", path))
+    return out
+
+
+
 def verify(root, db_path=None, strict=True):
     """→ 结果字典。
 
@@ -288,10 +389,15 @@ def verify(root, db_path=None, strict=True):
     严格是默认值（v500）：插件目录是判据面，不重签就说明「这份包的判据
     不是维护者签过的那份」。维护者在「改判据、待重签」的过渡态可以传
     `strict=False`，此时 tracked 差异只列不判，用于核对改动面。
+
+    `zip_bad`（还原归档对账）：清单里每个 SEALED 路径都必须在 sealed.zip 里
+    且摘要一致。zip 不在签名内，被替换/损坏/停在旧版时按它还原会装回被改
+    过的字节——非空同样判 `ok=False`。只读清单，不新增清单字段。
     """
     res = {"ok": False, "reason": "", "sealed_changed": [], "sealed_missing": [],
            "sealed_extra": [], "tracked_changed": [], "tracked_missing": [],
-           "tracked_extra": [], "db": {}, "root_digest": "", "signed_at": "",
+           "tracked_extra": [], "zip_bad": [], "db": {}, "root_digest": "",
+           "signed_at": "",
            "strict": bool(strict)}
     mpath = os.path.join(root, MANIFEST)
     spath = os.path.join(root, SIGNATURE)
@@ -332,6 +438,7 @@ def verify(root, db_path=None, strict=True):
                                     and now["tracked"][k] != old_tracked[k])
     res["tracked_missing"] = sorted(set(old_tracked) - set(now["tracked"]))
     res["tracked_extra"] = sorted(set(now["tracked"]) - set(old_tracked))
+    res["zip_bad"] = zip_bad(root, manifest)
 
     db_diff = {}
     if db_path and manifest.get("db"):
@@ -364,10 +471,16 @@ def verify(root, db_path=None, strict=True):
                   or res["sealed_extra"])
     tracked_bad = (res["tracked_changed"] or res["tracked_missing"]
                    or res["tracked_extra"])
-    res["ok"] = not sealed_bad and not (strict and tracked_bad)
+    res["ok"] = not (sealed_bad or res["zip_bad"]
+                     or (strict and tracked_bad))
     if not res["ok"]:
-        res["reason"] = ("机制层与封签不一致" if sealed_bad
-                         else "判据插件与封签不一致（改规则必须重签）")
+        if sealed_bad:
+            res["reason"] = "机制层与封签不一致"
+        elif res["zip_bad"]:
+            res["reason"] = ("还原归档与封签清单不一致"
+                             "（sealed.zip 被替换、损坏或停在旧版）")
+        else:
+            res["reason"] = "判据插件与封签不一致（改规则必须重签）"
     return res
 
 
@@ -384,7 +497,10 @@ def pack_sealed_zip(root, paths=None):
 def restore(root, zip_path=None):
     """用封签归档覆盖 SEALED 文件 → (恢复数, 错误)。
 
-    只恢复封签集合内的路径，且拒绝 `..` 与绝对路径（防 zip slip）。
+    只恢复封签集合内的路径，且拒绝 `..` 与绝对路径（防 zip slip）；每个
+    成员写出前先与清单摘要比对（zip 不在签名内：被替换/损坏/停在旧版时
+    不能把它装回机制层），对不上不落盘、按错误列出；写出走 write_bytes
+    （被扫描器映射时退避重试，不把瞬时占用当成还原失败）。
     """
     zip_path = zip_path or os.path.join(root, SEALED_ZIP)
     if not os.path.exists(zip_path):
@@ -394,17 +510,20 @@ def restore(root, zip_path=None):
     man, merr = load_manifest(root)
     if not man:
         return 0, [merr or "封签清单不可信"]
-    allowed = set(man.get("sealed") or {})
+    sealed = man.get("sealed") or {}
     n, errors = 0, []
     with zipfile.ZipFile(zip_path) as zf:
         for name in zf.namelist():
             norm = name.replace("\\", "/").lstrip("/")
-            if ".." in norm.split("/") or norm not in allowed:
+            if ".." in norm.split("/") or norm not in sealed:
                 errors.append("跳过非封签路径：%s" % name)
+                continue
+            data = verified_member(zf, name, sealed.get(norm))
+            if data is None:
+                errors.append("归档内容与封签清单不符，未写出：%s" % norm)
                 continue
             dest = os.path.join(root, norm)
             os.makedirs(os.path.dirname(dest), exist_ok=True)
-            with zf.open(name) as src, open(dest, "wb") as out:
-                out.write(src.read())
+            write_bytes(dest, data)
             n += 1
     return n, errors

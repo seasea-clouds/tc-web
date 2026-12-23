@@ -48,6 +48,10 @@
                   target=词形/正则/模板（模板含 `{N}`），meta.mode 取
                   word | regex | template。**判据怎么用这些串由插件决定**，
                   本层只负责取行、整形、编译。
+  china-dest      语向 → 「中国」本语词形（正则，大小写不敏感，词干覆盖
+                  屈折）；与 country 同列语义，P175 题录目的地锚点用
+                  （zh 题录含「输华/对华/出口中国」→ 译语题录须含本语
+                  中国词形）。2026-12-13 新增，47 语齐。
 
 【词表 vs 常量】2026-11-15 划界：能逐语向枚举的**判据载荷**（黑名单、模板、
 正误对、套话）一律进 lexicons，增补语向/词形不必改代码；**语言机制常量**
@@ -389,12 +393,10 @@ def rows(view, name):
 
 # 官方英文逐字保留串（`official-en-literal`）：整句一条，构建成单条正则。
 # 空白统一为 `\s+`——译文里声明可能被 markdown 软换行拆开，字面单空格会漏配。
-# 正则按「串集合的哈希」缓存，跨包复用；`set_official_en(view)` 在每个判据
-# run() 开头绑定当前包的词表（内部函数不接 view，避免整条调用链改签名）。
-_OFFICIAL_RX = None
-
-
-def _build_official_en(view):
+# 正则按「串集合的哈希」缓存，跨包复用；4c 起不再有 set_official_en/
+# official_en 模块级全局态：判据在 run() 开头 official_en_re(view) 构建一次，
+# 显式传给不接 view 的 helper（latin_residue/_p42 链）。
+def official_en_re(view):
     parts = []
     for r in rows(view, "official-en-literal"):
         s = str(r.get("value") or "").strip()
@@ -407,16 +409,6 @@ def _build_official_en(view):
     if key not in _RE_CACHE:
         _RE_CACHE[key] = re.compile(src, re.IGNORECASE)
     return _RE_CACHE[key]
-
-
-def set_official_en(view):
-    global _OFFICIAL_RX
-    _OFFICIAL_RX = _build_official_en(view)
-    return _OFFICIAL_RX
-
-
-def official_en():
-    return _OFFICIAL_RX
 
 
 def judge_rows(view, rule):
@@ -446,37 +438,73 @@ def judge_map(view, rule, role):
     return out
 
 
-# 模块级绑定：判据的 run() 开头 set_judge(view, RULE)，内部函数用 judge()
-# 取表（这些函数不接 view；与 official_en 同一模式，包内串行执行）。
-_JUDGE = (None, {}, [])
+# 4c 去全局（2026-12-07）：判据词形/纯值词表不再有模块级 _JUDGE/_VALUES，
+# official_en 同批撤除。原「run() 先 set_judge、helper 无参 judge() 后读」的
+# 模块级全局在包内串行执行下不炸，但绑定发生在哪个 run 无法静态审计，臂独立
+# 加载时还会跨进程泄漏（前一次 run 的词表被下一个包读到）。改为 bind 对象：
+# run() 开头 J = _lexicon.bind_judge(view, RULE)（或 V = bind_values），
+# 显式传给不接 view 的 helper；helper 签名加参，臂直调时默认 None 与旧
+# 「未绑定返回空」语义逐字等价。
 
 
-def set_judge(view, rule):
+class _JudgeBind(object):
+    """bind_judge 的返回值：本规则的判据词形表。
+
+    - judge(role) → {lang: [value]}（原 judge(rule, role)）
+    - pairs → [(lang, wrong, right)]（原 judge_pairs(rule)，
+      即 role=="wrong" 且带 target 的行）
+    """
+
+    __slots__ = ("rule", "_data", "pairs")
+
+    def __init__(self, rule, data, pairs):
+        self.rule = rule
+        self._data = data
+        self.pairs = pairs
+
+    def judge(self, role):
+        return self._data.get(role, {})
+
+
+def bind_judge(view, rule):
+    """判据词形表（judge-forms）绑定为本规则的闭包对象。
+
+    key 形状 `RULE|role|lang`：role 区分同一判据里的多组词（如 P91 的
+    hk/cn、P88 的 wrong/correct）。value 可以是字面词形或正则串，
+    由判据自己决定怎么用；target 存正形（P84 这类「错形→正形」对）。
+    """
     data, pairs = {}, []
     for r in judge_rows(view, rule):
         data.setdefault(r["role"], {}).setdefault(r["lang"], []).append(
             r["value"])
         if r["role"] == "wrong" and r["target"]:
             pairs.append((r["lang"], r["value"], r["target"]))
-    global _JUDGE
-    _JUDGE = (rule, data, pairs)
+    return _JudgeBind(rule, data, pairs)
 
 
-def judge(rule, role):
-    cur, data, _pairs = _JUDGE
-    return data.get(role, {}) if cur == rule else {}
+class _ValuesBind(object):
+    """bind_values 的返回值：通用「纯值」词表（currency-symbol / issuer），
+    key 的第一段是 role。
+
+    - all() → 全部 role 拍平的值列表（原 values(name)）
+    - role(r) → 指定 role 的值列表（原 values(name, r)）
+    """
+
+    __slots__ = ("name", "_data")
+
+    def __init__(self, name, data):
+        self.name = name
+        self._data = data
+
+    def all(self):
+        return [v for vs in self._data.values() for v in vs]
+
+    def role(self, role):
+        return self._data.get(role, [])
 
 
-def judge_pairs(rule):
-    cur, _data, pairs = _JUDGE
-    return pairs if cur == rule else []
-
-
-# 通用「纯值」词表（currency-symbol / issuer）：key 的第一段是 role。
-_VALUES = (None, {})
-
-
-def set_values(view, name):
+def bind_values(view, name):
+    """纯值词表绑定对象（替代 set_values + values 全局态）。"""
     data = {}
     for r in rows(view, name):
         k = str(r.get("key") or "")
@@ -484,17 +512,7 @@ def set_values(view, name):
         v = str(r.get("value") or "")
         if v:
             data.setdefault(role, []).append(v)
-    global _VALUES
-    _VALUES = (name, data)
-
-
-def values(name, role=None):
-    cur, data = _VALUES
-    if cur != name:
-        return []
-    if role is None:
-        return [v for vs in data.values() for v in vs]
-    return data.get(role, [])
+    return _ValuesBind(name, data)
 
 
 def shaped(view):
@@ -519,6 +537,7 @@ def shaped(view):
                 rows(view, "forbidden-currency")),
             "term_variant": shape_term_variant(rows(view, "term-variant")),
             "phrase_block": shape_phrase_block(rows(view, "phrase-block")),
+            "china_dest": compile_country(rows(view, "china-dest")),
         }
     return cache["v"]
 

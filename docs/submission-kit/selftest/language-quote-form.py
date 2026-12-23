@@ -23,7 +23,15 @@ def _check_negative_controls():
         ("d'ús de la plataforma", "ca", 0),
         # v2（REG298）：希腊语省音撇号是正字法，不是英文直引号
         ("καθ' όλη τη διάρκεια", "el", 0),
+        # v3（H-03）：ko 词内 ASCII 单引号仍被 P81 报（文案按语向分派不改判定）
+        ("'보수' 및 '미백' 성분", "ko", 4),
+        ("수출 신고", "ko", 0),
     ]
+    # v3 文案分派：ko/ja 必须给出本语引号正形，不能只剩 he geresh 通用提示
+    fix = getattr(mod, "_SCRIPTED_QUOTE_FIX", {})
+    if "「" not in fix.get("ko", "") or "「" not in fix.get("ja", ""):
+        print("FAIL P81 文案分派：ko/ja 缺本语引号正形提示")
+        return False
     for text, lg, want in cases:
         got = len(mod._ascii_quote_hits(text, lg))
         if got != want:

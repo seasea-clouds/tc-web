@@ -13,7 +13,6 @@ CATEGORY = "numbers"
 APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["body"]
 SEVERITY = "error"
-ENABLED = True
 
 # 判据真实射程（自检台架据此校验注入点；写窄了会误报，写宽了等于没校验）
 COVERAGE = {"langs": "all", "zones": ["body"]}
@@ -21,7 +20,6 @@ COVERAGE = {"langs": "all", "zones": ["body"]}
 RATIONALE = {
     RULE: "配图是逐语复制的同一批文件；漏拷或多拷一张，正文里就会出现「见下图」却没有图、或图在文中无人引用，读者点的图注与图对不上。P18 只管顺序、这条管集合，两条互补，缺一条都会漏掉一类事故。",
 }
-
 
 
 def run(view, emit):
@@ -40,5 +38,3 @@ def run(view, emit):
                      % (lg, ml, sorted(base - figs[lg]),
                         sorted(figs[lg] - base)))
 
-def review(finding, view):
-    return finding

@@ -22,7 +22,6 @@ CATEGORY = "text"
 APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["parsed", "master"]
 SEVERITY = "error"
-ENABLED = True
 
 COVERAGE = {"langs": "all", "zones": ["body"]}
 
@@ -103,5 +102,3 @@ def run(view, emit):
                      _COUNTRY_TRIGGER, "国名限定")
 
 
-def review(finding, view):
-    return finding

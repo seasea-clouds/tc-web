@@ -3,8 +3,12 @@
 
 只判非封面图；宽度不足会在正文里被拉成模糊块。
 """
-from core.consts import MIN_IMAGE_WIDTH
+
 from core.pkgio import image_integrity, image_size
+
+# MIN_IMAGE_WIDTH（原 core/consts/metadata.py，第四批 4a 归位：单用名随判据走）
+
+MIN_IMAGE_WIDTH = 1200
 
 RULE = "I03"
 RULES = [RULE]
@@ -13,7 +17,6 @@ CATEGORY = "assets"
 APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["images"]
 SEVERITY = "error"
-ENABLED = True
 
 # 判据真实射程（自检台架据此校验注入点；写窄了会误报，写宽了等于没校验）
 COVERAGE = {"langs": "all", "zones": ['images']}
@@ -39,5 +42,3 @@ def run(view, emit):
                      "%s 宽度 %d < 1200" % (name, w))
 
 
-def review(finding, view):
-    return finding

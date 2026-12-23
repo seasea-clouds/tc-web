@@ -53,7 +53,10 @@ LEXICON_IDS = ("country", "neighbor", "latin-required", "latin-ascii",
                #   family-stop / family-deriv / family-suffix  词族工具的
                #     停用词、派生后缀、语向后缀（维护者工具数据，不进判据）
                "judge-forms", "currency-symbol", "issuer",
-               "family-stop", "family-deriv", "family-suffix")
+               "family-stop", "family-deriv", "family-suffix",
+               # 2026-12-13：china-dest  各语「中国」词形（key=语向，
+               #   value=正则/词干，P175 题录目的地锚点用；与 country 同列语义）
+               "china-dest")
 LEXICON_SCOPES = ("global",)
 
 DDL = """

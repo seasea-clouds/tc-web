@@ -9,9 +9,41 @@ from __future__ import annotations
 
 import re
 
-from core.consts import P59_MASTER_ANCHOR, P59_NEGWORDS
+from core.consts import P59_NEGWORDS
 from core.textutil import blocks as _blocks
 from plugins._lexicon import phrase_block
+
+# P59_MASTER_ANCHOR（原 core/consts/punctuation.py，第四批 4a 归位：单用名随判据走）
+# --- P59（v2.01）本数式极性：母版「N% 以上」含本数，译文不得写成严格大于 ------
+# 由来：A6 逐语人工审核（r22 阶段 B）实抓 8 语把「IgG 含量定在 10% 以上」译成
+# 「超过 10%」——门槛被抬高一个点，而同块下一句「您的检测报告要能覆盖它」要求
+# 10 这个值本身合格，排除式与该句自相矛盾。
+# 根因不是漏改，是**漏检**：r5 那轮的探测器只认「该语向已被术语表钉住包含式」，
+# 未钉＝默认已包含＝把「没看见排除式标记」当成「看见不含本数」。⇒ 本条把判据
+# 从「库表反推」换成「形状直判」：母版块含 `N% 以上` ⇒ 该块对应译文块里
+# **数词紧邻的比较形**即红。
+# 数词锚定（模板里的 {N}＝母版该块的阈值数字）是必要条件：不带数词的
+# over／más／више 在同块里可能属于别的句子。窗口式（比较词前后 12 字符内出现
+# 数字）实测误报 6 语向（en "or above"、es "más del doble"、hi 「या उससे अधिक」、
+# it "superiore al doppio"、ru 「не выше」…），换成数词锚定后全部归零。
+# 否定词闸门：比较词与数词之间夹「不／未」（not／no／non／ikke／не／لا …）时
+# 不算——«не более 10%»／«no más del doble» 是另一极（上限），不是本条要抓的形状。
+# 白名单为什么不写：包含式正形（minst／cel puțin／angalau／«10% या उससे अधिक»）
+# 在结构上不可能命中排除式模板（比较词与数词之间没有「or more／أو أكثر」同位）。
+# 射程实测（tmp/a6/r24_polarity.py ①）：全语料 24 份中文母版只命中 A6 两块
+# （块19 阈值 10；块23 罚款档 30 与 5——「30% 以上 2 倍以下」同样是含本数区间），
+# 其余各篇 0 命中 ⇒ error 级不牵连带改面。
+# 落地面实测（同脚本②）：47 语 × 命中块 ＝ 0 命中。
+# 负控臂实测（同脚本③）：47 语各注入一条该语排除式，47/47 抓到、0 漏网；
+# 表本身由 `ast.get_source_segment` 从探针文件逐字节搬入（非手打本语针）。
+# 计数式（A6 块31「两个以上税号」）本轮**不入 P59**：{N} 要靠各语数词表，
+# 25 语拉丁数词＋22 语非拉丁数词＝手打 needle 面过大、假阳与漏检都难校；该块
+# 11 个曾写排除式的语向已由术语表 a6-b31-inclusive-two 逐语钉形（require＋forbid
+# 双向）。开放项记在 insights/系列层待裁清单.md。
+# 【编号说明】P59 这个号在 v1.97 曾预留给「引号不成对」尺并被实测否掉（各语
+# 引号规范不同，需先有按语种的引号表）；本条按顺序取用 P59 ⇒ 引号配对判据若做，
+# 取 P60。
+P59_MASTER_ANCHOR = re.compile(u"(\\d+(?:[.,]\\d+)?)\\s*%\\s*以上")
 
 RULE = "P59"
 RULES = [RULE]
@@ -20,7 +52,6 @@ CATEGORY = "numbers"
 APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["parsed", "master"]
 SEVERITY = "error"
-ENABLED = True
 
 # 判据真实射程（自检台架据此校验注入点；写窄了会误报，写宽了等于没校验）
 COVERAGE = {"langs": "all", "zones": ['body']}
@@ -97,5 +128,3 @@ def run(view, emit):
                      + (u"；等共 %d 处" % len(hits) if len(hits) > 3 else u""))
 
 
-def review(finding, view):
-    return finding

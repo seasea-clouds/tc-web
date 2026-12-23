@@ -31,6 +31,29 @@ FIXTURES = {"insight": KIT / "template" / "insight",
 _SEQ = [0]
 
 
+def write_bytes(path, data, attempts=7):
+    """原地重写夹具文件；被扫描器映射时退避重试（同 core.integrity.write_bytes）。
+
+    Windows 的杀毒/搜索索引/同步盘会把刚写出的文件映射进内存再读，此时对它
+    做截断重写会得到 ERROR_USER_MAPPED_FILE（OSError errno 22）。2026-12-05
+    实测：机器高负载时一轮全量自检里有 3 条臂在「注入 / 还原」处因此崩掉。
+    瞬时占用持续中位 24 ms，退避合计约 3 秒；持续失败才如实抛出。
+    """
+    for i in range(attempts):
+        try:
+            Path(path).write_bytes(data)
+            return
+        except OSError:
+            if i + 1 >= attempts:
+                raise
+            time.sleep(0.05 * (2 ** i))
+
+
+def write_text(path, text):
+    """同上。夹具文件一律 UTF-8 + LF，与原 write_text(..., newline="\\n") 逐字节一致。"""
+    write_bytes(path, text.encode("utf-8"))
+
+
 def tmp_root():
     argv = sys.argv[1:]
     for i, a in enumerate(argv):
@@ -65,7 +88,7 @@ def patch_fm(path, key, value):
                       '%s: "%s"' % (key, value.replace('"', '\\"')), s, count=1)
     if not n:
         raise RuntimeError("frontmatter 里找不到 %s：%s" % (key, path))
-    Path(path).write_text(new, encoding="utf-8", newline="\n")
+    write_text(path, new)
 
 
 def patch_fm_raw(path, key, raw):
@@ -76,7 +99,7 @@ def patch_fm_raw(path, key, raw):
                       "%s: %s" % (key, raw), s, count=1)
     if not n:
         raise RuntimeError("frontmatter 里找不到 %s：%s" % (key, path))
-    Path(path).write_text(new, encoding="utf-8", newline="\n")
+    write_text(path, new)
 
 
 def fm_value(path, key):
@@ -92,8 +115,7 @@ def add_fm_line(path, line):
     i = s.find("\n---", 3)
     if i < 0:
         raise RuntimeError("frontmatter 未闭合：%s" % path)
-    Path(path).write_text(s[:i + 1] + line + "\n" + s[i + 1:],
-                          encoding="utf-8", newline="\n")
+    write_text(path, s[:i + 1] + line + "\n" + s[i + 1:])
 
 
 def drop_fm_close(path):
@@ -103,8 +125,7 @@ def drop_fm_close(path):
     if i < 0:
         raise RuntimeError("frontmatter 未闭合：%s" % path)
     j = s.find("\n", i + 1)
-    Path(path).write_text(s[:i] + (s[j:] if j > 0 else ""),
-                          encoding="utf-8", newline="\n")
+    write_text(path, s[:i] + (s[j:] if j > 0 else ""))
 
 
 def body_of(path):
@@ -118,7 +139,7 @@ def write_body(path, body):
     import re as _re
     s = Path(path).read_text(encoding="utf-8")
     m = _re.match(r"\A---\n.*?\n---\n+", s, _re.S)
-    Path(path).write_text(s[:m.end()] + body, encoding="utf-8", newline="\n")
+    write_text(path, s[:m.end()] + body)
 
 
 def copy_fm_block(dst_path, key, src_path):
@@ -133,8 +154,7 @@ def copy_fm_block(dst_path, key, src_path):
     dst = Path(dst_path).read_text(encoding="utf-8")
     if not _re.search(pat, dst):
         raise RuntimeError("目标文件没有 %s 块：%s" % (key, dst_path))
-    Path(dst_path).write_text(_re.sub(pat, block, dst, count=1),
-                              encoding="utf-8", newline="\n")
+    write_text(dst_path, _re.sub(pat, block, dst, count=1))
 
 
 DELETE = object()
@@ -154,8 +174,7 @@ def patch_json(work, key, value, kind="insight"):
         d.pop(key, None)
     else:
         d[key] = value
-    p.write_text(json.dumps(d, ensure_ascii=False, indent=2) + "\n",
-                 encoding="utf-8", newline="\n")
+    write_text(p, json.dumps(d, ensure_ascii=False, indent=2) + "\n")
 
 
 # ---------------- 注入射程校验（COVERAGE）----------------
@@ -332,7 +351,7 @@ def _copy_fixture(kind, attempts=3):
                         .replace("example/content_0000001.html",
                                  "notice/content_0000001.html"))
                 if s2 != s:
-                    p.write_bytes(s2.encode("utf-8"))
+                    write_bytes(p, s2.encode("utf-8"))
             # 题录也要同步改：R23 要求 submission.json 与逐语 frontmatter 的
             # docNumber/sourceUrl 逐字一致，只改 mdx 会把基线打成 96 条 R23。
             for p in (work / kind).rglob("submission.json"):
@@ -345,7 +364,7 @@ def _copy_fixture(kind, attempts=3):
                         .replace("example/content_0000001.html",
                                  "notice/content_0000001.html"))
                 if s2 != s:
-                    p.write_bytes(s2.encode("utf-8"))
+                    write_bytes(p, s2.encode("utf-8"))
             return dest, work
         except OSError as exc:          # 占用 / 半途被改 / 权限抖动
             last = exc
@@ -367,7 +386,7 @@ def _restore(work, snap):
             p.unlink()
     for p, data in snap.items():
         p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_bytes(data)
+        write_bytes(p, data)
 
 
 def _archive(dest):
@@ -460,3 +479,43 @@ def main(cases, quiet=False):
                      "" if ok else why[0]))
     print("%s：%d 臂，FAIL %d" % (Path(sys.argv[0]).name, total, fails))
     return 0 if fails == 0 else 1
+
+
+def script_main(run_fn, argv=None):
+    """行为断言型臂的统一入口（第五批 5d「收回台架」）。
+
+    22 条臂因判据性质（减少误报型 / 行为断言型 / 引擎型）不适合注入转红
+    模式，历史上各自实现 main()；本入口把它们的调用约定统一，断言逻辑
+    仍在臂内（收回＝共享台架设施，不改判据）：
+      ① 剥离 `--tmp <路径>` 对后透传剩余参数——main 按 inspect 内省适配
+        （main(argv=None) 收到剥离后参数，无参 main 忽略参数）；
+      ② 异常 → FAIL 尾行＋退出码 1（此前是裸 traceback，非 0 但难读）；
+      ③ 退出码＝run_fn 返回值（臂约定 return 1 if fails else 0）。
+    兼容修正：text-reg-export-import-direction 原尾行是裸 main()，丢弃
+    返回值（退出码恒 0 的假绿隐患）——收回后按返回值退出。
+    """
+    argv = list(sys.argv[1:] if argv is None else argv)
+    rest, i = [], 0
+    while i < len(argv):
+        if argv[i] == "--tmp" and i + 1 < len(argv):
+            i += 2
+        elif argv[i].startswith("--tmp="):
+            i += 1
+        else:
+            rest.append(argv[i])
+            i += 1
+    import inspect
+    import traceback
+    try:
+        takes = len(inspect.signature(run_fn).parameters)
+        rc = run_fn(rest) if takes else run_fn()
+        rc = int(rc or 0)
+    except SystemExit as exc:
+        rc = int(exc.code or 0)
+    except Exception as exc:                               # noqa: BLE001
+        sys.stderr.write("FAIL %s：%s: %s\n"
+                         % (Path(sys.argv[0]).name,
+                            type(exc).__name__, exc))
+        traceback.print_exc()
+        rc = 1
+    sys.exit(rc)

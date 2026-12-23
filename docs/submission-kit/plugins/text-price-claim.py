@@ -20,7 +20,6 @@ CATEGORY = "text"
 APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["parsed"]
 SEVERITY = "error"
-ENABLED = True
 
 # 判据真实射程（自检台架据此校验注入点；写窄了会误报，写宽了等于没校验）
 COVERAGE = {"langs": "all", "zones": ['body']}
@@ -31,7 +30,14 @@ RATIONALE = {
                     "口岸、监管条件变化，销售侧无法兜底。所以整类禁写，不设阈值。"
                     "近似表述先剥：约数词表覆盖「约/左右/上下/approx.」一类前缀"
                     "后缀，「约 5000 元」属模糊区间而非报价，历史上按硬报价判红被"
-                    "销售团队提为误报。每语只报一次，同段多处同因。",
+                    "销售团队提为误报。每语只报一次，同段多处同因。"
+                    "v1.11（REG370 回流）：法规线误报整类——《对外投资管理办法》"
+                    "法定门槛「中方投资额3亿美元及以上」在各语必然写成"
+                    "「USD 300 million / 300 Mio. USD / 300 مليون دولار」，"
+                    "被「货币码+数字」两形态判红 2 语。法定金额不是报价："
+                    "中国法规正文的金额惯例用「元／美元」文字，货币符号（¥ $ € £）"
+                    "在法规里属异常写法，才是真报价或外来引用。故 regulation 仅保留"
+                    "符号形态，货币码与 …dollars 词形态不判；insight 三形态照旧。",
 }
 
 # 报价模板（机制，非词表）：三形态 + 千分位数字分组
@@ -68,25 +74,27 @@ def _build(view):
     cur = _alt(phrase_block(view, "price-currency").get("*", ()), "cur")
     qual = _alt(phrase_block(view, "price-qualifier").get("*", ()), "qual")
     price = [
-        r"%s\s?\d" % sym.pattern,
-        r"\b%s\s?(?:%s|(?:dollars?|euros?)(?!\s?%s\b))\b"
-        % (_PRICE_NUM, cur.pattern, qual.pattern),
-        r"\b(?:%s)\s?\d" % cur.pattern,
+        ("sym", r"%s\s?\d" % sym.pattern),
+        ("cur", r"\b%s\s?(?:%s|(?:dollars?|euros?)(?!\s?%s\b))\b"
+                % (_PRICE_NUM, cur.pattern, qual.pattern)),
+        ("cur", r"\b(?:%s)\s?\d" % cur.pattern),
     ]
     return approx, price
+
+
+def _scan(body, approx, price, is_reg=False):
+    """纯函数：返回命中的形态标签列表。法规线只保留货币符号形态（v1.11）。"""
+    body = approx.sub("", body or "")
+    return [tag for tag, pat in price
+            if not (is_reg and tag != "sym") and re.search(pat, body, re.I)]
 
 
 def run(view, emit):
     approx, price = _build(view)
     for art in view.articles:
         for lg in sorted(art.parsed):
-            body = approx.sub("", art.body(lg) or "")
-            for pat in price:
-                if re.search(pat, body, re.I):
-                    emit(RULE, SEVERITY, "%s/%s" % (lg, art.slug),
-                         "正文出现价格/金额（不写报价）")
-                    break
+            if _scan(art.body(lg), approx, price, is_reg=getattr(art, "is_reg", False)):
+                emit(RULE, SEVERITY, "%s/%s" % (lg, art.slug),
+                     "正文出现价格/金额（不写报价）")
 
 
-def review(finding, view):
-    return finding

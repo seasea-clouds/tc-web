@@ -50,10 +50,15 @@ def check_style(tag, src, add, lang=None, ctx=None):
     v442：三张套话表移入 lexicons，ctx 为查表入口。"""
     lines = src.split("\n")
     # ST01 em dash 清零
+    # v1.18：国标号一字线豁免（GB 10136—2015 属登记性写法，references 段合法；
+    # E-02/D-23 回流）——命中行先剥离国标号形态再计数，一行同时含国标号与真
+    # 破折号仍报。报点改「正文第 N 行」澄清行号语义（D-23：四语把正文行号
+    # 误读为 frontmatter 行号）。
     for i, ln in enumerate(lines, 1):
-        if "—" in ln:
+        if "—" in ln and re.sub(r"GB(?:/T)?\s*\d+(?:\.\d+)*—\d+", "", ln).count("—"):
             add("ST01", "error", tag,
-                "第 %d 行出现 em dash（——或—）：正文禁用，改冒号、拆句或括号" % i)
+                "正文第 %d 行出现 em dash（——或—）：正文禁用，改冒号、拆句或括号"
+                "（国标号 GB NNNN—YYYY 一字线豁免）" % i)
             break
     # ST02 en dash 只能夹在数字/编号之间（2–4、S0–S13、p01–p06）
     for i, ln in enumerate(lines, 1):
@@ -176,3 +181,51 @@ def style_findings(view):
     if cache is not None:
         cache["style.findings"] = out
     return out
+
+
+# ---------------------------------------------------------------------------
+# B03/B07/B08/P01 的行级扫描器（2026-12-06 第二批入口拆分）：插件 run() 与
+# CLI 草稿速检（cli/commands/check.py _body_mode）共用同一实现，消息与判定
+# 顺序逐字等价于拆分前的两处内联版本。行内正则不得在这里改口径——改动须
+# 走判据链（rules import）并同步插件臂。
+
+def scan_divider(add, tag, body, first_only=False):
+    """B03（text-divider）：正文禁止 --- 分隔线。
+
+    插件路径逐行全报（与原 run() 一致，无 break）；CLI 草稿速检传
+    first_only=True（拆分前的内联版报首个即断）。"""
+    for i, ln in enumerate(body.split("\n"), 1):
+        if re.match(r"^\s*---+\s*$", ln):
+            add("B03", "error", tag,
+                "第 %d 行出现 --- 分隔线（正文禁止）" % i)
+            if first_only:
+                break
+
+
+def scan_list_blank(add, tag, body):
+    """B07（text-list-blank-lines）：列表项之间不得空行；命中首处即报。"""
+    lines = body.split("\n")
+    for i in range(len(lines) - 2):
+        if re.match(r"^\s*[-*]\s", lines[i]) and lines[i + 1].strip() == "" \
+                and re.match(r"^\s*[-*]\s", lines[i + 2]):
+            add("B07", "error", tag,
+                "第 %d 行列表项之间有空行（会渲染成多个列表）" % (i + 1))
+            break
+
+
+def scan_list_inline(add, tag, body):
+    """B08（text-list-inline）：行首列表标记的行不得写多个列表项。"""
+    for i, ln in enumerate(body.split("\n"), 1):
+        if re.match(r"^\s{0,3}[-*]\s+\S", ln) \
+                and len(re.findall(r"(?:^|\s)[-*]\s+\S", ln)) > 1:
+            add("B08", "error", tag,
+                "第 %d 行有多个列表项写在同一行" % i)
+            break
+
+
+def scan_img_dup(add, tag, names):
+    """P01（numbers-image-dup-ref）：同名图片引用去重报告；正则由调用方
+    给（插件按 slug 限定 IMG_REF_RE，草稿模式用泛 .webp 形）。"""
+    dups = sorted({n for n in names if names.count(n) > 1})
+    if dups:
+        add("P01", "error", tag, "同一图片被引用多次: %s" % dups)

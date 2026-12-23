@@ -15,7 +15,6 @@ CATEGORY = "text"
 APPLIES_TO = ["regulation"]
 NEEDS = ["parsed", "master"]
 SEVERITY = "error"
-ENABLED = True
 
 COVERAGE = {"langs": "all", "zones": ["body"]}
 
@@ -23,7 +22,9 @@ RATIONALE = {
     RULE: "REG298 逐语审计实证（2026-11-27）：B03 末句「附件模板按官方原文下载」"
           "在 30+ 语向整句漏译；因该句是解读段最后一句，漏掉后块数、标记、"
           "P21-P27 全部对齐，旧机检 0 error。装配前人工逐语对读才发现。"
-          "本条把「模板」+「官方/原文/下载」做成块级共现判据，专治整句消失。",
+          "本条把「模板」+「官方/原文/下载」做成块级共现判据，专治整句消失。"
+          "REG359 回流：sq 写本语 shablloni/formulari 被误报，原词表只有 "
+          "szablon/șablon/šablon 邻语形，补 sq 词干 shabllon/formular。",
 }
 
 # 模板/样式的多语词形（含词干；只用于本锚块，不做全文术语判断）
@@ -39,6 +40,17 @@ _TEMPLATE = (
     "प्रारूप", "टेम्प्लेट", "নমুনা", "வார்ப்புரு", "ஆக்டம்",
     "టెంప్లేట్", "ಟೆಂಪ್ಲೇಟ್", "ടെംപ്ലേറ്റ്", "mẫu", "templat", "plantill", "sablon", "szablon", "șablon", "șabloa", "ձևանմուշ", "შაბლონ", "ढाँचा", "ආකෘත", "แบบฟอร์ม", "سانچ", "תבנית", "תבני",
     "fomu", "ఫారం", "ಫಾರಂ", "ഫോം", "форм", "blanket",
+    # 站方 11-29 REG136/69 实测补充（模板/样式词本语屈折干）
+    "verklaringsvorm", "nümunə", "ўзор", "узор", "образец", "vzor",
+    "vzorec", "wzór", "muster", "minta", "ნიმუშ", "نمون", "नमूना",
+    "mfano", "зразок", "obrazac", "mintáját", "образац",
+    # REG69 实测屈折形
+    "skabelon", "obrascu", "contoh", "wzoru", "образцу", "kiolezo",
+    "மாதிரி", "зразком", "नमूने",
+    # REG359 回流：sq 阿尔巴尼亚语「模板/表格」本语词形 shablloni/formulari。
+    # 原表只有 szablon/șablon/šablon 等邻语形，sq 写 shablloni 被误报 R40，
+    # 应急改 modeli 才过；补 sq 词干避免再用非本语词凑判据。
+    "shabllon", "formular",
 )
 
 # 官方/原文/下载三类语义（任一在场即可；避免把「从官方原文取得」误判为漏译）
@@ -60,6 +72,7 @@ _SOURCE = (
     "मूल", "সরকারি", "মূল", "නිල", "මූල", "அதிகாரப்பூர்வ", "மூல",
     "అధికారిక", "మూల", "ಅಧಿಕೃತ", "ಮೂಲ", "ഔദ്യോഗിക", "അടിസ്ഥാന",
     "chính thức", "gốc", "resmi", "asal", "rasmi", "asili", "λαμβάν", "stáhn", "letölt", "shkarko", "ダウンロード", "다운로드", "רשמי", "ներբեռն", "გადმოწერ", "pobra", "descarc",
+    "官方", "原文", "下载",
 )
 
 
@@ -90,18 +103,17 @@ def run(view, emit):
                      % (idx + 1, len(blocks)))
                 continue
             blk = blocks[idx]
-            if not _has_any(blk, _TEMPLATE) or not _has_any(blk, _SOURCE):
+            # 站方 11-29 回流：母版锚块本身是否含「官方/原文/下载」语义。
+            # REG136/REG69 的母版只说「附…模板两个附件」「按模板编制」，
+            # 并无官方/下载语义；译语忠实译出 template/Muster 即已到位。
+            # 只在母版含 _SOURCE 时才要求译语也含，避免射程过宽误伤。
+            zh_need_source = _has_any(zblocks[idx], _SOURCE)
+            if not _has_any(blk, _TEMPLATE) or (zh_need_source and not _has_any(blk, _SOURCE)):
                 emit(RULE, SEVERITY, "%s/%s" % (lg, art.slug),
                      "附件模板句疑似整句漏译/截断：母版第 %d 块为「%s…」，"
-                     "译文同块缺少「模板」或「官方/原文/下载」语义"
+                     "译文同块缺少「模板」%s语义"
                      % (idx + 1, (zblocks[idx][:28] + "…") if len(zblocks[idx]) > 28
-                        else zblocks[idx]))
-
-
-def review(finding, view):
-    return finding
-
-
-
+                        else zblocks[idx],
+                        "或「官方/原文/下载」" if zh_need_source else ""))
 
 

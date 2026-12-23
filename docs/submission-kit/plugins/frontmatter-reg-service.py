@@ -3,7 +3,12 @@
 
 指向不存在的服务页会 404，法规页底部的「相关服务」入口就成了死链。
 """
-from core.consts import REG_SERVICES
+
+# REG_SERVICES（原 core/consts/metadata.py，第四批 4a 归位：单用名随判据走）
+# 相关服务限定为站内真实存在的服务页（apps/site/.../services/<slug>/）
+REG_SERVICES = ("/services/gacc/", "/services/label/", "/services/ccc/",
+                "/services/cosmetics/", "/services/ecommerce/", "/services/brand/")
+
 
 RULE = "R19"
 RULES = [RULE]
@@ -12,7 +17,6 @@ CATEGORY = "frontmatter"
 APPLIES_TO = ["regulation"]
 NEEDS = ["meta", "parsed"]
 SEVERITY = "error"
-ENABLED = True
 
 # 判据真实射程（自检台架据此校验注入点；写窄了会误报，写宽了等于没校验）
 COVERAGE = {"langs": "all", "zones": ['metadata', 'frontmatter']}
@@ -44,5 +48,3 @@ def run(view, emit):
                      % (" / ".join(REG_SERVICES), fv))
 
 
-def review(finding, view):
-    return finding

@@ -16,7 +16,6 @@ CATEGORY = "language"
 APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["parsed", "master"]
 SEVERITY = "error"
-ENABLED = True
 
 # 判据真实射程（自检台架据此校验注入点；写窄了会误报，写宽了等于没校验）
 COVERAGE = {"langs": "all", "zones": ['body']}
@@ -31,7 +30,11 @@ RATIONALE = {
                     "REG89 阶段 5-a 回流：«…» 角括号在 26 个拉丁语向全量配平实测；"
                     "本轮盲区是「« 开而闭引号写成 ”/ASCII」与「开闭锁计数不等」，"
                     "P60 原只覆盖 „…“ 一族。RTL 语向括号配平另挂本条：ar/fa/ur/he "
-                    "正文里 () [] {} 缺一半在 bidi 渲染下尤其难读，静态先抓缺失/错配。",
+                    "正文里 () [] {} 缺一半在 bidi 渲染下尤其难读，静态先抓缺失/错配。"
+                    "v2.09（F-11 #2 回流，2026-12-17）：„ 闭符两族篇内混用由 sr "
+                    "特例扩到全语向（非 sr 报 warning）；各语唯一合法族不做硬判"
+                    "（pl/hu/ro 存量 hi_only 与 lo_only 各约 130–165 篇，强判会造"
+                    "400+ 假红，语料反证否决），只抓同篇并见 “/” 的确定缺陷。",
 }
 
 _DQ = chr(0x201E)
@@ -43,6 +46,33 @@ _G_OPEN = "«"
 _G_CLOSE = "»"
 _RTL_LANGS = {"ar", "fa", "ur", "he"}
 _BRACKETS = {"(": ")", "[": "]", "{": "}"}
+
+# v2.08 引号族采样（db-write-2 REG401 诉求 785）：报告 findings.meta 没有
+# 落点（Finding 四元结构，加 meta 是 core 架构改动），改用 info 级播报
+# 先例（P107/P117：不计 error/warning、不阻断交付、只进报告清单）——
+# 每篇一条，枚举各语实际使用的引号族与开/闭计数，供台账比对引号族
+# 取值的回归（ar/he/fa “…”、ur “…”、ka/hy «…» 等此前无任何记录）。
+_FAMILIES = [
+    (chr(0x00AB), chr(0x00BB)),   # « »
+    (chr(0x201C), chr(0x201D)),   # “ ”
+    (chr(0x201E), chr(0x201C)),   # „ “
+    (chr(0x201E), chr(0x201D)),   # „ ”
+    (chr(0x2018), chr(0x2019)),   # ‘ ’
+    (chr(0x2039), chr(0x203A)),   # ‹ ›
+    (chr(0x300C), chr(0x300D)),   # 「 」
+    (chr(0x300E), chr(0x300F)),   # 『 』
+    (chr(0x201E), chr(0x201E)),   # „ „（东欧变体，照录采样）
+]
+
+
+def _sample_families(body):
+    """逐族统计 (开×n, 闭×m)；只返回出现过的族。"""
+    out = []
+    for op, cl in _FAMILIES:
+        n_op, n_cl = body.count(op), body.count(cl)
+        if n_op or n_cl:
+            out.append((op, cl, n_op, n_cl))
+    return out
 
 
 def _bracket_unbalanced(block):
@@ -61,11 +91,15 @@ def run(view, emit):
     for art in view.articles:
         ctx = getattr(art.pkg, "ctx", None)
         anchor = (getattr(ctx, "master_lang", None) if ctx else None) or "zh"
+        sample = {}
         for lg in sorted(art.parsed):
             if lg == anchor:
                 continue
             body = art.body(lg) or ""
             blocks = [b for b in body.split(chr(10) + chr(10)) if b.strip()]
+            fam = _sample_families(body)
+            if fam:
+                sample[lg] = fam
 
             # 1) „…“ 族配对（既有口径）
             hits = []
@@ -85,18 +119,29 @@ def run(view, emit):
                      u"或 ”(U+201D) "
                      + u"；".join(u"块%d（„×%d、“×%d、\"×%d）" % r for r in hits[:3])
                      + (u"；等共 %d 块" % len(hits) if len(hits) > 3 else u""))
-            if lg == "sr":
-                fam = set()
-                for blk in blocks:
-                    if blk.count(_DQ):
-                        if blk.count(_C_HI):
-                            fam.add(_C_HI)
-                        if blk.count(_C_LO):
-                            fam.add(_C_LO)
-                if len(fam) > 1:
+            # v2.09（F-11 #2 回流，2026-12-17）：闭引号族篇内混用
+            # 原仅 sr 特例；现扩到全语向：同一篇里 „ 的闭符既写 “(U+201C)
+            # 又写 ”(U+201D) 即篇内混族（语料 25405 份 mdx 实测 30 篇：
+            # hr 9 / hu 6 / ro 4 / pl 2 / no 2，da/cs/bg/ne/si/id/it 各 1）。
+            # 各语「唯一合法闭符族」不做硬判——pl/hu/ro 存量 hi_only 与 lo_only
+            # 各约 130–165 篇，按法定族强判会制造 400+ 假红（语料反证否决）；
+            # 只抓「同篇两族并见」这一确定缺陷：非 sr 报 warning，sr 维持 error。
+            fam = set()
+            for blk in blocks:
+                if blk.count(_DQ):
+                    if blk.count(_C_HI):
+                        fam.add(_C_HI)
+                    if blk.count(_C_LO):
+                        fam.add(_C_LO)
+            if len(fam) > 1:
+                if lg == "sr":
                     emit(RULE, SEVERITY, "%s/%s" % (lg, art.slug),
                          u"sr 引号族混用：同篇并见 „…“(U+201C) 与 „…”(U+201D)，"
                          u"应篇内统一一族")
+                else:
+                    emit(RULE, "warning", "%s/%s" % (lg, art.slug),
+                         u"引号闭符两族混用：同篇并见 „…“(U+201C) 与 „…”(U+201D)，"
+                         u"应篇内统一一族（回读本语正字法后统一闭符）")
 
             # 2) «…» 角括号配对与错族闭引号
             n_open = body.count(_G_OPEN)
@@ -126,6 +171,15 @@ def run(view, emit):
                          u"RTL 正文括号未配平："
                          + u"；".join(u"块%d 缺配 %s" % (b, m) for b, m in bad[:3]))
 
+        # v2.08 引号族采样播报：每篇一条 info（不计 error/warning、不阻断
+        # 交付），枚举各语实际使用的引号族与开/闭计数，供台账比对。
+        if sample:
+            parts = []
+            for lg in sorted(sample):
+                fam = "、".join(u"%s%s(开%d/闭%d)" % (op, cl, no, nc)
+                                for op, cl, no, nc in sample[lg])
+                parts.append(u"%s %s" % (lg, fam))
+            emit(RULE, "info", art.slug,
+                 u"引号族采样（台账比对用）：" + u"；".join(parts))
 
-def review(finding, view):
-    return finding
+

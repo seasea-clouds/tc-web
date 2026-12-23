@@ -3,7 +3,11 @@
 
 状态决定站方在法规页顶部挂「现行有效 / 已废止」标签；写错枚举值标签不渲染。
 """
-from core.consts import STATUS_ENUM
+
+# STATUS_ENUM（原 core/consts/metadata.py，第四批 4a 归位：单用名随判据走）
+
+STATUS_ENUM = ("in_force", "upcoming", "amended", "repealed", "draft")
+
 
 RULE = "R14"
 RULES = [RULE]
@@ -12,7 +16,6 @@ CATEGORY = "frontmatter"
 APPLIES_TO = ["regulation"]
 NEEDS = ["meta", "parsed"]
 SEVERITY = "error"
-ENABLED = True
 
 # 判据真实射程（自检台架据此校验注入点；写窄了会误报，写宽了等于没校验）
 COVERAGE = {"langs": "all", "zones": ['metadata', 'frontmatter']}
@@ -44,5 +47,3 @@ def run(view, emit):
                      % (" / ".join(STATUS_ENUM), fv))
 
 
-def review(finding, view):
-    return finding

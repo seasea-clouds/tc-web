@@ -12,7 +12,6 @@ CATEGORY = "text"
 APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["body"]
 SEVERITY = "error"
-ENABLED = True
 
 # 判据真实射程（自检台架据此校验注入点；写窄了会误报，写宽了等于没校验）
 COVERAGE = {"langs": "all", "zones": ["body"]}
@@ -31,5 +30,3 @@ def run(view, emit):
                 emit(RULE, SEVERITY, tag,
                      "正文出现 References 章节（请移到 frontmatter）")
 
-def review(finding, view):
-    return finding

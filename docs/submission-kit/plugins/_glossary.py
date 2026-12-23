@@ -545,6 +545,21 @@ def _glossary_banned_check(spec, parsed, slug, add):
             lb = _blocks(body)
             fields = [("正文锚块", "\n".join(lb[i] for i in idxs
                                              if i < len(lb)))]
+        # v1.97（REG440 回流 2026-12-16）：zh 锚禁用条款可选
+        # forbid_licensed_by:{语种: 母版来源词}——与 S08 v1.48 同口径。
+        # 场景：banned:hi-customs-mistrans 的 zh 锚「保税」把射程扩到整个
+        # 保税块，块内「海关」正当译法 सीमाशुल्क 被误伤 9 处（REG440 第
+        # 57/62 条）。母版同块含来源词时按其出现数授权禁用形命中数，超出
+        # 才报；无该配置时行为逐字不变。只作用于正文锚块，不碰 title/
+        # excerpt/references（那三面无母版块可对齐）。
+        lic = None
+        if anchor and "zh" in parsed:
+            raw_lic = it.get("forbid_licensed_by")
+            if isinstance(raw_lic, dict):
+                lic = raw_lic.get(lg)
+            elif raw_lic:
+                lic = raw_lic
+
         for term in terms:
             word = str(term).strip()
             if not word:
@@ -556,10 +571,47 @@ def _glossary_banned_check(spec, parsed, slug, add):
                     b = min(len(fld), end + 24)
                     hits.append("%s: …%s…" % (fname,
                                               fld[a:b].replace("\n", " ")))
+            if hits and lic:
+                lics = [lic] if isinstance(lic, str) else list(lic or [])
+                n = 0
+                for one in lics:
+                    src = str(one)
+                    if src.startswith("re:"):
+                        try:
+                            n += sum(len(re.findall(src[3:], parsed["zh"][1][i]))
+                                     for i in idxs if i < len(parsed["zh"][1]))
+                        except re.error:
+                            add("C01", "error", slug,
+                                "禁用条款配置错误：%s 的 forbid_licensed_by 正则无效：%r"
+                                % (tid, src))
+                    elif src:
+                        n += sum(parsed["zh"][1][i].count(src) for i in idxs
+                                 if i < len(parsed["zh"][1]))
+                anchor_fld = "\n".join(lb[i] for i in idxs if i < len(lb))
+                got = len(_ban_hits(lg, word, anchor_fld, fsub))
+                if got <= n:
+                    hits = []
+                else:
+                    hits.append("〔母版同块「%s」%d 次，实测 %d 次，超出授权〕"
+                                % ("／".join(str(x) for x in lics), n, got))
             if hits:
-                add("P43", "error", "%s/%s" % (lg, slug),
-                    "禁用译法「%s」（%s）：%d 处；%s"
-                    % (word, tid, len(hits), hits[0]))
+                msg = ("禁用译法「%s」（%s）：%d 处；%s"
+                       % (word, tid, len(hits), hits[0]))
+                # v1.95（REG370/af 回流 2026-12）：A12 锚块射程外的命中只计
+                # 不报，编写者按「全篇实际出现次数」写修复断言时与机检条数
+                # 静默偏差（af ouditverslag 实测全篇 4 处报 3 处，修复脚本
+                # assert count==3 直接失败）。锚块模式下补对账读数：全篇
+                # 计数与射程内计数同列，偏差显式写进报点，任务书口径
+                # 「禁用词形按全篇计数核对」有据可查；射程不放宽（锚块外
+                # 命中可能是该词的合法本义，放宽会误伤 A12 设计）。
+                if anchor and body:
+                    total = sum(len(_ban_hits(lg, word, b, fsub))
+                                for b in _blocks(body))
+                    if total > len(hits):
+                        msg += ("；全篇实际 %d 处，锚块射程外 %d 处未计"
+                                "（修复后按全篇计数核对）"
+                                % (total, total - len(hits)))
+                add("P43", "error", "%s/%s" % (lg, slug), msg)
 
 
 def _req_hit(needle, hay, spec=None, lg=None):
@@ -625,15 +677,26 @@ def _gloss_pats(d, lg):
 
 
 def _ban_spec(term, force_sub=False):
-    """禁用形 → (mode, needle)。needle 带尾 `*`＝词干子串；含空格＝短语子串；
-    其余单字＝整词。返回的 needle 已去掉标记。
-    force_sub=True（条款级 "match": "substring"）时整条退回全子串口径。"""
+    """禁用形 → (mode, needle)。needle 带尾 `*`＝词干子串；含空格＝短语子串
+    （重复词对形除外，见下）；其余单字＝整词。返回的 needle 已去掉标记。
+    force_sub=True（条款级 "match": "substring"）时整条退回全子串口径。
+
+    v1.96（E-04 ur 回流 2026-12）：重复词对形（两个 token casefold 相同，
+    如 banned:ur-redup-idiom 的 «ایک ایک»）按**整词边界**判——该形状在
+    任何文字系统里都不该是更长词的词内片段（«ایک ایکسپورٹر»＝「一个
+    出口商」曾被词内命中成 «ایک ایک»），与单字「word」档同一边界口径；
+    其余多词短语维持子串口径——屈折语的多词短语带格尾时需要子串宽容
+    （de 属格 «…ministeriums» 等），收窄面只限重复词对这一类。
+    """
     t = str(term).strip()
     if t.endswith("*"):
         return "sub", t[:-1].strip()
     if force_sub:
         return "sub", t
     if " " in t or u"\u00A0" in t or u"\u2009" in t:
+        parts = t.split()
+        if len(parts) == 2 and parts[0].casefold() == parts[1].casefold():
+            return "word", t
         return "sub", t
     return "word", t
 

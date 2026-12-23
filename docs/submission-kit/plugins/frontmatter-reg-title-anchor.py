@@ -13,7 +13,6 @@ NEEDS = ["parsed"]
 # 校准为 warning：存量已交付法规标题与官方样例普遍未带锚点，硬 error 会全库
 # 误伤；新篇据此提示人工复核。待存量清账后再升级为 error（见 RATIONALE 待办）。
 SEVERITY = "warning"
-ENABLED = True
 
 # 判据真实射程：只看法规线 frontmatter.title；博客线不判。
 COVERAGE = {"langs": "all", "zones": ["frontmatter"]}
@@ -41,7 +40,32 @@ RATIONALE = {
           "按语向补缩写与屈折词干，仍不做整类豁免，缺锚标题照旧报红。"
           "v5（REG317 回流）：id 标题 `… Republik Rakyat Cina` 用印尼语 "
           "`Cina` 指中国，旧词干表只有 `tiongkok`/`china`，误报缺锚；补 `cina`，"
-          "并加自检臂防回归。",
+          "并加自检臂防回归。"
+          "v6（REG332 回流）：pl 标题 `Ustawa celna Chińskiej Republiki Ludowej` "
+          "用形容词屈折形 `Chińskiej`，casefold 后是 `chińskiej`，旧词干 `chin` "
+          "被字母 ń 断开而误报缺中国锚点；补公共词干 `chiń`，覆盖 Chiński/"
+          "Chińskiej/Chińskim 等全部屈折形，仍不做整类豁免。"
+          "v7（REG334 回流）：sr 旧表只收西里尔斜格 `кине/кину/кини` 与拉丁形，"
+          "标题写主格 `Кина уводи седам метода…` 反而报缺锚；补 `кина`。"
+          "v8（REG370 回流 2026-12-03）：af 标题「Sjina se bestuursmaatreëls」"
+          "已含中国锚点，但旧表只有英语借形 china；南非荷兰语「中国」规范拼写"
+          "为 Sjina/Sjinese，补公共词干 `sjina`，真缺锚标题照报。"
+          "v9（REG374 回流 2026-12-04）：da/no 标题形容词形 `kinesisk`（中国的）"
+          "为合法中国锚点，旧表只收名词 `kina` 而误报缺锚；补 `kinesisk`，"
+          "自检臂对这两语改注入新词形以覆盖，真缺锚标题照旧报红。"
+          "v10（REG388 回流 2026-12-06）：es 标题形容词形 `chino`（中国的）"
+          "由名词 `china` 无法子串命中，补入避免误报缺锚。"
+          "v11（REG400 回流 2026-12-09）：ca 标题 `Reglament xinès` 用"
+          "加泰罗尼亚语形容词 `xinès`（中国的），旧表只有名词 `xina` "
+          "而误报缺中国锚点；补公共词干 `xin` 覆盖 xinès/xinesa 等"
+          "全部屈折形，真缺锚标题照旧报红。"
+          "v12（REG427 RoHS 回流 2026-12-13）：zh 母版豁免——官方中文题名"
+          "天然不含「中国」（如「市场监管总局关于调整…的公告」），母版逐字"
+          "用官方题名每篇必红属误伤；判据意图是译语读者可辨发布方，母版"
+          "中文原生可辨。跳过母版语向，译语照判（不豁免）。"
+          "v13（REG442 回流 2026-12-20）：ms 标题「Cina wajibkan…」用马来语规范国名 Cina"
+          "（同 id v5 REG317 补 cina 的处理），旧表只收英语借形 china 而误报缺锚；"
+          "补 cina，真缺锚标题照旧报红。",
 }
 
 # lang -> 本语「中国」词干列表；匹配前统一 casefold，子串包含即命中。
@@ -50,7 +74,9 @@ RATIONALE = {
 _CHINA_FORMS = {
     "en": ["china", "chinese", "prc"],
     "zh": ["中国", "中华"],
-    "es": ["china"],
+    # REG388 回流：西语标题形容词形 `chino`（中国的）——`Reglamento chino ...`
+    # 由名词 `china` 无法子串命中，补入避免把已带中国锚点的标题误报缺锚。
+    "es": ["china", "chino"],
     "fr": ["chine", "chinois"],
     "de": ["china", "chinesisch"],
     "ja": ["中国", "中华", "中華"],
@@ -59,37 +85,45 @@ _CHINA_FORMS = {
     "ar": ["الصين"],
     "ko": ["중국", "중화"],
     "it": ["cina", "cinese"],
-    "nl": ["china", "chinese"],
+    "nl": ["china", "chinese", "chinees"],  # REG430 回流：荷兰语形容词 Chinees 名词形 china 无法子串命中
     "tr": ["çin"],
     "vi": ["trung quốc", "trung hoa"],
     "id": ["tiongkok", "china", "cina"],
     "th": ["จีน"],
     "hi": ["चीन"],
-    "pl": ["chin", "chrl"],
+    "pl": ["chin", "chiń", "chrl"],
     "sv": ["kina"],
     "el": ["κίνα"],
     "cs": ["čín"],
     "ro": ["chin", "rpc"],
     "hu": ["kína", "kíná"],
     "fi": ["kiina"],
-    "da": ["kina"],
-    "no": ["kina"],
+    # REG374 回流（2026-12-04）：丹麦语/挪威语标题用形容词形
+    # `kinesisk`（对应 de `chinesisch`、fr `chinoise`、it `cinese`，v4 已补但漏 da/no），
+    # 名词形 `kina` 无法子串命中形容词 `kinesisk`，误报缺中国锚点。
+    "da": ["kina", "kinesisk"],
+    "no": ["kina", "kinesisk"],
     "uk": ["кита", "кнр"],
     "bg": ["кита", "кнр"],
     "hr": ["kin"],
-    "sr": ["kine", "kina", "кине", "кину", "кита", "кини"],
+    "sr": ["kine", "kina", "кине", "кина", "кину", "кита", "кини"],
     "sk": ["čín"],
     "sl": ["kitajs"],
-    "ms": ["china"],
+    # REG442 回流 v13：ms 标题用「Cina」指中国（马来语规范国名），旧表只收借形 china 误报缺锚
+    "ms": ["china", "cina"],
     "ka": ["ჩინეთ"],
     "he": ["סין"],
     "sw": ["uchina", "china"],
     "bn": ["চীন"],
-    "ca": ["xina"],
+    # REG400 回流 v11：ca 标题形容词形 `xinès`（中国的）由名词 `xina`
+    # 无法子串命中；补公共词干 `xin`，覆盖 xinès/xinesa/xinesos/xineses。
+    "ca": ["xina", "xin"],
     "fa": ["چین"],
     "ur": ["چین"],
     "ta": ["சீனா", "சீன"],
-    "af": ["china"],
+    # REG370 回流（2026-12-03）：南非荷兰语「中国」正字法是 Sjina/Sjinese
+    # （英语借形 china 不出现在本语标题），补公共词干 `sjina`。
+    "af": ["china", "sjina"],
     "sq": ["kinë", "kina"],
     "az": ["çin"],
     "hy": ["չինաստան"],
@@ -112,7 +146,16 @@ def run(view, emit):
     for art in view.articles:
         if not art.is_reg:
             continue
+        # v12（REG427 RoHS 回流 2026-12-13）：zh 母版标题逐字用官方题名，
+        # 而官方中文题名天然不含「中国」（本公告题名即无）——母版每篇必红
+        # 属判据误伤；判据意图是「译语读者可辨发布方」，母版（中文原生）
+        # 天然可辨。跳过母版语向，译语照判。
+        ml = getattr(getattr(art, "pkg", None), "ctx", None)
+        ml = getattr(ml, "master_lang", None) or (
+            "zh" if "zh" in art.parsed else None)
         for lg in sorted(art.parsed):
+            if ml and lg == ml:
+                continue
             title = str((art.fm(lg) or {}).get("title") or "")
             if missing_anchor(lg, title):
                 emit(RULE, SEVERITY, "%s/%s" % (lg, art.slug),
@@ -120,5 +163,3 @@ def run(view, emit):
                      "请在标题中补入该语中国锚点")
 
 
-def review(finding, view):
-    return finding

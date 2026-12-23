@@ -2,21 +2,29 @@
 """core/rule_registry.py — 规则注册表的唯一读写层。
 
 `data/rules_registry.json` 是「有哪些规则、哪条规则由哪个插件发射、插件与
-自检臂的字节指纹」的唯一真源。它本身在封签 SEALED 清单里：手工改动会让
-`integrity` 失败。合法变更只有入口这一条路：
+自检臂的字节指纹」的唯一真源。合法变更只有入口这一条路：
 
     python submit.py rules import --plugin <草稿.py> --selftest <草稿.py>
     python submit.py rules delete <RULE_ID>
 
-判据插件逐文件登记 sha256：往 `plugins/` 丢文件或原地改判据，入口按注册表
-指纹归档；合法变更只有 `rules import|delete` 一条路。注册表本身由入口受控
-维护，分发前由维护者重签。
+**它不在封签 SEALED 清单里**（编写者要随时导入；封进去则每次导入都会被
+下次入口还原）。所以「手改注册表」不会让 `integrity` 的封签校验失败，
+判据层的真源是**自洽**：注册表 ↔ 磁盘上每个插件/自检臂的 sha256。核对
+入口有三处——入口自愈（编写者模式，core/selfheal.py）、`rules diff`、
+`doctor`（audit）。
 
 现在口径：
-  · 插件目录逐文件比对 sha256，未登记或内容不符 → H01 → 入口归档；
-  · 注册表在 SEALED 清单内，改动必须由维护者重签；
+  · 插件目录逐文件比对 sha256，未登记或内容不符 → H01、入口归档（没有
+    --tmp 时以 C01 拒绝继续）；
+  · 注册表由入口受控维护，属 RUNTIME 文件，不重签；
   · 新增/删除/修改规则只能走入口，入口负责静态校验、成对导入自检臂、
-    policy bump、plugin sync，并提示重签。
+    policy bump、plugin sync；
+  · 与插件同名的自检臂 `selftest/<插件名>.py` 成对登记（selftest 表），
+    同样不在 SEALED——`rules import` 会同步改写它。
+
+插件的「合法」定义只有一份：core/plugin_contract.py（必填常量/函数、
+COVERAGE 词表、受限求值）。装载器、本模块、架构守卫都从那里取，
+不再各抄一套。
 
 本模块只做「数据 + 校验」，文件写入由 submit.py 统筹（这样回滚点只有一个）。
 """
@@ -27,6 +35,7 @@
 from __future__ import annotations
 
 import ast
+import datetime
 import hashlib
 import io
 import json
@@ -34,6 +43,11 @@ import os
 import re
 
 from core.consts import PLUGIN_CATEGORIES
+from core import plugin_contract
+from core.plugin_contract import (
+    LANGS_VOCAB, REQUIRED_CONSTS, REQUIRED_FUNCS, RATIONALE_MIN,
+    ZONE_VOCAB, eval_node as _eval_node,
+)
 
 REGISTRY_REL = "data/rules_registry.json"
 FORMAT = 1
@@ -41,16 +55,13 @@ FORMAT = 1
 PLUGIN_NAME_RE = re.compile(r"^([a-z][a-z0-9]*)-([a-z0-9]+(?:-[a-z0-9]+)*)\.py$")
 RULE_ID_RE = re.compile(r"^[A-Z][A-Z0-9]{1,3}$")
 
-RATIONALE_MIN = 80
-ZONE_VOCAB = frozenset({"frontmatter", "body", "metadata", "images",
-                        "package", "any"})
-LANGS_VOCAB = frozenset({"all", "any", "scripted"})
+# 必填常量 / RATIONALE 下限 / COVERAGE 词表 / 受限求值：唯一定义在
+# core/plugin_contract.py，装载器与架构守卫同取（上面的 import 保留原名，
+# 供既有调用方使用）。
 
 # 机制层内置规则：由 core/checker.py 与 core/kit_hygiene.py 发射，没有插件文件
 CORE_RULE_IDS = ("C01", "H01", "H02")
 
-REQUIRED_CONSTS = ("RULE", "RULES", "PHASE", "CATEGORY", "APPLIES_TO", "NEEDS",
-                   "SEVERITY", "ENABLED", "RATIONALE", "COVERAGE")
 
 
 class RegistryError(RuntimeError):
@@ -76,8 +87,8 @@ def sha256_file(path):
 def empty():
     return {"format": FORMAT,
             "note": "规则注册表：规则 ID、严重级、口径说明与插件指纹的唯一真源。"
-                    "由 submit.py rules import/delete 维护；属封签 SEALED，"
-                    "手工改动会让 integrity 失败。",
+                    "由 submit.py rules import/delete 维护；不属封签 SEALED，"
+                    "判据层以「注册表 ↔ 插件/自检臂 sha 自洽」为准。",
             "core": list(CORE_RULE_IDS),
             "rules": {}, "plugins": {}, "shared": {}, "selftest": {},
             "last_change": {}}
@@ -124,39 +135,6 @@ def save(kit_dir, data, newline="\n"):
 
 # ---------------------------------------------------------------- 插件静态校验
 
-def _eval_node(node, env):
-    """模块级常量的受限求值：只认字面量与对**已解析常量**的引用。
-
-    为什么不直接 ast.literal_eval：现网插件普遍写 `RULES = [RULE]`、
-    `RATIONALE = {"P75": _TEXT}`。这些引用在「不执行代码」的前提下仍可解，
-    而表达式/函数调用一律拒绝——草稿来自包外临时目录，导入前的校验不能
-    以「先跑一遍」为代价。
-    """
-    if isinstance(node, ast.Constant):
-        return node.value
-    if isinstance(node, ast.Name):
-        if node.id in env:
-            return env[node.id]
-        raise KeyError(node.id)
-    if isinstance(node, ast.List):
-        return [_eval_node(e, env) for e in node.elts]
-    if isinstance(node, ast.Tuple):
-        return tuple(_eval_node(e, env) for e in node.elts)
-    if isinstance(node, ast.Set):
-        return {_eval_node(e, env) for e in node.elts}
-    if isinstance(node, ast.Dict):
-        out = {}
-        for k, v in zip(node.keys, node.values):
-            if k is None:
-                raise KeyError("**")
-            out[_eval_node(k, env)] = _eval_node(v, env)
-        return out
-    if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub):
-        return -_eval_node(node.operand, env)
-    if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
-        return _eval_node(node.left, env) + _eval_node(node.right, env)
-    raise KeyError(type(node).__name__)
-
 
 def parse_plugin(src, filename):
     """静态解析插件源码 → 记录字典；不合规抛 RegistryError（带人话原因）。
@@ -177,16 +155,9 @@ def parse_plugin(src, filename):
     except SyntaxError as exc:
         raise RegistryError("插件语法错误：第 %s 行 %s" % (exc.lineno, exc.msg))
 
-    env = {}
-    for node in tree.body:
-        if isinstance(node, ast.Assign) and len(node.targets) == 1:
-            name = getattr(node.targets[0], "id", "")
-            if not name:
-                continue
-            try:
-                env[name] = _eval_node(node.value, env)
-            except Exception:
-                pass          # 非字面量赋值（函数/调用）不进 env，后续引用即报缺
+    # 常量求值口径只有一份（plugin_contract.literal_env）：与装载器、doctor
+    # 的架构守卫同解，`COVERAGE = _COV` 这类「引用模块内常量」三处结论一致。
+    env = plugin_contract.literal_env(tree)
     missing = [n for n in REQUIRED_CONSTS if n not in env]
     if missing:
         raise RegistryError("插件缺常量或常量不是字面量：%s（一规则一插件必填，"
@@ -212,30 +183,22 @@ def parse_plugin(src, filename):
                             % (rule, RATIONALE_MIN))
 
     cov = found["COVERAGE"]
-    if not isinstance(cov, dict):
-        raise RegistryError("COVERAGE 必须是字面量字典")
-    zones = cov.get("zones")
-    if not isinstance(zones, list) or not zones:
-        raise RegistryError("COVERAGE.zones 必须是非空列表")
-    bad_z = [z for z in zones if z not in ZONE_VOCAB]
-    if bad_z:
-        raise RegistryError("COVERAGE.zones 含未知层级 %s（合法：%s）"
-                            % (bad_z, sorted(ZONE_VOCAB - {"any"})))
-    langs = cov.get("langs")
-    if isinstance(langs, str):
-        if langs not in LANGS_VOCAB:
-            raise RegistryError("COVERAGE.langs=%r 不合法（all/any/scripted "
-                                "或语向列表）" % langs)
-    elif not isinstance(langs, list):
-        raise RegistryError("COVERAGE.langs 缺失或不合法")
-    else:
-        bad_l = [x for x in langs if not isinstance(x, str)]
-        if bad_l:
-            raise RegistryError("COVERAGE.langs 列表含非字符串项：%r" % bad_l)
+    probs = plugin_contract.coverage_problems(cov)
+    if probs:
+        raise RegistryError(probs[0])
+
+    # NEEDS / PHASE 词表校验（与 doctor 架构守卫、装载器同解：
+    # core/plugin_contract.needs_problems / phase_problems）
+    probs = plugin_contract.phase_problems(found["PHASE"])
+    if probs:
+        raise RegistryError(probs[0])
+    probs = plugin_contract.needs_problems(found["NEEDS"])
+    if probs:
+        raise RegistryError(probs[0])
 
     funcs = {n.name for n in tree.body
              if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))}
-    for fn in ("run", "review"):
+    for fn in REQUIRED_FUNCS:
         if fn not in funcs:
             raise RegistryError("插件缺 def %s(…)" % fn)
 
@@ -321,7 +284,7 @@ def audit(kit_dir, data=None):
     """注册表 vs 磁盘差异 → 分类字典（只读）。
 
     keys: unregistered / hash_mismatch / missing / selftest_unregistered /
-          selftest_hash_mismatch / orphan_rule
+          selftest_missing / selftest_hash_mismatch / orphan_rule
     """
     kit_dir = os.path.abspath(kit_dir)
     if data is None:
@@ -345,7 +308,8 @@ def audit(kit_dir, data=None):
            "missing": sorted(set(reg) - set(on_disk)),
            "hash_mismatch": sorted(n for n in set(on_disk) & set(reg)
                                    if on_disk[n] != reg[n]),
-           "selftest_unregistered": [], "selftest_hash_mismatch": [],
+           "selftest_unregistered": [], "selftest_missing": [],
+           "selftest_hash_mismatch": [],
            "orphan_rule": []}
     arms = {}
     if os.path.isdir(sdir):
@@ -355,6 +319,8 @@ def audit(kit_dir, data=None):
     reg_arms = {n: str(r.get("sha256") or "")
                 for n, r in (data.get("selftest") or {}).items()}
     out["selftest_unregistered"] = sorted(set(arms) - set(reg_arms))
+    # 注册表登记了自检臂、磁盘上却没有：插件的回归保障没了，同样要点名。
+    out["selftest_missing"] = sorted(set(reg_arms) - set(arms))
     out["selftest_hash_mismatch"] = sorted(
         n for n in set(arms) & set(reg_arms) if arms[n] != reg_arms[n])
     # 注册表里声明了规则、但没有插件指向它
@@ -363,6 +329,53 @@ def audit(kit_dir, data=None):
     out["orphan_rule"] = sorted(set(data.get("rules") or {}) - owned
                                 - set(data.get("core") or []))
     return out
+
+
+def _now_iso():
+    return datetime.datetime.now().astimezone().isoformat(
+        timespec="seconds")
+
+
+def known_rules_of(data):
+    """→ 进程内当前已知规则集合（rules 键 ∪ core 级）。第五批 5a 新增。"""
+    return frozenset((data or {}).get("rules") or ()) | frozenset(CORE_RULE_IDS)
+
+
+def apply_import(data, rec, pname, sname, src_p, src_s):
+    """import 的注册表变更构造（纯函数：不改入参、不落盘）。
+
+    第五批 5a 自 cli/commands/rules.py 移入：CLI 只负责落盘、跑臂与提示；
+    「合并规则、登记插件与臂指纹、记录 last_change」是数据层逻辑，唯一定义
+    在本模块。同规则换 owner 时移除旧 owner 的规则占位（原 cli 语义：
+    owner 存在即 pop 其 rules，与是否同插件无关——插件重导入 --force 场景
+    依赖该语义清掉旧规则条目）。
+    """
+    new = json.loads(json.dumps(data, ensure_ascii=False, sort_keys=True))
+    rule = rec["rule"]
+    owner = owner_of(data, rule)
+    if owner:
+        for r in ((new["plugins"].get(owner) or {}).get("rules") or []):
+            new["rules"].pop(r, None)
+    new["rules"][rule] = {"severity": rec["severity"], "desc": rec["desc"]}
+    new["plugins"][pname] = {
+        "plugin": rec["plugin"], "rules": [rule],
+        "sha256": sha256_bytes(src_p.encode("utf-8"))}
+    new["selftest"][sname] = {
+        "sha256": sha256_bytes(src_s.encode("utf-8"))}
+    new["last_change"] = {
+        "at": _now_iso(), "action": "import", "rule": rule, "plugin": pname}
+    return new
+
+
+def apply_delete(data, rule, owner):
+    """delete 的注册表变更构造（纯函数：不改入参、不落盘）。第五批 5a 移入。"""
+    new = json.loads(json.dumps(data, ensure_ascii=False, sort_keys=True))
+    new["rules"].pop(rule, None)
+    new["plugins"].pop(owner, None)
+    new["selftest"].pop(owner, None)
+    new["last_change"] = {
+        "at": _now_iso(), "action": "delete", "rule": rule, "plugin": owner}
+    return new
 
 
 def rules_of(data):

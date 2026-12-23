@@ -21,7 +21,6 @@ CATEGORY = "text"
 APPLIES_TO = ["regulation"]
 NEEDS = ["parsed", "master"]
 SEVERITY = "warning"
-ENABLED = True
 
 COVERAGE = {"langs": "all", "zones": ['body']}
 
@@ -98,5 +97,3 @@ def run(view, emit):
                      % (len(zc), len(tc), len(zc) - 1))
 
 
-def review(finding, view):
-    return finding

@@ -24,7 +24,6 @@ CATEGORY = "text"
 APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["parsed"]
 SEVERITY = "error"
-ENABLED = True
 
 # 判据真实射程（自检台架据此校验注入点）：标题/摘要/参考文献题名 + 正文
 COVERAGE = {"langs": "all", "zones": ["frontmatter", "body"]}
@@ -79,6 +78,18 @@ def _line_of(text, pos):
     return text.count("\n", 0, pos) + 1
 
 
+def _near(text, pos, words, window=60):
+    """命中点 ±window 字符内是否出现给词（大小写不敏感）。
+
+    上下文豁免：同一词形在不同语义场景下合法与否不同（REG437：sq 的
+    `aditivët ushqimorë` 在食品语境合法，只在该行关涉饲料时才属误译）。
+    逐形枚举无解，只能在命中处看邻域；数据行 meta.not_near 给出触发词。
+    """
+    lo, hi = max(0, pos - window), min(len(text), pos + window)
+    seg = text[lo:hi].casefold()
+    return any(str(w).casefold() in seg for w in words if str(w or "").strip())
+
+
 def run(view, emit):
     table = phrase_block(view, "term-guard")
     if not table:
@@ -102,6 +113,9 @@ def run(view, emit):
             for form, meta in rows:
                 mode = (meta.get("mode") or "word").strip()
                 found = _hits(form, mode, text)
+                if found and meta.get("not_near"):
+                    found = [h for h in found
+                             if not _near(text, h[1], meta["not_near"])]
                 if not found:
                     continue
                 correct = (meta.get("correct") or "").strip()
@@ -116,5 +130,3 @@ def run(view, emit):
                 emit(RULE, sev, "%s/%s" % (lg, art.slug), detail)
 
 
-def review(finding, view):
-    return finding

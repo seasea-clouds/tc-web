@@ -5,7 +5,11 @@ en 是站方列表页与搜索摘要的语言基准，正文过短说明该篇�
 """
 import re
 
-from core.consts import MIN_EN_WORDS
+# MIN_EN_WORDS（原 core/consts/metadata.py，第四批 4a 归位：单用名随判据走）
+
+MIN_EN_WORDS = 400
+
+
 
 RULE = "W01"
 RULES = [RULE]
@@ -14,7 +18,6 @@ CATEGORY = "text"
 APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["parsed"]
 SEVERITY = "warning"
-ENABLED = True
 
 # 判据真实射程（自检台架据此校验注入点；写窄了会误报，写宽了等于没校验）
 COVERAGE = {"langs": ["en"], "zones": ['body']}
@@ -38,5 +41,3 @@ def run(view, emit):
                  "英文正文偏短（%d 词，建议 ≥%d）" % (words, MIN_EN_WORDS))
 
 
-def review(finding, view):
-    return finding

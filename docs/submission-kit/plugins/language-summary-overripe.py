@@ -16,7 +16,6 @@ CATEGORY = "language"
 APPLIES_TO = ["regulation"]
 NEEDS = ["parsed", "master"]
 SEVERITY = "error"
-ENABLED = True
 
 COVERAGE = {"langs": "all", "zones": ["body"]}
 
@@ -29,9 +28,8 @@ RATIONALE = {
 }
 
 
-
 def run(view, emit):
-    _lexicon.set_judge(view, RULE)
+    J = _lexicon.bind_judge(view, RULE)
     for art in view.articles:
         ml = art.master_lang
         base = art.blocks(ml)
@@ -40,7 +38,7 @@ def run(view, emit):
         for lg in sorted(art.parsed):
             if lg == ml:
                 continue
-            forms = _lexicon.judge(RULE, "overripe").get(lg)
+            forms = J.judge("overripe").get(lg)
             if not forms:
                 continue
             cur = art.blocks(lg)
@@ -52,5 +50,3 @@ def run(view, emit):
                      % " / ".join(forms))
 
 
-def review(finding, view):
-    return finding

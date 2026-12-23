@@ -49,6 +49,7 @@ ALLOWED = {
     "_CN_UNIT_MULT": "中文数位倍率",
     "CN_UNIT_TRILLION": "万亿（10^12）的中文写法，正则/倍率/P48 触发共用",
     "_UNIT_WORD_MULT": "各语量级词倍率",
+    "_LOCAL_UNIT_MULT": "各语量级词倍率（local_unit_faces 千/万/百万/十亿读法，P36/P19 共用；语言机制，非领域术语）",
     "_TH_UNIT_WORDS": "泰语数字个位",
     "_TH_TENS_PREFIXES": "泰语十位前缀",
     "SCRIPT_TESTS": "各语正字法校验用字符集",
@@ -88,7 +89,13 @@ USE_BASELINE = {
     "promise": 53,
     "ai-phrase-en": 29,
     "ai-phrase-zh": 15,
-    "ai-phrase-locale": 308,
+    # 308→345：批次 2026-12-12（FEEDBACK E-02③/E-03③ 回流）——「值得注意」族
+    # 33 行（bg/he/hi/id/fa/ur/ar/tr/vi/th/ro/pl/cs/sk/ru/uk/be/nl/da/no/fi/it/
+    # pt/de/sq/az/hy/ne/si/ka/ja/ko）＋ 结论引导语 4 行（ka დასასრულს/
+    # hy եզրակացությամբ/az nəticə olaraq/sq në përfundim，openers 句首限定）；
+    # 另 3 行在库形升 openers（ka დასკვნაში/el συμπερασματικά/bg в заключение）
+    # 不改行数。改动数据必须同步这里。
+    "ai-phrase-locale": 344,
     "shrink": 13,
     "threshold-exclusive": 130,
     "long-scale-bad-unit": 21,
@@ -105,11 +112,21 @@ USE_BASELINE = {
     "ecommerce-spaced-langs": 12,
     "org-renamed": 39,
     "p0-tier-token": 1,
-    "p08-latin-stem": 35,
-    "p08-unit-core": 26,
+    # 35→42（2026-12-23 维护者线收敛）：dd90a0dd0（REG442 牙膏）、c171c4e09
+    # （A6 化妆品补充检验）、525a93c79（Oman date + taxon roots）等多批回流
+    # 累计新增 7 行拉丁词干（adolescentis/amylovora/animalis/aurantii/…），
+    # 未同步基线——补记（改动数据必须同步这里）。
+    "p08-latin-stem": 42,
+    "p08-unit-core": 27,    # +μg（U+03BC）：text-mixed-script 的 μ 允许词（SI 前缀微，紧邻数字与拉丁单位字母）
     "p52-latin-langs": 28,
-    "p52-residue-hard": 13,
-    "p52-residue-soft": 12,
+    # 13→22：并行 0e7b8ac2b（REG420）新增 P52 legal-English 9 词（shall/
+    # hereby/whereas/pursuant/hereinafter/notwithstanding/whereof/hereto/
+    # aforementioned），未同步基线——补记（改动数据必须同步这里）
+    # 2026-12-16 维护者线同步：G-02 #4 登记 non-use、F-04 recordal 等并行改动使实际库
+    # 增至 soft 13 / hard 23；ai-phrase-locale 由 345→344（一条去重）。基线与库对齐，
+    # 否则 integrity W2 长期 FAIL（编写者无权改封签层，维护者在此收敛）。
+    "p52-residue-hard": 23,
+    "p52-residue-soft": 13,
     "p53-variant-pairs": 7,
     "p54-doc-word": 6,
     "p54-prep": 2,

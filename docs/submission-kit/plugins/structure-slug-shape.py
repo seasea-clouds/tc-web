@@ -13,7 +13,6 @@ CATEGORY = "structure"
 APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["articles"]
 SEVERITY = "error"
-ENABLED = True
 
 # 判据真实射程（自检台架据此校验注入点；写窄了会误报，写宽了等于没校验）
 COVERAGE = {"langs": "all", "zones": ['package', 'images']}
@@ -34,5 +33,3 @@ def run(view, emit):
                  "slug 必须是小写 kebab-case 且至少 3 字符（当前 %r）" % slug)
 
 
-def review(finding, view):
-    return finding

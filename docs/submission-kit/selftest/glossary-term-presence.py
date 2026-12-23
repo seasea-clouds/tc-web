@@ -7,8 +7,10 @@
 
 REG315 回流：线上契约 `body:reg296-filing-not-deposit` 的 pt.forbid 补入了
 屈折族 `arquivador/arquivado`，R29 judge-forms 也补了注册/备案施事词干。
-下方纯函数断言直接读库核验这些行的存在与命中能力——隔离契约测不到线上数据，
-但数据缺口正是本次缺陷的根源，必须在自检层锁住。
+REG340/站方 11-29 清单回流：pt「arquivado/arquivador」被判过宽——
+「confirmado e arquivado」是「确认并备案」的合法公文义，这两形已从 forbid
+移除；保留名词 `arquivamento` 与存款形 `depósito bancário`。下方纯函数断言
+直接读库核验新口径与 R29 词干的存在/命中能力，并钉死过宽形不得回流。
 """
 import sys
 from pathlib import Path
@@ -27,8 +29,8 @@ GL = {
 }
 
 
-def _assert_reg315_data():
-    """REG315 落库数据的存在性与报红能力（S08 pt 屈折族 + R29 词干）。"""
+def _assert_reg296_data():
+    """REG296 落库数据的存在性与报红能力（S08 pt 正形 + R29 词干）。"""
     import sqlite3
     root = Path(__file__).resolve().parents[1]
     con = sqlite3.connect(str(root / "data" / "glossary.db"))
@@ -36,9 +38,12 @@ def _assert_reg315_data():
         pt_forbid = {r[0] for r in con.execute(
             "SELECT value FROM forms WHERE term_id=? AND assertion='forbid' "
             "AND lang='pt'", ("body:reg296-filing-not-deposit",))}
-        for form in ("arquivador", "arquivado"):
+        for form in ("arquivamento", "depósito bancário"):
             if form not in pt_forbid:
                 raise SystemExit("S08 reg296-filing-not-deposit 缺 pt.forbid %r" % form)
+        for form in ("arquivado", "arquivador"):
+            if form in pt_forbid:
+                raise SystemExit("S08 reg296-filing-not-deposit pt.forbid 混回过宽形 %r" % form)
 
         def stems(rule, role):
             return [r[0] for r in con.execute(
@@ -62,7 +67,8 @@ def _assert_reg315_data():
                                  % (role, lang, stem))
             if stem.casefold() not in text.casefold():
                 raise SystemExit("R29 复现用例不含词干：%r / %r" % (stem, text))
-        print("S08/R29 REG315 数据断言 %d/%d PASS" % (2 + len(checks), 2 + len(checks)))
+        n = 4 + len(checks)
+        print("S08/R29 REG296 数据断言 %d/%d PASS" % (n, n))
     finally:
         con.close()
 
@@ -78,5 +84,5 @@ def mutate(work):
 
 
 if __name__ == "__main__":
-    _assert_reg315_data()
+    _assert_reg296_data()
     raise SystemExit(H.main([("S08", mutate, "fr 锚块换掉 douane 词形", "insight", "red", GL)]))

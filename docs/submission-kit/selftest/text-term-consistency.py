@@ -201,5 +201,8 @@ def main():
     return 0 if ok else 1
 
 
+import _harness as H                                     # noqa: E402
+
+
 if __name__ == "__main__":
-    sys.exit(main())
+    H.script_main(main, sys.argv[1:])

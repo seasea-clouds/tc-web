@@ -11,6 +11,10 @@ P21/P22/P23 会因序号形态差别连锁返工，必须在母版阶段就拦�
 REG235 补充：行首四位年份 + 点（「2026. augusztus 12-én」）是年份打头的
 日期行，不是有序列表编号。编号从 2026 起排的列表实际不存在，放行四位年份
 （1900–2099）不会漏掉真实列表；日号打头（「17. sierpnia 2026」）仍然拦。
+
+REG442 回流（2026-12-17 维护者线）：日期豁免两处补漏——落款日号行可带
+尾点（hr/sk/sl/sr「25. prosinca 2020.」全库 4 处漏放）；「日号. 月名 年」
+起首的句子（fi「1. tammikuuta 2022 alkaen…」）同形也是日期，不是列表项。
 """
 import re
 
@@ -20,6 +24,21 @@ from core.consts import _OL_RE
 _DATE_STUCK_RE = re.compile(r"^\s*\d{1,2}\.[^\W\d_]")
 # 行首四位年份 + 点 + 空白：年份打头的日期行，不按有序列表编号处理
 _YEAR_LEAD_RE = re.compile(r"^\s*(?:19|20)\d{2}\.\s+")
+# FEEDBACK 2026-12-03 回流（REG370）：cs `16. října 2026` / da
+# `16. oktober 2026` 是本语正字法落款日期，整行只有「日+点+月名+年」，
+# 不可能与「1. 2. 3.」有序列表同形。与 _YEAR_LEAD_RE 对称的日号豁免。
+_DAY_LEAD_DATE_RE = re.compile(
+    r"^\s*\d{1,2}\.\s+[^\W\d_]{3,}\s+(?:19|20)\d{2}\.?\s*$")
+# REG442 回流（2026-12-17 维护者线）：两处日期豁免补漏——
+# ① 落款日号行可带尾点（hr/sk/sl/sr「25. prosinca 2020.」「25. децембар
+#    2020.」全库 4 处被缺 `\.?` 的旧式漏放而报 error）；
+# ② 日号+月名+年**起首的句子**（fi「1. tammikuuta 2022 alkaen…」、cs
+#    「1. ledna 2022 …」）同形也是日期而非列表项，与整行豁免同一口径。
+#    正则以「日号. + 词(≥3) + 年」紧邻三连为锚，真条目编号（1. + 实词……
+#    ）不会以「实词紧跟四位年」开头；全库 17183 份 reg mdx 探针命中 5 行
+#    全为日期落款，0 真列表被误放。
+_DAY_LEAD_DATE_SENT_RE = re.compile(
+    r"^\s*\d{1,2}\.\s+[^\W\d_]{3,}\s+(?:19|20)\d{2}(?!\d)")
 # 跨文字系统异形序号点（REG236 阶段5回流，按全库探针收窄）：
 # ur 乌尔都点 U+06D4「1۔ 」不在 core 的 _OL_RE（只认 ASCII . 与 )）射程内；
 # 全库 6217 份译文只读探针显示 U+06D4 存量 0 命中，扩射程不误伤。
@@ -34,7 +53,6 @@ CATEGORY = "text"
 APPLIES_TO = ["regulation"]
 NEEDS = ["parsed"]
 SEVERITY = "error"
-ENABLED = True
 
 # 判据真实射程（自检台架据此校验注入点；写窄了会误报，写宽了等于没校验）
 COVERAGE = {"langs": "all", "zones": ['body']}
@@ -67,7 +85,11 @@ RATIONALE = {
                     "U+06D4 存量 0 命中，确认不误伤。U+FF0E 全角点 `1．` 虽同为盲区，"
                     "但探针命中 23 处已过审存量（zh 20 + fi/ja/ko 各 1），按 "
                     "reference/README「探针显示会误伤存量的维持人工必检」不纳入，"
-                    "维持逐语直读。四位年份打头日期行仍由 _YEAR_LEAD_RE 放行。",
+                    "维持逐语直读。四位年份打头日期行仍由 _YEAR_LEAD_RE 放行。"
+                    "REG442（2026-12-17 维护者线）：日期豁免补尾点（全库 4 处"
+                    "hr/sk/sl/sr「25. prosinca 2020.」尾点导致原式漏放）＋句首"
+                    "「1. tammikuuta 2022 alkaen…」三连日期豁免（全库探针 5 行"
+                    "命中全为日期，0 真列表误放）。",
 }
 
 
@@ -80,7 +102,9 @@ def run(view, emit):
             lines = []
             for i, ln in enumerate(body.split("\n"), 1):
                 if ((_OL_RE.match(ln) or _OL_EXOTIC_RE.match(ln))
-                        and not _YEAR_LEAD_RE.match(ln)):
+                        and not _YEAR_LEAD_RE.match(ln)
+                        and not _DAY_LEAD_DATE_RE.match(ln)
+                        and not _DAY_LEAD_DATE_SENT_RE.match(ln)):
                     lines.append(i)
             if lines:
                 emit(RULE, SEVERITY, "%s/%s" % (lg, art.slug),
@@ -95,6 +119,3 @@ def run(view, emit):
                      "落款日期须在点后补空格）"
                      % ", ".join(str(n) for n in stuck[:6]))
 
-
-def review(finding, view):
-    return finding

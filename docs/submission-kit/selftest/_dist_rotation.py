@@ -161,7 +161,37 @@ def main():
           % ("OK" if ok6 else "FAIL", "⑥ 封签分级源码守卫", i > 0, 0 < k - j < 120))
     fails += 0 if ok6 else 1
 
-    print("dist 清场 + root 校验：6 个断言，FAIL %d" % fails)
+    # ⑦ 拆分批目录轮转（2026-12-23）：submission-YYYYMMDD-rN/ 目录算 1 份，
+    #    与单 zip 共同按 mtime 计数；散落在 dist 根的 part zip 也按 1 份收留。
+    b2 = os.path.join(base, "case2")
+    d2 = os.path.join(b2, "dist")
+    os.makedirs(d2, exist_ok=True)
+    for i in range(1, 6):                      # 5 个旧单 zip（mtime 旧）
+        _touch(os.path.join(d2, "submission-2026010%d-r%d.zip" % (i % 9 + 1, i)),
+               1_700_010_000 + i)
+    for i, nparts in ((10, 2), (11, 3)):       # 2 个新批目录（mtime 新）
+        bd = os.path.join(d2, "submission-20260102-r%d" % i)
+        os.makedirs(bd, exist_ok=True)
+        for k in range(1, nparts + 1):
+            _touch(os.path.join(bd, "submission-20260102-r%d-part%d.zip" % (i, k)),
+                   1_700_011_000 + i * 10 + k)
+    loose = os.path.join(d2, "submission-20260102-r12-part1.zip")
+    _touch(loose, 1_700_012_000)               # 散落 part（最新）
+    removed7 = pack.rotate_zips(d2)
+    left7 = sorted(os.listdir(d2))
+    dirs_left = [f for f in left7 if os.path.isdir(os.path.join(d2, f))]
+    zips_left = [f for f in left7 if f.endswith(".zip")]
+    # 最新 5 单位 = 散落 part(1) + 2 批目录 + 5 旧 zip 中最新 2 个
+    ok7 = (len(dirs_left) == 2 and len(zips_left) == 3
+           and "submission-20260102-r12-part1.zip" in zips_left
+           and all(("submission-20260102-r%d" % i) in dirs_left for i in (10, 11))
+           and len(removed7) == 3)
+    print("  %-4s %-26s 目录 %d + zip %d（移除 %d）"
+          % ("OK" if ok7 else "FAIL", "⑦ 批目录与 zip 共同计数",
+             len(dirs_left), len(zips_left), len(removed7)))
+    fails += 0 if ok7 else 1
+
+    print("dist 清场 + root 校验：7 个断言，FAIL %d" % fails)
     return 0 if not fails else 1
 
 

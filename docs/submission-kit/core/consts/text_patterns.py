@@ -23,8 +23,13 @@ REDUPLICATION_REWRITE_HINT = {
     "ar": "تباعاً / واحدة تلو الأخرى",
     "bn": "ক্রমান্বয়ে / একের পর এক",
     "el": "διαδοχικά",
+    "fa": "با یکدیگر / یکایک",
     "he": "בזה אחר זה",
+    "hi": "प्रत्येक मद / एक के बाद एक",
+    "ne": "प्रत्येक मद / फरक-फरक",
     "si": "එකිනෙකාට වෙන්ව（副词用法；එක් එක්＋名词＝每个，限定词用法合法）",
+    "sr": "спојити у једну именску фразe（нпр. јаја и производи од јаја——"
+          "母版「X 与 Y」被读成两词相邻时不是重叠习语，是并列漏了连词）",
     "sw": "moja kwa moja",
     "tr": "kademeli olarak",
     "ur": "ایک کے بعد ایک",
@@ -58,23 +63,9 @@ REGISTER_MARKERS = {
 }
 
 
-CTA_COLON_RE = re.compile(r"[:：]\s*\[[^\]]+\]\([^)]*/packages/")
 
 
-# v1.4：隐形/零宽字符（P14）。ZWNJ 在波斯/乌尔都/阿拉伯语是正字法，ZWJ 在僧伽罗/
-# 天城文/孟加拉/泰米尔等用于合字，按语言白名单放行；其余一律视为编辑器残留
-INVISIBLE_ALWAYS = {
-    "\u00ad": "SOFT-HYPHEN", "\u200b": "ZWSP", "\ufeff": "BOM",
-    "\u2060": "WORD-JOINER", "\ufffd": "REPLACEMENT-CHAR",
-    "\u200e": "LRM", "\u200f": "RLM", "\u202a": "LRE", "\u202b": "RLE",
-    "\u202c": "PDF", "\u202d": "LRO", "\u202e": "RLO",
-}
 
-
-ZWNJ_OK_LANGS = {"fa", "ur", "ar", "ps"}
-
-
-ZWJ_OK_LANGS = {"si", "hi", "bn", "ta", "ne", "ka", "th"}
 
 
 SPACE_PUNCT_RE = re.compile(r"(?<![0-9])[ \t]+[,.]")
@@ -83,14 +74,8 @@ SPACE_PUNCT_RE = re.compile(r"(?<![0-9])[ \t]+[,.]")
 DUP_SENT_SPLIT_RE = re.compile(r"(?<=[.!?。！？])\s+")
 
 
-# v1.5：跨语言事实一致性（P19 的提取口径与阈值）
-DOC_NUMBER_MIN = 10
 
 
-DOC_NUMBER_YEAR_MIN = 1900
-
-
-DOC_NUMBER_YEAR_MAX = 2100
 
 
 IMG_REF_RE = r"/images/insights/%s/([\w.\-]+\.webp)"
@@ -227,4 +212,79 @@ P08_LOCAL_PREFIX = {
 }
 
 
-__all__ = ['CN_UNIT_TRILLION', 'CTA_COLON_RE', 'DOC_NUMBER_MIN', 'DOC_NUMBER_YEAR_MAX', 'DOC_NUMBER_YEAR_MIN', 'DUP_SENT_SPLIT_RE', 'IMG_REF_RE', 'INVISIBLE_ALWAYS', 'P08_ACRONYM_RE', 'P08_LOCAL_PREFIX', 'P08_LOCAL_SUFFIX', 'REDUPLICATION_REWRITE_HINT', 'REGISTER_MARKERS', 'SPACE_PUNCT_RE', 'KO_PARTICLES', 'TERM_BOUNDARY', 'ZWJ_OK_LANGS', 'ZWNJ_OK_LANGS', '_CN_UNIT_MULT', '_CN_UNIT_RE', '_CODE_PART_RE', '_MD_PH', '_P63_NATIVE_U201D', '_P63_OPEN', '_P63_STR_OPEN', '_ST8_EDGE_RE', '_ST8_FILLER_AFTER_RE', '_ST8_QUOTE_PAIRS', '_UNIT_WORD_MULT', '_UNIT_WORD_RE']
+
+
+# ---------------------------------------------------------------------------
+# v2.30（第 5 批，REG344 建议二回流）：译语「数字 + 本语千/万/百万单位词」
+# 金额面折叠（原 plugins/numbers-code-identity.py 私有三件套上移）。
+# P36（local_unit_faces 调用方）与 P19（关键编号等价面）共用同一词表，
+# 不再复制两份真源。REG304 实证面：10 ezer / 50 tisuća / 10 тисяч /
+# 1 หมื่น / 50 riba / 10 آلاف；REG310 补 million 族与后置语序；
+# REG337 补 ko 만/천/억。
+_LOCAL_UNIT_RE = re.compile(
+    r"(?<![\d.])(\d[\d.,\s\u00a0\u202f]*?)\s*("
+    r"million|millions|millón|millones|milhão|milhões|milione|milioni|"
+    r"miljoen|miljon|milion|миллион|миллиона|миллионов|мільйон|мільёна|мільйона|"
+    r"милион|milyon|milió|milijun|milijon|millió|miljoona|"
+    r"εκατομμύριο|מיליון|მილიონი|მილიონ|միլիոն|triệu|juta|ล้าน|"
+    r"लाख|লক্ষ|مليون|میلیون|ملین|மில்லியன்|මිලියන|milioni|"
+    r"ezer|tisuća|tisíc|tisoč|тисяч|тысяч|хиляди|хиляда|หมื่น|พัน|riba|ribu|"
+    r"آلاف|ألف|אלפים|אלף|ათასი|ათას|만|천|억"
+    r")(?!\d)", re.I)
+_LOCAL_UNIT_MULT = {
+    "million": 1000000, "millions": 1000000, "millón": 1000000,
+    "millones": 1000000, "milhão": 1000000, "milhões": 1000000,
+    "milione": 1000000, "milioni": 1000000, "miljoen": 1000000,
+    "miljon": 1000000, "milion": 1000000, "miliona": 1000000,
+    "миллион": 1000000, "миллиона": 1000000, "миллионов": 1000000,
+    "мільйон": 1000000, "мільёна": 1000000, "мільйона": 1000000,
+    "милион": 1000000, "milyon": 1000000, "milió": 1000000,
+    "milijun": 1000000, "milijon": 1000000, "millió": 1000000,
+    "miljoona": 1000000, "εκατομμύριο": 1000000, "מיליון": 1000000,
+    "მილიონი": 1000000, "միլիոն": 1000000, "triệu": 1000000,
+    "juta": 1000000, "ล้าน": 1000000, "लाख": 100000, "লক্ষ": 100000,
+    "مليون": 1000000, "میلیون": 1000000, "ملین": 1000000,
+    "மில்லியன்": 1000000, "මිලියන": 1000000, "milioni": 1000000,
+    "მილიონ": 1000000,
+    "ezer": 1000, "tisuća": 1000, "tisíc": 1000, "tisoč": 1000,
+    "тисяч": 1000, "тысяч": 1000, "хиляди": 1000, "хиляда": 1000,
+    "หมื่น": 10000, "พัน": 1000, "riba": 1000, "ribu": 1000,
+    "آلاف": 1000, "ألف": 1000, "אלפים": 1000, "אלף": 1000,
+    "ათასი": 1000, "ათას": 1000, "만": 10000, "천": 1000,
+    "억": 100000000,
+}
+_LOCAL_UNIT_AFTER_RE = re.compile(
+    r"(?<!\w)(" + _LOCAL_UNIT_RE.pattern.split(")\s*(")[1].split(")(?!\d)")[0] +
+    r")\s+(\d+)(?!\d)", re.I)
+
+
+def local_unit_faces(block):
+    """译语『数字 + 本语千/万单位词』金额面 -> 与母版 want 对齐的等价面组。
+
+    只补整值面（10 ezer / 1만 → 10000），不补 v 与 v*10 低位面：低位面不在
+    母版 want 里，加进去会被近形判「多出」，制造新噪声。金额写错（折出值
+    不与 want 对齐）不进本函数结果，防线不削弱。
+    """
+    out = set()
+    for m in _LOCAL_UNIT_RE.finditer(block):
+        raw = re.sub(r"[\s\u00a0\u202f]", "", m.group(1))
+        if not raw or not raw[0].isdigit():
+            continue
+        try:
+            v = int(float(raw.replace(",", "."))) if "." in raw else int(raw)
+        except (ValueError, OverflowError):
+            continue
+        mult = _LOCAL_UNIT_MULT.get(m.group(2).lower(), 0)
+        if not mult or v <= 0:
+            continue
+        out.add(str(v * mult))
+    for m in _LOCAL_UNIT_AFTER_RE.finditer(block):
+        mult = _LOCAL_UNIT_MULT.get(m.group(1).lower(), 0)
+        if mult and m.group(2).isdigit():
+            v = int(m.group(2))
+            if v > 0:
+                out.add(str(v * mult))
+    return out
+
+
+__all__ = ['CN_UNIT_TRILLION', 'DUP_SENT_SPLIT_RE', 'IMG_REF_RE', 'P08_ACRONYM_RE', 'P08_LOCAL_PREFIX', 'P08_LOCAL_SUFFIX', 'REDUPLICATION_REWRITE_HINT', 'REGISTER_MARKERS', 'SPACE_PUNCT_RE', 'KO_PARTICLES', 'TERM_BOUNDARY', '_CN_UNIT_MULT', '_CN_UNIT_RE', '_CODE_PART_RE', '_MD_PH', '_P63_NATIVE_U201D', '_P63_OPEN', '_P63_STR_OPEN', '_ST8_EDGE_RE', '_ST8_FILLER_AFTER_RE', '_ST8_QUOTE_PAIRS', '_UNIT_WORD_MULT', '_UNIT_WORD_RE', '_LOCAL_UNIT_MULT', '_LOCAL_UNIT_RE', '_LOCAL_UNIT_AFTER_RE', 'local_unit_faces']

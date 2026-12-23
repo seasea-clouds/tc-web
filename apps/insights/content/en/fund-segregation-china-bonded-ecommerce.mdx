@@ -1,7 +1,7 @@
 ---
 title: "How Funds Move in China Bonded Ecommerce, Two Stages and Three Segments"
 slug: "fund-segregation-china-bonded-ecommerce"
-date: "2027-04-06"
+date: "2027-11-18"
 category: "E-commerce"
 excerpt: "Platform escrow cycles money to the local entity; commission in yuan with tax withheld, goods paid against five documents. Channels apart; a node ledger logs each break and owner."
 references:
@@ -83,19 +83,19 @@ The two lines numbered 0.94 and 1.84 are manual test traces in the demo data; no
 
 The settlement batch ledger holds one batch per line, with tabs for all batches, pending FX settlement, and settled. Each line records the original-currency amount, currency, FX rate, yuan equivalent, settlement date, and document attachments. The rate and the converted amount sit on the same line, so one multiplication verifies them; status is either pending FX settlement or settled, and attachments are attached by batch, not by order. Every three-segment flow finally lands on a settlement batch, and only when original currency, rate, yuan amount, and attachments are all complete can the line reconcile.
 
-Take batch JS2026-09-A: the original amount is 18,240.00 US dollars, converted at 7.1200 to 129,868.80 yuan, with three attachments on the line and status pending FX settlement. Once the five documents are complete and the bank review passes, the batch moves from pending to settled; after that, the offshore entity pays overseas promoters from the global fund pool.
+Take batch JS2026-09-A: the original amount is 18,240.00 US dollars, converted at 7.1200 to 129,868.80 yuan, with 3 attachments on the line and status pending FX settlement. Once the five documents are complete and the bank review passes, the batch moves from pending to settled; after that, the offshore entity pays overseas promoters from the global fund pool.
 
 The nine records in the demo ledger are listed batch by batch below.
 
-- JS2026-09-A, original 18,240.00 US dollars, rate 7.1200, yuan equivalent 129,868.80 yuan, settlement date 2026-09-25, three attachments, pending FX settlement.
-- JS2026-09-B, original 9,640.00 US dollars, rate 7.1150, yuan equivalent 68,588.60 yuan, settlement date 2026-09-25, three attachments, pending FX settlement.
-- JS2026-09-D, original 7,420.00 US dollars, rate 7.1200, yuan equivalent 52,830.40 yuan, settlement date 2026-09-25, three attachments, pending FX settlement.
-- JS2026-08-C, original 24,180.00 US dollars, rate 7.0980, yuan equivalent 171,629.64 yuan, settlement date 2026-08-28, three attachments, settled.
-- JS2026-08-E, original 15,260.00 US dollars, rate 7.0980, yuan equivalent 108,315.48 yuan, settlement date 2026-08-28, three attachments, settled.
-- JS2026-07-F, original 21,890.00 US dollars, rate 7.0810, yuan equivalent 155,003.09 yuan, settlement date 2026-07-29, three attachments, settled.
-- JS2026-09-C, original 18,422.40 US dollars, rate 7.1160, yuan equivalent 131,093.80 yuan, settlement date 2026-09-24, three attachments, pending FX settlement.
-- JS2026-09-G, original 10,411.20 US dollars, rate 7.1240, yuan equivalent 74,169.39 yuan, settlement date 2026-09-22, three attachments, pending FX settlement.
-- JS2026-09-L, original 8,681.40 US dollars, rate 7.1080, yuan equivalent 61,707.39 yuan, settlement date 2026-09-19, three attachments, settled.
+- JS2026-09-A, original 18,240.00 US dollars, rate 7.1200, yuan equivalent 129,868.80 yuan, settlement date 2026-09-25, 3 attachments, pending FX settlement.
+- JS2026-09-B, original 9,640.00 US dollars, rate 7.1150, yuan equivalent 68,588.60 yuan, settlement date 2026-09-25, 3 attachments, pending FX settlement.
+- JS2026-09-D, original 7,420.00 US dollars, rate 7.1200, yuan equivalent 52,830.40 yuan, settlement date 2026-09-25, 3 attachments, pending FX settlement.
+- JS2026-08-C, original 24,180.00 US dollars, rate 7.0980, yuan equivalent 171,629.64 yuan, settlement date 2026-08-28, 3 attachments, settled.
+- JS2026-08-E, original 15,260.00 US dollars, rate 7.0980, yuan equivalent 108,315.48 yuan, settlement date 2026-08-28, 3 attachments, settled.
+- JS2026-07-F, original 21,890.00 US dollars, rate 7.0810, yuan equivalent 155,003.09 yuan, settlement date 2026-07-29, 3 attachments, settled.
+- JS2026-09-C, original 18,422.40 US dollars, rate 7.1160, yuan equivalent 131,093.80 yuan, settlement date 2026-09-24, 3 attachments, pending FX settlement.
+- JS2026-09-G, original 10,411.20 US dollars, rate 7.1240, yuan equivalent 74,169.39 yuan, settlement date 2026-09-22, 3 attachments, pending FX settlement.
+- JS2026-09-L, original 8,681.40 US dollars, rate 7.1080, yuan equivalent 61,707.39 yuan, settlement date 2026-09-19, 3 attachments, settled.
 
 ![System interface demo of settlement batches and document attachments, listing yuan equivalent, currency, original amount, FX rate, settlement date, attachment count, and status line by line](/images/insights/fund-segregation-china-bonded-ecommerce/settlement-batches-documents-demo.webp)
 

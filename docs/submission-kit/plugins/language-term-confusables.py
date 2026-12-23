@@ -16,7 +16,6 @@ CATEGORY = "language"
 APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["parsed"]
 SEVERITY = "error"
-ENABLED = True
 
 COVERAGE = {"langs": "all", "zones": ["body"]}
 
@@ -29,7 +28,14 @@ RATIONALE = {
                     "`/Ja, Doris Duke,/`、sl `prostozidarskih`（共济会）误作海关、"
                     "be `бескантрольных партоў`（无管制港口）误作保税、ur `یہ نوٹس`"
                     "（通知）误作公告、ta `கப்பல் சுங்கத்துறை`（航运海关）误作中国海关、"
-                    "ka `საბაჟო-საგადასახადო ზონის`（海关-税务区）误作保税区。",
+                    "ka `საბაჟო-საგადასახადო ზონის`（海关-税务区）误作保税区。"
+                    "REG317（2026-11-29 47 语人工通读回流）追加 36 语约 70 条："
+                    "法律名漏限定（id 反不正当竞争法漏 `Tidak Sehat`）、法律术语误配"
+                    "（sw 吊销误作 `kunyongwa`、ru 营业执照误作个体登记、pl/bg/sr/hr/nl 同类）、"
+                    "行政层级漏 `县级`（bn/ta/az/ne/si 的 above-county 形）、"
+                    "徇私舞弊误作歧视/贿赂（fa）、公共利益误作 `පොලව`（土地）、"
+                    "否定脱落（az `uyğun gələn`）等；每条均以本篇人工判定为据，"
+                    "词表只存错形→正形，不含 slug。",
 }
 
 # 数据即代码：工具包 data/ 目录受完整性清单保护，新增旁挂 JSON 会被隔离；
@@ -37,11 +43,11 @@ RATIONALE = {
 _CACHE = None
 
 
-def _entries():
+def _entries(J):
     global _CACHE
     if _CACHE is None:
         by_lang = {}
-        for lang, wrong, right in _lexicon.judge_pairs(RULE):
+        for lang, wrong, right in J.pairs:
             by_lang.setdefault(lang, []).append((wrong, right))
         # 长错形优先，避免 `palléták` 同时再报一次 `palléta`
         for lg in by_lang:
@@ -51,8 +57,8 @@ def _entries():
 
 
 def run(view, emit):
-    _lexicon.set_judge(view, RULE)
-    by_lang = _entries()
+    J = _lexicon.bind_judge(view, RULE)
+    by_lang = _entries(J)
     for art in view.articles:
         for lg in sorted(art.parsed):
             entries = by_lang.get(lg)
@@ -68,5 +74,3 @@ def run(view, emit):
                              % (bi + 1, wrong, right))
 
 
-def review(finding, view):
-    return finding

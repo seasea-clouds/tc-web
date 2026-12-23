@@ -28,10 +28,9 @@ RULE = "P103"
 RULES = [RULE]
 PHASE = 40
 CATEGORY = "language"
-APPLIES_TO = ["regulation"]
+APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["body"]
 SEVERITY = "warning"
-ENABLED = True
 
 # 判据真实射程（自检台架据此校验注入点；写窄了会误报，写宽了等于没校验）
 COVERAGE = {"langs": "all", "zones": ["body"]}
@@ -114,8 +113,7 @@ def scan_block(blk, lg, pairs, taxa, master, official_rx=None):
 
 
 def run(view, emit):
-    _lexicon.set_official_en(view)
-    official = _lexicon.official_en()
+    official = _lexicon.official_en_re(view)
     taxa = _lexicon.latin_taxon(view)
     pairs_by_lang = _taxon_pairs(view)
     for art in view.articles:
@@ -132,5 +130,3 @@ def run(view, emit):
                          "（应为 %r）" % (i, taxon, wrong, right))
 
 
-def review(finding, view):
-    return finding

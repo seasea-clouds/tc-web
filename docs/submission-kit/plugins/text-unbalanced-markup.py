@@ -13,7 +13,6 @@ CATEGORY = "text"
 APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["body"]
 SEVERITY = "warning"
-ENABLED = True
 
 # 判据真实射程（自检台架据此校验注入点；写窄了会误报，写宽了等于没校验）
 COVERAGE = {"langs": "all", "zones": ["body"]}
@@ -37,5 +36,3 @@ def run(view, emit):
                      "圆括号不配对（( %d 个 / ) %d 个）"
                      % (body.count("("), body.count(")")))
 
-def review(finding, view):
-    return finding

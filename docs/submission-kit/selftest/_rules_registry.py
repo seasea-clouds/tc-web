@@ -7,7 +7,7 @@
      `RATIONALE` 长度、`COVERAGE` 结构、`run`/`review`；
   ② 自检臂校验：同名、非空、有可执行入口（`main` 或 `_harness`）；
   ③ `build_from_disk → save → load` 往返一致，`audit` 零差异；
-  ④ 未登记 / 指纹不符 / 磁盘缺失 / 孤儿规则四类差异都能被 `audit` 点名；
+  ④ 未登记 / 指纹不符 / 磁盘缺失 / 自检臂缺失 / 孤儿规则都能被 `audit` 点名；
   ⑤ 保存是原子替换（同目录不留 `.tmp`）；
   ⑥ 命令级顺序守卫（读 submit.py 源码）：`rules import` 的 `--tmp` 必须在
      第一处写盘之前解析（否则缺参数会造成「插件已落盘、注册表已改、无回滚」
@@ -29,6 +29,7 @@ KIT = os.path.dirname(HERE)
 if KIT not in sys.path:
     sys.path.insert(0, KIT)
 
+from core import integrity as IG          # noqa: E402
 from core import rule_registry as RR      # noqa: E402
 
 fails = []
@@ -45,14 +46,15 @@ def check(name, ok, detail=""):
 def write(root, rel, text=""):
     p = os.path.join(root, rel.replace("/", os.sep))
     os.makedirs(os.path.dirname(p), exist_ok=True)
-    io.open(p, "w", encoding="utf-8", newline="\n").write(text)
+    # 原地覆盖走 integrity.write_bytes：写盘被杀毒/索引瞬时占用时退避重试。
+    IG.write_bytes(p, text.encode("utf-8"))
 
 
 GOOD = '''# -*- coding: utf-8 -*-
 """T01：探针规则（自检专用，不入真包）。"""
 RULE = "T01"
 RULES = [RULE]
-PHASE = 2
+PHASE = 30
 CATEGORY = "text"
 APPLIES_TO = ["insight", "regulation"]
 NEEDS = []
@@ -200,6 +202,14 @@ def main(argv=None):
           str(d["missing"]))
     write(work, "plugins/text-t01.py", GOOD)
 
+    os.remove(os.path.join(work, "selftest", "text-t01.py"))
+    d = RR.audit(work, loaded)
+    check("audit：自检臂缺失点名", d["selftest_missing"] == ["text-t01.py"],
+          str(d.get("selftest_missing")))
+    write(work, "selftest/text-t01.py", ARM)
+    d = RR.audit(work, loaded)
+    check("audit：自检臂补回后不再缺失", not d["selftest_missing"])
+
     orphan = RR.load(work)
     orphan["rules"]["T77"] = {"severity": "error", "desc": "孤儿"}
     d = RR.audit(work, orphan)
@@ -210,7 +220,10 @@ def main(argv=None):
           and RR.owner_of(loaded, "T77") is None)
 
     # ⑥ 命令级顺序守卫：这类缺陷用数据层断言抓不到（曾经漏过一次半导入）。
-    src = io.open(os.path.join(KIT, "submit.py"), encoding="utf-8").read()
+    # 2026-12-06 第二批拆分：rules 命令实现迁入 cli/commands/rules.py，
+    # 命令级顺序守卫跟着读实现文件（薄壳 submit.py 已不含这些函数）。
+    src = io.open(os.path.join(KIT, "cli", "commands", "rules.py"),
+                  encoding="utf-8").read()
 
     def _fn_body(name):
         start = src.index("def %s(" % name)

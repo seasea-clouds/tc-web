@@ -14,7 +14,6 @@ CATEGORY = "text"
 APPLIES_TO = ["regulation"]
 NEEDS = ["parsed"]
 SEVERITY = "error"
-ENABLED = True
 
 # 判据真实射程：中文序号只存在于 zh 母版，译文层用各自语言序号
 COVERAGE = {"langs": ["zh"], "zones": ["body"]}
@@ -43,5 +42,3 @@ def run(view, emit):
                      "写全角「（%s）」" % (i, m.group(0), m.group(1)))
 
 
-def review(finding, view):
-    return finding

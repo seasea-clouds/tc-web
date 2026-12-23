@@ -22,7 +22,6 @@ CATEGORY = "language"
 APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["body"]
 SEVERITY = "error"
-ENABLED = True
 
 # 判据真实射程（自检台架据此校验注入点；写窄了会误报，写宽了等于没校验）
 COVERAGE = {"langs": "all", "zones": ["body"]}
@@ -68,5 +67,3 @@ def run(view, emit):
                          % (i, len(hits), "、".join(sorted(set(hits))[:4])))
 
 
-def review(finding, view):
-    return finding

@@ -16,7 +16,6 @@ CATEGORY = "text"
 APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["parsed", "master"]
 SEVERITY = "warning"
-ENABLED = True
 
 COVERAGE = {"langs": "all", "zones": ["body"]}
 
@@ -61,5 +60,3 @@ def run(view, emit):
                          "「第六条」被译成章/节: %r" % m.group(0)[:80])
 
 
-def review(finding, view):
-    return finding

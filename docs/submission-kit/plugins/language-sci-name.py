@@ -4,9 +4,16 @@
 母版（含 <!-- original --> 的法规稿）任一块出现「属名 种加词」，各语同一块
 必须含同一串——学名不得音译、不得改写大小写、不得漏掉命名人缩写。
 """
-from core.consts import (
-    SCI_AUTHOR_L_RE, SCI_BINOMIAL_RE, SCI_STOPWORDS,
-)
+from core.consts import SCI_BINOMIAL_RE, SCI_STOPWORDS
+import re
+
+# SCI_AUTHOR_L_RE（原 core/consts/metadata.py，第四批 4a 归位：单用名随判据走）
+# P65 扩展（v2.20）：林奈命名人缩写 `L.` 是学名的一部分。
+# REG19 实证：母版商品名块写 `Citrullus lanatus L.`，双名法只抓
+# `Citrullus lanatus`，RTL 语向（ar/he/fa/ur）漏掉 `L.` 时 P65 全绿——
+# 学名不完整，无法与议定书原文逐字对照。只收最常用且无歧义的 `L.`
+# （REG18 `Theobroma cacao L.` 同型），其他命名人不猜。
+SCI_AUTHOR_L_RE = re.compile(r"\b([A-Z][a-z]{3,})\s+([a-z]{4,})\s+(L\.)")
 
 RULE = "P65"
 RULES = [RULE]
@@ -15,7 +22,6 @@ CATEGORY = "language"
 APPLIES_TO = ["regulation"]
 NEEDS = ["parsed", "master"]
 SEVERITY = "error"
-ENABLED = True
 
 # 判据真实射程（自检台架据此校验注入点；写窄了会误报，写宽了等于没校验）
 COVERAGE = {"langs": "all", "zones": ['body']}
@@ -65,5 +71,3 @@ def run(view, emit):
                          % (bi + 1, "、".join(miss[:3])))
 
 
-def review(finding, view):
-    return finding

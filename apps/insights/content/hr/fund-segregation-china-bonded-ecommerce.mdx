@@ -1,7 +1,7 @@
 ---
 title: "Novac u internetskoj trgovini iz carinskog skladišta, dva sloja i tri segmenta"
 slug: "fund-segregation-china-bonded-ecommerce"
-date: "2027-04-06"
+date: "2027-11-18"
 category: "E-commerce"
 excerpt: "Platformski escrow isplaćuje novac ciklično domaćem subjektu; provizije u juanima, porez po odbitku, roba uz pet dokumenata; kanali se ne sijeku, registar beleži prekide i odgovorne."
 references:
@@ -83,19 +83,19 @@ Retci s brojevima 0,94 i 1,84 ručni su testni tragovi u demo podacima; normalni
 
 Registar partija namire ima jedan redak po partiji, s karticama sve partije, čeka konverziju i konvertirano; svaki redak bilježi iznos u izvornoj valuti, valutu, tečaj, iznos u juanima, datum konverzije i priložene dokumente. Tečaj i rezultat preračuna stoje u istom retku i provjeravaju se jednim množenjem; status je samo čeka konverziju ili konvertirano, a prilozi se vežu uz partiju, ne uz narudžbu. Tri segmenta na kraju završavaju na svakoj partiji namire; samo s potpunim izvornim iznosom, tečajem, iznosom u juanima i prilozima može se usporediti partija po partija.
 
-Primjer partije JS2026-09-A: izvorni iznos 18 240,00 dolara, tečaj 7,1200, iznos u juanima 129 868,80, tri priloga na retku, status čeka konverziju. Kad se pet dokumenata dopuni i bankovna provjera prođe, partija prelazi iz statusa čeka konverziju u konvertirani status; nakon toga inozemni subjekt plaća promotorima u inozemstvu prema globalnom fondu.
+Primjer partije JS2026-09-A: izvorni iznos 18 240,00 dolara, tečaj 7,1200, iznos u juanima 129 868,80, 3 priloga na retku, status čeka konverziju. Kad se pet dokumenata dopuni i bankovna provjera prođe, partija prelazi iz statusa čeka konverziju u konvertirani status; nakon toga inozemni subjekt plaća promotorima u inozemstvu prema globalnom fondu.
 
 U nastavku su po partijama navedeni devet zapisa iz demo registra.
 
-- JS2026-09-A, izvorni iznos 18 240,00 dolara, tečaj 7,1200, u juanima 129 868,80, datum konverzije 2026-09-25, tri priloga, čeka konverziju.
-- JS2026-09-B, izvorni iznos 9 640,00 dolara, tečaj 7,1150, u juanima 68 588,60, datum konverzije 2026-09-25, tri priloga, čeka konverziju.
-- JS2026-09-D, izvorni iznos 7 420,00 dolara, tečaj 7,1200, u juanima 52 830,40, datum konverzije 2026-09-25, tri priloga, čeka konverziju.
-- JS2026-08-C, izvorni iznos 24 180,00 dolara, tečaj 7,0980, u juanima 171 629,64, datum konverzije 2026-08-28, tri priloga, konvertirano.
-- JS2026-08-E, izvorni iznos 15 260,00 dolara, tečaj 7,0980, u juanima 108 315,48, datum konverzije 2026-08-28, tri priloga, konvertirano.
-- JS2026-07-F, izvorni iznos 21 890,00 dolara, tečaj 7,0810, u juanima 155 003,09, datum konverzije 2026-07-29, tri priloga, konvertirano.
-- JS2026-09-C, izvorni iznos 18 422,40 dolara, tečaj 7,1160, u juanima 131 093,80, datum konverzije 2026-09-24, tri priloga, čeka konverziju.
-- JS2026-09-G, izvorni iznos 10 411,20 dolara, tečaj 7,1240, u juanima 74 169,39, datum konverzije 2026-09-22, tri priloga, čeka konverziju.
-- JS2026-09-L, izvorni iznos 8 681,40 dolara, tečaj 7,1080, u juanima 61 707,39, datum konverzije 2026-09-19, tri priloga, konvertirano.
+- JS2026-09-A, izvorni iznos 18 240,00 dolara, tečaj 7,1200, u juanima 129 868,80, datum konverzije 2026-09-25, 3 priloga, čeka konverziju.
+- JS2026-09-B, izvorni iznos 9 640,00 dolara, tečaj 7,1150, u juanima 68 588,60, datum konverzije 2026-09-25, 3 priloga, čeka konverziju.
+- JS2026-09-D, izvorni iznos 7 420,00 dolara, tečaj 7,1200, u juanima 52 830,40, datum konverzije 2026-09-25, 3 priloga, čeka konverziju.
+- JS2026-08-C, izvorni iznos 24 180,00 dolara, tečaj 7,0980, u juanima 171 629,64, datum konverzije 2026-08-28, 3 priloga, konvertirano.
+- JS2026-08-E, izvorni iznos 15 260,00 dolara, tečaj 7,0980, u juanima 108 315,48, datum konverzije 2026-08-28, 3 priloga, konvertirano.
+- JS2026-07-F, izvorni iznos 21 890,00 dolara, tečaj 7,0810, u juanima 155 003,09, datum konverzije 2026-07-29, 3 priloga, konvertirano.
+- JS2026-09-C, izvorni iznos 18 422,40 dolara, tečaj 7,1160, u juanima 131 093,80, datum konverzije 2026-09-24, 3 priloga, čeka konverziju.
+- JS2026-09-G, izvorni iznos 10 411,20 dolara, tečaj 7,1240, u juanima 74 169,39, datum konverzije 2026-09-22, 3 priloga, čeka konverziju.
+- JS2026-09-L, izvorni iznos 8 681,40 dolara, tečaj 7,1080, u juanima 61 707,39, datum konverzije 2026-09-19, 3 priloga, konvertirano.
 
 ![Demo sučelja: partije namire i priloženi dokumenti, po retku iznos u juanima, valuta, izvorni iznos, tečaj, datum konverzije, broj priloga i status](/images/insights/fund-segregation-china-bonded-ecommerce/settlement-batches-documents-demo.webp)
 

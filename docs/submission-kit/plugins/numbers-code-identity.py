@@ -17,11 +17,15 @@ v2.x（REG301 回流）：补「中文金额数词展开值」折叠。母版写
 1000/10000」。现把 `(中文数词)元` 折进 want/known：金额原样存活不报，
 金额写错（缺失/近形）仍报 error。RATIONALE 原声明「万·亿展开值不在射程」
 只落在 miss 侧，本次补齐 extra 侧，与声明一致。
+
+REG311 回流：块首条号与后续千分位分组被空格折叠粘连成假巨数时，按「条号==母版
+第N条 + 块内首个数字 + 尾串在 want」三条硬条件拆回；金额写错仍报缺号。
 """
 import re
 
 from core.textutil import _block_kind, _near_num, cn_number_to_int, id_numbers, wan_face_groups
-from core.consts import _CN_ORD_RE, ORIGINAL_MARKER
+from core.consts import (_CN_ORD_RE, ORIGINAL_MARKER,
+                        local_unit_faces)  # v2.30 上移（REG344 建议二）
 
 # REG308：中文汉字年份（含 ○/〇 圆字）折成 4 位阿拉伯年份。
 # 母版发布说明写「二○○三年八月十八日」，各语按本语惯例写 2003；
@@ -29,6 +33,14 @@ from core.consts import _CN_ORD_RE, ORIGINAL_MARKER
 # 近形多出」。按「改判据不改稿」把中文年份折进 want/known，与 REG305
 # localized_date_years 同族。
 _CN_YEAR_RE = re.compile(r"([〇○零一二三四五六七八九]{4})\s*年")
+
+# REGF08 回流（2026-12-17，ra-write-2）：韩语「천/만/억」既是数量单位也是普通
+# 词首（천연꿀＝天然蜂蜜、만약＝如果）。单位词后紧跟谚文字母时是粘连词首，
+# 不是数量单位；只在 unit_faces_guarded 里掩掉这类粘连，local_unit_faces
+# 本身行为不变（其他语向与既有断言不受影响）。
+_KO_GLUED_UNIT_RE = re.compile(r"(?:천|만|억)(?=[가-힣])")
+# 「1만원 / 3만위안 / 5천달러」这类单位词后接货币/量词仍是真数量单位，不掩。
+_KO_UNIT_TAIL_OK = ("원", "위안", "달러", "유로", "엔", "개", "명", "건", "톤")
 _CN_YEAR_DIGIT = {
     "〇": 0, "○": 0, "零": 0, "一": 1, "二": 2, "三": 3, "四": 4,
     "五": 5, "六": 6, "七": 7, "八": 8, "九": 9,
@@ -48,6 +60,27 @@ def cn_year_fold(block):
             out.add(str(val))
     return out
 
+# v2.20（FEEDBACK 2026-12 回流）：缺锚报错若缺的是日期分量，附补法提示——
+# 日期锚必须写成「本语完整日期形」（月份用本语名），勿加 ISO 数字括注凑锚
+# （那会触发 P69）。母版日期形两种：ISO（2026-09-28）与中文形（2026年9月28日）；
+# 母版块含日期且 miss 值与日期数字有交集才提示，普通编号/代码缺锚不受影响。
+_DATE_ANCHOR_RE = re.compile(
+    r"\d{4}\s*[-./]\s*\d{1,2}\s*[-./]\s*\d{1,2}|\d{4}年\d{1,2}月\d{1,2}日")
+
+_DATE_NUM_RE = re.compile(r"\d+")
+
+
+def date_hint(block, miss):
+    """母版块含日期形且 miss 与日期数字有交集 → 返回补法提示串，否则空串。"""
+    nums = set()
+    for m in _DATE_ANCHOR_RE.finditer(block or ""):
+        nums.update(_DATE_NUM_RE.findall(m.group(0)))
+    if nums and nums & set(miss):
+        return ("；若缺的是日期锚：请写本语完整日期形（月份用本语名），"
+                "勿加 ISO 数字括注，否则触发 P69")
+    return ""
+
+
 RULE = "P36"
 RULES = [RULE]
 PHASE = 50
@@ -55,7 +88,6 @@ CATEGORY = "numbers"
 APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["parsed", "master"]
 SEVERITY = "error"
-ENABLED = True
 
 # 判据真实射程（自检台架据此校验注入点；写窄了会误报，写宽了等于没校验）
 COVERAGE = {"langs": "all", "zones": ['body']}
@@ -100,7 +132,29 @@ RATIONALE = {
                     "只补 got 等价面、不改 want/known：金额写错仍报缺，防线不削弱。"
     "v2.x（REG311 回流）：金额字符类补「千」。母版「处五千元以上五万元以下罚款」"
     "旧正则折不出 5000，47 语按站方口径写 5000 时同一罚则块全报「多出与母版近形"
-    "的 5000」；千进类后 want 含 5000/50000，写错金额（500/5000 漏一位）仍报缺号。",
+    "的 5000」；千进类后 want 含 5000/50000，写错金额（500/5000 漏一位）仍报缺号。"
+    "【REG337 回流 2026-11-29】_MONEY_WORD_RE 原只收 yuan/juan/少数语音译，"
+    "bn/ca/hi/ne/th 用本语文字数词 + 本语 yuan 音译（ইয়ান/iuans/युआन/หยวน）"
+    "写罚则金额时 v2.19 放松不生效，14 罚则块 × 6 语共 81 条误报缺号。"
+    "补 5 语 yuan 音译正形（人民币金额的本语通称，非本币；vi đồng 是本币不收），"
+    "写错数字仍由 near 支报 error，防线不削弱。"
+    "v2.20（REG364 回流 2026-12-03）：译语汉字数字条号（ja「第百二十六条」引用《食品安全法》第一百二十六条）不在 id_numbers 射程，被判「缺 126」。新增 cn_ordinal_faces 折进 got，只补等价面；条号写错仍报缺号。"
+    "【REG311 回流 2026-12-01】id_numbers 的空格分组折叠把块首条号与后续千分位"
+    "金额并成一个假巨数：hy 写 `Հոդված 81 300 000 յուանից`（条号后不接终止符），"
+    "81 与 300 000 粘成 81300000，同一块既报「缺 300/300000」error 又报"
+    "「多出 81300000」warning。47 语条号后带句点或粗体标记故不中招，但口径缺陷"
+    "与语向无关——少写一个句点即同坑。新增 ordinal_glue：仅当粘连串首段等于母版"
+    "块首「第N条」的 N、该 N 是译语块内首个数字、且拆出的尾串恰在母版本块 want 中"
+    "时，才移出粘连串并补回拆分面；金额真写错（尾串不在 want）三条不成立，"
+    "缺号 error 照报。"
+    "v2.21（REGF08 回流，2026-12-17，ra-write-2）：ko 稿写「04090000 천연꿀로」"
+    "（天然蜂蜜），local_unit_faces 把「04090000 천」读成数量单位，折出母版"
+    "根本没有的 4090000000，P36 报「多出标识型数字」——数字在译文里并不存在，"
+    "属判据自造。韩语「천/만/억」既是单位也是普通词首（천연/만약/억울），新增"
+    "unit_faces_guarded：单位词后紧跟谚文字母即粘连词首，掩后再折一遍，只保留"
+    "边界干净或母版 want 要的面；「1만원/3만위안/5천달러」后接货币量词仍按单位"
+    "折（_KO_UNIT_TAIL_OK）。自检补 3 条断言：假巨数不报、母版要的面保留、"
+    "边界干净的面保留。",
 }
 
 # 「一千元 / 一万元 / 三万元以上」→ 1000 / 10000 / 30000（含万·亿）
@@ -111,81 +165,9 @@ RATIONALE = {
 # (?<![\d]) 挡住，不改变 REG302 的既有断言。
 _CN_MONEY_RE = re.compile(r"(?<![\d])([零一二三四五六七八九十百千两]+[万亿]?)元")
 
-# REG304 回流：母版金额写「1万元/5万元」（want 折出 10000/50000），部分语向
-# 按本语计数习惯写成「10 ezer / 50 tisuća / 10 тисяч / 1 หมื่น / 50 riba /
-# 10 آلاف」这类「数字 + 本语千/万单位词」面，ASCII 数字只有 10/50（两位数
-# 被 id_numbers 过滤），折不出母版的万位值，致 11 语 111 条同一块全报缺号。
-# 这里把译语的「数字 + 本语单位词」折成与母版 wan_face_groups 同构的面组
-# {N, N*mult, N*10}（千位词 mult=1000、万位词 mult=10000），只补 got 等价面，
-# 不改 want/known：金额写错（数字改小/单位词错）仍报缺，防线不削弱。
-_LOCAL_UNIT_RE = re.compile(
-    r"(?<![\d.])(\d[\d.,\s\u00a0\u202f]*?)\s*("
-    r"million|millions|millón|millones|milhão|milhões|milione|milioni|"
-    r"miljoen|miljon|milion|миллион|миллиона|миллионов|мільйон|мільёна|мільйона|"
-    r"милион|milyon|milió|milijun|milijon|millió|miljoona|"
-    r"εκατομμύριο|מיליון|მილიონი|მილიონ|միլիոն|triệu|juta|ล้าน|" r"लाख|লক্ষ|مليون|میلیون|ملین|மில்லியன்|මිලියන|milioni|"
-    r"ezer|tisuća|tisíc|tisoč|тисяч|тысяч|хиляди|хиляда|หมื่น|พัน|riba|ribu|"
-    r"آلاف|ألف|אלפים|אלף|ათასი|ათას|만|천|억"
-    r")(?!\d)", re.I)
-_LOCAL_UNIT_MULT = {
-    # REG310：母版「100万元」折出 1000000，译语按本语习惯写
-    # 「1 million / 10 lakh / 1 juta / 1 triệu」这类「数字+百万单位词」面，
-    # ASCII 数字仅 1/10（被 id_numbers 过滤），折不出百万值，同一罚则块全报缺号。
-    "million": 1000000, "millions": 1000000, "millón": 1000000,
-    "millones": 1000000, "milhão": 1000000, "milhões": 1000000,
-    "milione": 1000000, "milioni": 1000000, "miljoen": 1000000,
-    "miljon": 1000000, "milion": 1000000, "miliona": 1000000, "миллион": 1000000,
-    "миллиона": 1000000, "миллионов": 1000000, "мільйон": 1000000,
-    "мільйона": 1000000, "милион": 1000000, "milyon": 1000000,
-    "milió": 1000000, "milijun": 1000000, "milijon": 1000000,
-    "millió": 1000000, "miljoona": 1000000, "εκατομμύριο": 1000000,
-    "מיליון": 1000000, "მილიონი": 1000000, "միլիոն": 1000000,
-    "triệu": 1000000, "juta": 1000000, "ล้าน": 1000000,
-    "लाख": 100000, "লক্ষ": 100000, "مليون": 1000000, "میلیون": 1000000,
-    "ملین": 1000000, "மில்லியன்": 1000000, "මිලියන": 1000000,
-    "milioni": 1000000, "მილიონ": 1000000, "мільёна": 1000000,
-    "ezer": 1000, "tisuća": 1000, "tisíc": 1000, "tisoč": 1000,
-    "тисяч": 1000, "тысяч": 1000, "хиляди": 1000, "хиляда": 1000,
-    "หมื่น": 10000, "พัน": 1000, "riba": 1000, "ribu": 1000,
-    "آلاف": 1000, "ألف": 1000, "אלפים": 1000, "אלף": 1000,
-    "ათასი": 1000, "ათას": 1000, "만": 10000, "천": 1000, "억": 100000000,
-}
-
-
-# REG310 二次回流：部分语向把百万单位词放在数字之前（සිංහල「මිලියන 1ක්」、
-# swahili「yuan milioni 1」），正向「数字+单位词」正则覆盖不到。补后置模式，
-# 仍只折整值面，写错金额（如 මිලියන 9）折出 9000000 不与 want 对齐，不削弱防线。
-_LOCAL_UNIT_AFTER_RE = re.compile(
-    r"(?<!\w)(" + _LOCAL_UNIT_RE.pattern.split(")\s*(")[1].split(")(?!\d)")[0] +
-    r")\s+(\d+)(?!\d)", re.I)
-
-
-def local_unit_faces(block):
-    """译语『数字 + 本语千/万单位词』金额面 -> 与母版 want 对齐的等价面组。"""
-    out = set()
-    for m in _LOCAL_UNIT_RE.finditer(block):
-        raw = re.sub(r"[\s\u00a0\u202f]", "", m.group(1))
-        if not raw or not raw[0].isdigit():
-            continue
-        try:
-            v = int(float(raw.replace(",", "."))) if "." in raw else int(raw)
-        except (ValueError, OverflowError):
-            continue
-        mult = _LOCAL_UNIT_MULT.get(m.group(2).lower(), 0)
-        if not mult or v <= 0:
-            continue
-        # 只补整值面（10 ezer / 1만 → 10000），与母版 want 的万位值对齐。
-        # 不补 v（1/10/50）与 v*10（100/500）：这些低位面不在 want 里，
-        # 加进去会被 near 判「近形多出」，制造新噪声。
-        out.add(str(v * mult))
-    for m in _LOCAL_UNIT_AFTER_RE.finditer(block):
-        mult = _LOCAL_UNIT_MULT.get(m.group(1).lower(), 0)
-        if mult and m.group(2).isdigit():
-            v = int(m.group(2))
-            if v > 0:
-                out.add(str(v * mult))
-    return out
-
+# REG304 三件套（_LOCAL_UNIT_RE/_LOCAL_UNIT_MULT/local_unit_faces）已上移
+# core/consts/text_patterns.py（v2.30 第 5 批）：P19 关键编号面共用同一
+# 词表，不再插件内复制；本插件改为 import（行为不变）。
 
 def _is_localized_date_token(tok, year):
     """6–8 位纯数字串是否是可拆成合法月/日/年的本地化日期。
@@ -228,6 +210,31 @@ def _is_localized_date_token(tok, year):
     return False
 
 
+def unit_faces_guarded(block, want):
+    """本语数量单位面（含韩语粘连词首防护）。
+
+    REGF08 回流（2026-12-17，ra-write-2）：ko 稿写「04090000 천연꿀로」（天然
+    蜂蜜），local_unit_faces 把「04090000 천」读成「0409 万 × 1000」，折出母版
+    根本没有的 4090000000，P36 报「多出标识型数字 4090000000」——数字表里
+    并不存在这个数，属判据自造。单位词后紧跟谚文字母即粘连词首（천연/만약/
+    억울），不是数量单位。
+
+    处理：先按原逻辑折一遍，再掩掉粘连单位折一遍，只保留「边界干净」或
+    「母版 want 确实要」的面。母版要的面一律保留（如「3만원」在 want 里），
+    金额真写错仍走缺号 error，防线不削弱；其他语向无韩文单位，行为不变。
+    """
+    loose = local_unit_faces(block)
+    if not loose:
+        return loose
+    def _mask(m):
+        tail = (m.string or "")[m.end():m.end() + 3]
+        if any(tail.startswith(ok) for ok in _KO_UNIT_TAIL_OK):
+            return m.group(0)
+        return "　"
+    strict = local_unit_faces(_KO_GLUED_UNIT_RE.sub(_mask, block or ""))
+    return loose & (strict | set(want or ()))
+
+
 def localized_date_years(got, want):
     """返回（被本地化日期吞掉的连串集合, 应补回的裸年份集合）。
 
@@ -253,6 +260,21 @@ def localized_date_years(got, want):
     return date_tokens, found
 
 
+def _th_buddhist_year(e, want):
+    """A-10 阶段 3 回流（2026-12-02）：th 佛历年份本地化判定。
+
+    母版写公历「2026」、泰语写佛历「2569」（= 2026 + 543）时，2569 是本地化
+    年份，不是译者补的数字。仅当 e 为 4 位纯数字、且 (e - 543) 恰在母版本块
+    want 的 4 位公历年份集合中，才判为佛历年份放行；真漏写/错写年份（e-543
+    不在 want）、非年份数字（如监管代码）仍照报。
+    """
+    if not (e.isdigit() and len(e) == 4):
+        return False
+    y = int(e) - 543
+    return any(len(w) == 4 and w.isdigit() and int(w) == y
+               and 1900 <= y <= 2100 for w in want)
+
+
 def _cn_amount(s):
     """中文金额词干 → 整数；cn_number_to_int 不收「万/亿」，此处补位。"""
     if s.endswith("万"):
@@ -274,8 +296,92 @@ def cn_money_values(block):
     return out
 
 
+# REG364 回流：ja 把《食品安全法》「第一百二十六条」写成「第百二十六条」（日语法令
+# 惯用汉字数字条号，省略前导「一」），P36 只认 ASCII 数字，判「缺 126」；同篇其它块
+# 母版阿拉伯编号均正常，唯独汉字条号引用被判缺号。译文侧汉字数字条号与阿拉伯数字
+# 等价，折进 got 只补等价面，不改 want/known——条号真写错（写成别的数字）仍是缺号。
+_CN_ART_RE = re.compile(r"第([〇零一二三四五六七八九十百千两]+)[条條]")
+
+
+def cn_ordinal_faces(block):
+    """译语汉字数字条号（第百二十六条）→ 阿拉伯面集合（只折 ≥100，与 P36 射程对齐）。"""
+    out = set()
+    for m in _CN_ART_RE.finditer(block):
+        try:
+            v = cn_number_to_int(m.group(1))
+        except Exception:
+            continue
+        if v is not None and v >= 100:
+            out.add(str(v))
+    return out
+
+
 def _mask_links(text):
     return re.sub(r"\]\([^)]*\)", "]", text)
+
+# v2.19（站方 11-29 清单回流）：译语用本语文字数词表达金额
+# （five-hundred yuan / fünfhundert Yuan / 五百元）时，块内没有阿拉伯数字，
+# 旧判据把母版中文金额折叠出的 want（500 等）判成缺号。这里只放松 miss 侧：
+# 若 want 值来自中文金额折叠（money）且译语块内有金额词（元/yuan 等），
+# 视为金额在场，跳过该 want 的缺号。金额数字写错仍由 near（近形多出）报，
+# 金额整段漏译（块内无金额词）仍报缺号——防线不削弱。
+_MONEY_WORD_RE = re.compile(
+    r"yuan|juan|iuan|iuans|\u0987\u09af\u09bc\u09be\u09a8|\u092f\u0941\u0906\u0928|\u0e2b\u0e22\u0e27\u0e19|\u0458\u0443\u0430\u043d|\u0baf\u0bc1\u0bb5\u0bbe\u0ba9\u0bcd|\u064a\u0648\u0627\u0646|\u06cc\u0648\u0627\u0646|\u5143|\u5186|\u30e4\u30f3|\u76e4|"
+    r"\u044e\u0430\u043d|\u03b3\u03b9\u03bf\u03c5\u03ac\u03bd|\uc6d0|dirham|dinar|rupee|ruble|"
+    r"lira|peso|franc|yen|won|ringgit|baht|real|"
+    r"\u0930\u0941\u092a\u092f|\u0dbb\u0dd4\u0daa4|\u0e1a\u0e32\u0e17",
+    re.I)
+
+
+def _money_present(block):
+    return bool(_MONEY_WORD_RE.search(block or ""))
+
+
+# REG311 回流：条号与后续千分位分组被 id_numbers 粘连成一个假巨数。
+# hy 条号标题按本语习惯写 `Հոդված 81 300 000 յուանից`（条号后不接终止符），
+# id_numbers 的「空格分组」折叠把 81 与 300 000 并成 81300000：母版 want
+# （300000 / 300）判「缺号」error，粘连串又判「多出数字」warning。其余 47 语
+# 条号后带「.」或 `**`，折叠链被断开，所以只有 hy 落坑——但这是判据口径问题
+# 而非稿面问题：任何语向只要「条号 + 空格分组金额」同形即同坑
+# （ru/uk/be 少写一个句点就是 `Статья 81 300 000`）。
+# 只在同时满足三条硬条件时按拆分读法放行：
+#   (a) 连串首个短数字 == 母版块首「第N条/第N章」的 N；
+#   (b) 该 N 是译语块内第一个数字（确为块首条号，不是句中引用）；
+#   (c) 拆出的尾串恰等于母版本块 want 中的某个值。
+# 金额真写错（尾串不在 want）时三条不成立，缺号 error 照报——防线不削弱。
+_ORD_HEAD_RE = re.compile(r"^\s*第\s*([0-9]+|[零一二三四五六七八九十百千两]+)\s*[条章]")
+_SP_G = "[ \\u00a0\\u202f]"
+
+
+def block_ordinal(block):
+    """母版块首「第N条 / 第N章」的阿拉伯 N；块首不是条号则返回空串。"""
+    m = _ORD_HEAD_RE.match(block or "")
+    if not m:
+        return ""
+    s = m.group(1)
+    if s.isdigit():
+        return str(int(s))
+    v = cn_number_to_int(s)
+    return str(v) if v else ""
+
+
+def ordinal_glue(got, want, block, ord_str):
+    """返回（应移出的粘连串, 应补回的拆分面）。判定条件见上方注释。"""
+    if not ord_str or not want:
+        return set(), set()
+    m = re.search(r"(?<![\d.,])" + re.escape(ord_str) +
+                  r"((?:" + _SP_G + r"\d{3}){1,})", block or "")
+    if not m or re.search(r"\d", (block or "")[:m.start()]):
+        return set(), set()
+    tail = re.sub(r"[^\d]", "", m.group(1))
+    comp = ord_str + tail
+    if comp not in got or comp in want or tail not in want:
+        return set(), set()
+    add = {tail}
+    for g in re.findall(r"\d{3}", m.group(1)):
+        if g in want:
+            add.add(g)
+    return {comp}, add
 
 
 def run(view, emit):
@@ -308,6 +414,7 @@ def run(view, emit):
         if any(year):
             known |= set().union(*year)
         wan = [wan_face_groups(x) for x in src]
+        ords = [block_ordinal(x) for x in src]     # REG311：条号粘连拆分用
         for lg in sorted(art.parsed):
             if lg == ml:
                 continue
@@ -330,32 +437,59 @@ def run(view, emit):
                                  % (bi + 1, " / ".join(extra3[:5])))
                     continue
                 got = id_numbers(_mask_links(blk))
+                # v2.19：译语全篇数字集合，用于块对齐降级（编号被拆到别块）
+                lang_all_got = id_numbers(_mask_links("\n".join(art.blocks(lg))))
                 # REG304：译语「数字 + 本语千/万单位词」金额面折进 got，
                 # 与母版 wan_face_groups 的 {N, N*10000, N*10} 对齐。
-                got = got | local_unit_faces(blk)
+                # REGF08：单位词后紧跟谚文字母（천연/만약）不是数量单位，
+                # 只保留边界干净或母版 want 要的面，避免自造假巨数。
+                got = got | unit_faces_guarded(blk, want)
+                # REG364：译语汉字条号（第百二十六条）与阿拉伯等价
+                got = got | cn_ordinal_faces(blk)
                 # REG305：本地化日期串中的年份分量补位（不改变 want/known）
                 date_tokens, date_years = localized_date_years(got, want)
                 got = (got - date_tokens) | date_years
+                # REG311：条号与千分位金额粘连（`Հոդված 81 300 000`）按拆分读法放行
+                glue_drop, glue_add = ordinal_glue(got, want, _mask_links(blk), ords[bi])
+                if glue_drop:
+                    got = (got - glue_drop) | glue_add
+                # v2.19：只放松 miss 侧——
+                #  (a) 块对齐：want 值在译语全篇出现（判据块切分拆开）→ 不报；
+                #  (b) 文字数词金额：money 来源 want 且译语块含金额词 → 不报。
+                money_set = money[bi]
                 miss = sorted(v for v in want - got
-                              if not any(v in g and (g & got) for g in wan[bi]))
+                              if not any(v in g and (g & got) for g in wan[bi])
+                              and not (v in lang_all_got)          # (a)
+                              and not (v in money_set and _money_present(blk)))  # (b)
                 extra = sorted(got - want)
                 near = [e for e in extra
-                        if any(_near_num(e, w) for w in want)]
+                        if any(_near_num(e, w) for w in want)
+                        and not (money[bi] and _money_present(blk))]
                 if miss:
                     emit(RULE, "error", "%s/%s" % (lg, art.slug),
-                         "第%d块缺少母版中的编号/代码 %s（块内实际：%s）"
+                         "第%d块缺少母版中的编号/代码 %s（块内实际：%s）%s；"
+                         "若译语以拼写数词书写该值（如 bn ত্রিশ হাজার / "
+                         "hu harmincezer / el τριάντα χιλιάδες），同样判缺——"
+                         "金额/编号一律改用阿拉伯数字对齐母版锚"
                          % (bi + 1, " / ".join(miss[:5]),
-                            " / ".join(sorted(got)[:6]) or "无"))
+                            " / ".join(sorted(got)[:6]) or "无",
+                            date_hint(src[bi], miss)))
                 if near:
                     emit(RULE, "error", "%s/%s" % (lg, art.slug),
                          "第%d块多出与母版数字近形的 %s（疑为错写/漏改一处，逐字核对）"
                          % (bi + 1, " / ".join(near[:5])))
                 other = [e for e in extra if e not in near and e not in known]
+                # A-10 阶段 3 回流（2026-12-02）：th 用佛历纪年（公历 + 543），
+                # 母版写「2026」、th 写「ปี 2569 (2026)」时 2569 是本地化年份，
+                # 不是译者补的数字。只当 e 为 4 位数字、且 (e - 543) 恰在母版
+                # 本块 want（年份集合）中，才从 other 移出；真漏写/错写年份、
+                # 非年份数字仍照报（e - 543 不在 want 或 e 非 4 位）。
+                if lg == "th":
+                    other = [e for e in other
+                             if not _th_buddhist_year(e, want)]
                 if other:
                     emit(RULE, "warning", "%s/%s" % (lg, art.slug),
                          "第%d块多出母版没有的数字 %s（可能是译者补的年份/汇率，需确认）"
                          % (bi + 1, " / ".join(other[:5])))
 
 
-def review(finding, view):
-    return finding

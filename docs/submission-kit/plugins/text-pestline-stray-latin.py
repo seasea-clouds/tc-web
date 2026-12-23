@@ -28,7 +28,6 @@ CATEGORY = "text"
 APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["parsed", "master"]
 SEVERITY = "warning"
-ENABLED = True
 
 COVERAGE = {"langs": "all", "zones": ["body"]}
 
@@ -69,7 +68,7 @@ _EN_CORE = re.compile(r"Exported to the People.s Republic of China")
 _PARENS = re.compile(r"\([^)]*\)|\[[^\]]*\]|【[^】]*】|《[^》]*》")
 
 
-def _pestline_stray(seg, allow, taxa):
+def _pestline_stray(seg, allow, taxa, official=None):
     """名录行学名剥离后的孤立拉丁残留词表（空表 = 干净）。"""
     if not _STRROW.match(seg):
         return []
@@ -88,7 +87,8 @@ def _pestline_stray(seg, allow, taxa):
     body = _RUN4.sub(" ", body)
     body = _TAXON_EXT.sub(" ", body)
     body = _PARENS.sub(" ", body)
-    res = latin_residue(body, 1, allow=allow, taxa=taxa)
+    res = latin_residue(body, 1, allow=allow, taxa=taxa,
+                        official=official)
     return sorted(res)
 
 
@@ -108,7 +108,7 @@ def _exempt_by_master(words, master_block):
 
 
 def run(view, emit):
-    _lexicon.set_official_en(view)
+    official = _lexicon.official_en_re(view)
     allow = latin_allow(view)
     taxa = latin_taxon(view)
     for art in view.articles:
@@ -121,7 +121,8 @@ def run(view, emit):
                 mb = master_blocks[bi - 1] if bi - 1 < len(master_blocks) else ""
                 hit = None
                 for line in block.splitlines():
-                    words = _pestline_stray(line, allow, taxa)
+                    words = _pestline_stray(line, allow, taxa,
+                                            official)
                     if words:
                         rest = _exempt_by_master(words, mb)
                         if rest:
@@ -134,5 +135,3 @@ def run(view, emit):
                     break
 
 
-def review(finding, view):
-    return finding

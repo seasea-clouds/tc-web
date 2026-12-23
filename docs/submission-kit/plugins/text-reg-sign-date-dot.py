@@ -23,7 +23,6 @@ CATEGORY = "text"
 APPLIES_TO = ["regulation"]
 NEEDS = ["parsed"]
 SEVERITY = "warning"
-ENABLED = True
 
 COVERAGE = {"langs": "all", "zones": ["body"]}
 
@@ -37,7 +36,12 @@ RATIONALE = {
           "年份+点开头，R22 的 _YEAR_LEAD_RE 已放行，但 core 的 _block_kind 仍按 "
           "_OL_RE 判成 LIST，P21/P22/P23 三族连锁报红（实测 3 error）。同一正则"
           "补判 `YYYY. … DD.` 单行日期块，提示加 `Kelt:` 等日期标签或改无点写法；"
-          "射程仍限末尾 5 块且整块单行，正文中的年份列表不受影响。",
+          "射程仍限末尾 5 块且整块单行，正文中的年份列表不受影响。"
+          "v2（2026-12-13 REG427 二次收口裁决落地）：提示改为**标签优先**——"
+          "hu/sr 正字法要求日序加点，无点日期与 P109 冲突；行首加本语日期标签"
+          "（Kelt:/Датум:/Den:/Annettu:/Datum: 等）即脱离列表形状，P96/R65/"
+          "P109 三条同时归绿。无点写法降为次选。REG429 第二次实证后合并裁决："
+          "落款块首 NN. 形任何语向都不得出现。",
 }
 
 _DATE_LINE = re.compile(r"(?m)^\d{1,2}\.\s+\S.{0,40}\d{4}\s*$")
@@ -63,16 +67,19 @@ def run(view, emit):
                 if _DATE_LINE.match(block):
                     emit(RULE, SEVERITY, "%s/%s" % (lg, art.slug),
                          "落款日期写成行首序号点形状 %r；Markdown 会按有序列表解析，"
-                         "R22/P21/P22/P23 会误判成数字列表块，请改为无点日期写法"
+                         "R22/P21/P22/P23 会误判成数字列表块。首选改法：行首加本语"
+                         "日期标签（hu Kelt: / sr・bg・ru Датум: / de Den: / fi "
+                         "Annettu: / hr・sl・cs Datum: / ro Data: 等，正解口径见 "
+                         "P118），标签后 R65 同步归绿；无点日期写法为次选"
                          % block.strip())
                     continue
                 if _YEAR_DATE_LINE.match(block):
                     emit(RULE, SEVERITY, "%s/%s" % (lg, art.slug),
                          "落款日期块以四位年份+点开头 %r；Markdown 仍会按有序列表"
-                         "解析，P21/P22/P23 会误判成数字列表块，请在日期前加标签"
-                         "（Kelt:/Dne/Den/Annettu 等）或改为无点日期写法"
+                         "解析，P21/P22/P23 会误判成数字列表块。首选改法：行首加本语"
+                         "日期标签（hu Kelt: / sr・bg・ru Датум: / de Den: / fi "
+                         "Annettu: / hr・sl・cs Datum: / ro Data: 等，正解口径见 "
+                         "P118），标签后 R65 同步归绿；无点日期写法为次选"
                          % block.strip())
 
 
-def review(finding, view):
-    return finding

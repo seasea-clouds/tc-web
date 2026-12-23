@@ -1,8 +1,10 @@
 # -*- coding: utf-8 -*-
 """core/checker.py — 检查调度（冻结）。
 
-职责只有三件：装载插件 → 建视图 → 收 finding。**不含任何判据**。
-判据在 plugins/<category>-<name>.py，一规则一文件。
+职责只有三件：装载插件 → 建视图 → 收 finding。**不含任何稿件判据**。
+判据在 plugins/<category>-<name>.py，一规则一文件。这里只发三条包级守卫
+（C01 配置故障 / F10 包读不出 / M03 slug 重复）：包不成立时插件层跑不起来，
+它们与 rules_filter 无关、恒放行。
 """
 # 治理声明：本文件属机制层，不承载策略数据；改动须走 README「治理」节的 L3 流程
 #（先登记理由 → 行为级等价断言 → selftest --kit 全量），提交说明带 [arch]
@@ -73,6 +75,20 @@ def resolve_check_root(path):
     """
     if not path or not os.path.isdir(path):
         return path, ""
+    # 条目内容层（REG364 回流，2026-12-04 第 1 批）：直接含 content/ 的
+    # slug 层（如 <条目>/work/regulation/<slug>/）。这种形状传进来 S01 会
+    # 报「没有 insight/regulation 结构」，且逐篇正文判据因 view.articles
+    # 为空一条都不执行——探针者极易把「0 命中」误读成「判据失效」。只提示
+    # 不改写：自动改写会悄悄变更被检对象。
+    if os.path.isdir(os.path.join(path, "content")) and \
+            not os.path.isdir(os.path.join(path, "work")) and \
+            not os.path.isdir(os.path.join(path, "insight")) and \
+            not os.path.isdir(os.path.join(path, "regulation")):
+        return path, (
+            "这是条目内容层（顶层是 content/ 与 submission.json）：S01 会报"
+            "「没有 insight/regulation 结构」，其余正文级判据一条都不会执行；"
+            "单篇检查请传条目根（含 work/，会自动归一化）或内容根"
+            "（含 insight/|regulation/）")
     if os.path.isdir(os.path.join(path, "insight")) or \
             os.path.isdir(os.path.join(path, "regulation")):
         return path, ""        # 已是内容根形状，不误改写
@@ -145,15 +161,11 @@ def check(path, glossary=None, ctx=None):
     enabled = ctx.rules_filter
 
     def add(rule, severity, slug, detail):
-        # 插件装载器把「启用插件声明的规则并集」放进 Context；
-        # 未声明的规则不产出，实现插件级启停。None = 库直调（自检臂）。
-        # CORE_RULES（C01/H01/H02）不在插件并集里，必须显式放行：
-        # 否则「策略库未加载 / 契约配置错误 / Context 配置错误」这三类
-        # 配置故障会被自己的过滤器吞掉，check 仍判 PASS（2026-11-14 实测：
-        # 注入 config_errors 后 0 条 C01、退出码 0）。
-        if (enabled is not None and rule not in enabled
-                and rule not in CORE_RULES):
-            return
+        # 只发 core 自己的包级守卫（C01 配置故障 / F10 包读不出 / M03
+        # slug 重复），**不过 rules_filter**：它们说的是「这次检查不完整」
+        # 或「包本身不成立」，与选跑哪些判据无关。子集过滤若把它们滤掉，
+        # 坏包会得到一份「PASS」——2026-11-14 实测 C01 被过滤器吞掉；
+        # 2026-12-05 实测包读不出 + 子集过滤 = 0 条、退出码 0，同病。
         findings.append(Finding(rule, severity, slug, detail))
 
     # A03/I07：术语表未加载或契约不可用，不能伪装成「检查通过」
@@ -203,7 +215,7 @@ def check(path, glossary=None, ctx=None):
 
     # 「整包没有条目结构」也不在这里报：S01 插件对零条目有专门口径
     # （view.articles 为空时输出「压缩包内没有…结构」），core 继续往下走让
-    # 插件层开口，否则这类包会得到「core 报了、其余 178 个插件一条没跑」的半份结论。
+    # 插件层开口，否则这类包会得到「core 报了、其余插件一条没跑」的半份结论。
 
     # M4（2026-11-12）：旧判据引擎 check_article 已删除，稿件判据唯一来源是
     # plugins/。这里只剩包级守卫：包读不出来、没有条目结构、条目 slug 重复——
@@ -215,25 +227,48 @@ def check(path, glossary=None, ctx=None):
         slugs.add(slug)
 
     plugins, _skipped = plugins_for(ctx)
+    # 射程按「包里实际有哪些条目类别」收窄：APPLIES_TO 声明了类别的插件，
+    # 只在包里至少有一个该类别条目时才跑；包里一个条目都没有时照跑
+    # （结构类判据要对空包出声）。此前这里是 `or True`——声明形同虚设，
+    # 只声明 regulation 的 64 条判据在纯 insight 包上每篇空跑。
+    kinds = {kd for (kd, _slug) in articles}
     active = [p for p in plugins
               if p["style"] == "new" and p["enabled"]
-              and (not p["applies_to"] or True)]
+              and (not p["applies_to"] or not kinds
+                   or kinds.intersection(p["applies_to"]))]
     if active:
         pkg = _view.PackageView(path, files, ctx=ctx)
         for p in active:
             buf = []
             try:
-                p["module"].run(pkg, lambda r, s, sl, d, _b=buf: _b.append(
-                    Finding(r, s, sl, d)))
+                # v2.48：插件 emit 也要过 rules_filter——此前只有 checker
+                # 内建 finding（C01/F10/M03）走 add 过滤，插件 finding 直接
+                # append 绕过了过滤器；全集 rules_filter 下无差别，但
+                # --intro-only 这类子集过滤会整批失效（实测 A-01 过滤后
+                # 仍出 P107/F15）。过滤语义与 add 一致：CORE_RULES 恒放行。
+                def _emit(r, s, sl, d, _b=buf):
+                    if (enabled is not None and r not in enabled
+                            and r not in CORE_RULES):
+                        return
+                    _b.append(Finding(r, s, sl, d))
+                p["module"].run(pkg, _emit)
                 reviewed = []
-                for f in buf:
-                    rv = p["module"].review(f, pkg)
-                    if rv is None:
-                        continue
-                    if isinstance(rv, (list, tuple)):
-                        reviewed.extend(x for x in rv if x is not None)
-                    else:
-                        reviewed.append(rv)
+                # review 是可选钩子（契约 v2）：模块有 callable 的 review
+                # 就过钩子（None 丢弃 / list·tuple 展开），否则按恒等处理
+                # ——271/271 插件的 review 均为 `return finding`，恒等路径
+                # 与钩子路径行为逐字相同。
+                rev = getattr(p["module"], "review", None)
+                if callable(rev):
+                    for f in buf:
+                        rv = rev(f, pkg)
+                        if rv is None:
+                            continue
+                        if isinstance(rv, (list, tuple)):
+                            reviewed.extend(x for x in rv if x is not None)
+                        else:
+                            reviewed.append(rv)
+                else:
+                    reviewed = buf
                 for f in reviewed:
                     if isinstance(f, Finding):
                         findings.append(f)
@@ -323,26 +358,29 @@ def _run_batch(root, args, base_ctx):
             results[w] = [f.as_dict() for f in check(w, ctx=c)]
 
     rows = []
-    total_err = total_warn = total_cfg = 0
+    total_err = total_warn = total_info = total_cfg = 0
     for w in works:
         fs = results[w]
         errs = [f for f in fs if f["severity"] == "error"]
         warns = [f for f in fs if f["severity"] == "warning"]
+        infos = [f for f in fs if f["severity"] == "info"]
         cfgs = [f for f in fs if f["rule"].startswith("C0")]
         total_err += len(errs)
         total_warn += len(warns)
+        total_info += len(infos)
         total_cfg += len(cfgs)
         rel = os.path.relpath(w, os.path.abspath(root)).replace(os.sep, "/")
         rows.append({"work": rel, "result": "PASS" if not errs else "FAIL",
                      "errors": len(errs), "warnings": len(warns),
-                     "findings": fs})
+                     "infos": len(infos), "findings": fs})
         if args.json:
             continue
-        print("== %s  %s（%d error, %d warning）"
-              % (rel, rows[-1]["result"], len(errs), len(warns)))
+        print("== %s  %s（%d error, %d warning, %d info）"
+              % (rel, rows[-1]["result"], len(errs), len(warns), len(infos)))
         if not args.quiet:
             for f in fs:
-                sev = "ERROR" if f["severity"] == "error" else "WARN "
+                sev = ("ERROR" if f["severity"] == "error"
+                       else "INFO" if f["severity"] == "info" else "WARN ")
                 print("  [%s] %-3s %-26s %s"
                       % (sev, f["rule"], f["article"], f["detail"]))
     if args.json:
@@ -350,13 +388,15 @@ def _run_batch(root, args, base_ctx):
                           "works": len(works),
                           "result": "PASS" if not total_err else "FAIL",
                           "errors": total_err, "warnings": total_warn,
+                          "infos": total_info,
                           "configErrors": total_cfg,
                           "packages": rows}, ensure_ascii=False, indent=2))
     else:
         print("-" * 60)
-        print("批量结果：%s（%d 个投稿包，%d error, %d warning）"
+        print("批量结果：%s（%d 个投稿包，%d error, %d warning, %d info）"
               % ("PASS" if not total_err else "FAIL",
-                 len(works), total_err, total_warn))
+                 len(works), total_err, total_warn, total_info))
     if total_cfg:
         return 2
+    # info 不计入退出码：报告清单层，不阻断交付（v2140 info 档）。
     return 0 if not total_err else 1

@@ -3,7 +3,7 @@
 
 条件只由语向 + 词形决定，不依赖术语契约、不绑篇目锚点。
 """
-from plugins._language import check_neighbor_contamination
+from plugins._lang import check_neighbor_contamination
 
 RULE = "P68"
 RULES = [RULE]
@@ -12,7 +12,6 @@ CATEGORY = "language"
 APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["parsed"]
 SEVERITY = "error"
-ENABLED = True
 
 # 判据真实射程（自检台架据此校验注入点；写窄了会误报，写宽了等于没校验）
 COVERAGE = {"langs": "all", "zones": ['body']}
@@ -34,5 +33,3 @@ def run(view, emit):
         check_neighbor_contamination(view, art.parsed, art.slug, _add)
 
 
-def review(finding, view):
-    return finding

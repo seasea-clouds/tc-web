@@ -10,12 +10,13 @@
 语向按本语习惯写「25 December 2025」，P77 把月份 12 当硬锚，一篇报 44 条
 warning，全是同一形状假阳；P62 早已定「月份是词形，不判」。
 
-五向断言：
+六向断言：
   ① 年月日 + 月名词形：只缺月份 → 不报；
   ② 同块年份被压掉 → 仍报（年仍是硬锚）；
   ③ 同块日期整条被压掉 → 年月日三个锚全报；
   ④ 非日期数字（「共 12 项」）丢成数词 → 仍报（豁免只认日期写法）；
-  ⑤ ISO 写法 `2025-12-25` 同样只豁免月份。
+  ⑤ ISO 写法 `2025-12-25` 同样只豁免月份；
+  ⑥ 同段省年日期 `11 月 22 日`（REG439 实测）也只豁免月份，年份照旧硬锚。
 """
 import importlib.util
 import os
@@ -35,6 +36,7 @@ def _load_plugin():
 
 ZH_CN = "本公告自 2025 年 12 月 25 日起施行，电子版与纸质版并行。"
 ZH_ISO = "本公告自 2025-12-25 起施行，电子版与纸质版并行。"
+ZH_MD = "本公告 2021 年 9 月 7 日发布、11 月 22 日实施，替代 2013 年版。"
 ZH_OTHER = "本清单共 12 项措施，企业应按项核对。"
 
 
@@ -71,6 +73,14 @@ def main():
         miss(ZH_ISO, "This announcement takes effect on 25 December 2025.") == [])
     chk("ISO 日期年份丢失仍报",
         "2025" in miss(ZH_ISO, "This announcement takes effect on 25 December."))
+
+    # ⑥ 同段后一个日期省年（REG439 实测形状）：只豁免月份 11，不连累别的
+    chk("省年日期「11月22日」只豁免月份",
+        miss(ZH_MD, "Issued on 7 September 2021 and effective from "
+                    "22 November 2021, it replaces the 2013 edition.") == [])
+    chk("省年日期：年份被压掉仍报",
+        "2021" in miss(ZH_MD, "Effective from 22 November, it replaces the "
+                              "2013 edition."))
 
     fails = 0
     for name, ok in cases:

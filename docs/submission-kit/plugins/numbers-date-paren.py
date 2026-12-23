@@ -15,7 +15,6 @@ CATEGORY = "numbers"
 APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["parsed"]
 SEVERITY = "error"
-ENABLED = True
 
 # 判据真实射程（自检台架据此校验注入点；写窄了会误报，写宽了等于没校验）
 COVERAGE = {"langs": "all", "zones": ['body']}
@@ -42,8 +41,8 @@ def run(view, emit):
                 if m:
                     emit(RULE, SEVERITY, "%s/%s" % (lg, art.slug),
                          "第%d块出现数字日期括注 %s（官方日期用本语完整日期形，"
-                         "不得追加冗余数字括注）" % (bi + 1, m.group(0)))
+                         "不得追加冗余数字括注；修法＝删去括注、保留括注前的"
+                         "本语完整日期形，勿回退成 ISO 纯数字日期——那会让 "
+                         "P36/P118 数字锚丢失）" % (bi + 1, m.group(0)))
 
 
-def review(finding, view):
-    return finding

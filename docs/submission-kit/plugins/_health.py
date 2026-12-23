@@ -194,7 +194,7 @@ def _p39_hits(src, pat):
     return out
 
 
-def _bn_chandrabindu_hits(src):
+def _bn_chandrabindu_hits(src, allow=()):
     """P38：返回 [(行号, 码位序号, 词形, 前一位码点串), ...]。
 
     形状：CANDRABINDU(U+0981) 紧跟在裸辅音字母（U+0995..U+09B9, Lo）之后。
@@ -203,7 +203,11 @@ def _bn_chandrabindu_hits(src):
     被批量替换打成了 U+0981。
     只管 Bengali 区段：同一形状在 Devanagari 里合法（ne 后置词 सँग、hi
     महँगा），实测会误伤 29 处，所以不许扩到 hi/ne。
+    allow：本语合法词表（judge-forms `P38|allow|bn`，REG321 建议回流）——
+    bn 序数词族（পঁচিশ 25、পঁয়ত্রিশ 35、পঁয়তাল্লিশ 45 等）的正字就是
+    「প + CANDRABINDU」，命中词表即静默；与 core 常量 BN_CB_ALLOW 并集。
     """
+    allow = allow or ()
     out = []
     for i, ln in enumerate(src.split("\n"), 1):
         for k, ch in enumerate(ln):
@@ -216,7 +220,7 @@ def _bn_chandrabindu_hits(src):
             if unicodedata.category(prev) != "Lo":
                 continue
             w = _bn_word_at(ln, k)
-            if w in BN_CB_ALLOW:
+            if w in BN_CB_ALLOW or w in allow:
                 continue
             out.append((i, k, w, "U+%04X" % o))
     return out
@@ -415,7 +419,19 @@ def _p40_bad_end(lang, excerpt):
     return (True, last)
 
 
+# F-11 回流（dz-write-4，2026-12-17 维护者线）：零宽连接符/非连接符（ZWJ/ZWNJ
+# U+200D/U+200C、U+FEFF）是词内连接符，不是词界。旧 `_repeat_is_word_ch` 把
+# Cf 类零宽字符判成非词字符，`නම්‍යශීලී`（灵活，含 ZWJ）被切成 `නම්` + `යශීලී`，
+# 与前一系词 `නම්` 撞成「相邻重复词」假红（si 句内 `... නම් නම්‍යශීලී ...`）。
+# 全库 1017 份含零宽的 mdx 探针：改后 8 文件命中变化——5 份 si 的真重复词
+# （රූපලාවණ්‍ය රූපලාවණ්‍ය / අමුද්‍රව්‍ය අමුද්‍රව්‍ය / ද්‍රව්‍ය ද්‍රව්‍ය /
+# වෛද්‍ය වෛද්‍ය）从漏检变命中（真缺陷），si 假红消失；fa 1 份旧误报消失。
+_ZW_JOIN = "\u200c\u200d\ufeff"
+
+
 def _repeat_is_word_ch(ch):
+    if ch in _ZW_JOIN:
+        return True
     cat = unicodedata.category(ch)
     return cat[0] in ("L", "N", "M") or ch.isalnum()
 

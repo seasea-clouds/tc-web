@@ -21,7 +21,6 @@ CATEGORY = "text"
 APPLIES_TO = ["regulation"]
 NEEDS = ["parsed", "master"]
 SEVERITY = "warning"
-ENABLED = True
 
 COVERAGE = {"langs": "all", "zones": ["body"]}
 
@@ -68,7 +67,6 @@ def evaluate(mblocks, tblocks, imp, exp):
 
 
 def run(view, emit):
-    _lexicon.set_judge(view, RULE)
     imp_map = _lexicon.judge_map(view, RULE, "import")
     exp_map = _lexicon.judge_map(view, RULE, "export")
     for art in view.articles:
@@ -89,5 +87,3 @@ def run(view, emit):
                 emit(RULE, SEVERITY, "%s/%s" % (lg, art.slug), detail)
 
 
-def review(finding, view):
-    return finding

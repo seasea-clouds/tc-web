@@ -15,7 +15,6 @@ CATEGORY = "parity"
 APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["parsed", "master"]
 SEVERITY = "error"
-ENABLED = True
 
 # 判据真实射程（自检台架据此校验注入点；写窄了会误报，写宽了等于没校验）
 COVERAGE = {"langs": "all", "zones": ['body']}
@@ -46,5 +45,3 @@ def run(view, emit):
                  % (bi, rows, den, ml, ratio, med))
 
 
-def review(finding, view):
-    return finding

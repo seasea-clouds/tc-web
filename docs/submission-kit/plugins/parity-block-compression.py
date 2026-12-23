@@ -14,10 +14,9 @@ RULE = "P83"
 RULES = [RULE]
 PHASE = 60
 CATEGORY = "parity"
-APPLIES_TO = ["regulation"]
+APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["parsed", "master"]
 SEVERITY = "warning"
-ENABLED = True
 
 COVERAGE = {"langs": "all", "zones": ["body"]}
 
@@ -78,5 +77,3 @@ def run(view, emit):
                             round(100.0 * med), round(100.0 * _RATIO_FLOOR)))
 
 
-def review(finding, view):
-    return finding

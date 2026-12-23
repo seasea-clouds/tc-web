@@ -4,8 +4,11 @@
 两种插件形态：
 
 **新形态（唯一允许新增的形态）**：`plugins/<category>-<name>.py`，模块级常量
-RULE / RULES / PHASE / CATEGORY / APPLIES_TO / NEEDS / SEVERITY / ENABLED /
-RATIONALE，以及 run(view, emit) 与 review(finding, view)。
+RULE / RULES / PHASE / CATEGORY / APPLIES_TO / NEEDS / SEVERITY /
+RATIONALE / COVERAGE，以及 run(view, emit)；review(finding, view) 是
+可选钩子（有则过钩子，无则按恒等处理）。必填项的
+唯一定义在 `core/plugin_contract.py`——与 `rules import` 的静态校验、
+`doctor` 的架构守卫同解，三处不再各说各话。
 
 插件必须声明 RULE 常量；缺常量按装配错误报出（不产出规则）。
 
@@ -28,11 +31,14 @@ import re
 import sys
 
 from core.consts import PLUGIN_CATEGORIES
+from core import model
+from core.plugin_contract import (REQUIRED_CONSTS as REQUIRED_ATTRS,
+                                  RATIONALE_MIN, needs_problems,
+                                  phase_problems)
 
 NEW_NAME_RE = re.compile(r"^([a-z][a-z0-9]*)-([a-z0-9]+(?:-[a-z0-9]+)*)\.py$")
-REQUIRED_ATTRS = ("RULE", "RULES", "PHASE", "CATEGORY", "APPLIES_TO", "NEEDS",
-                  "SEVERITY", "ENABLED", "RATIONALE")
-RATIONALE_MIN = 80
+# REQUIRED_ATTRS / RATIONALE_MIN 取自 core/plugin_contract（保留原名供既有
+# import 方使用，如 selftest/_strategy_home.py）。
 
 
 class PluginError(Exception):
@@ -153,8 +159,16 @@ def _load_new(fp, raw, sha, kit_dir, stem, category, name):
                           % (os.path.basename(fp), rule, RATIONALE_MIN))
     if not hasattr(mod, "run") or not callable(mod.run):
         raise PluginError("插件 %s 缺 run(view, emit)" % fp)
-    if not hasattr(mod, "review") or not callable(mod.review):
-        raise PluginError("插件 %s 缺 review(finding, view)" % fp)
+    # NEEDS / PHASE 词表校验：热插拔装载不经 `rules import` 的静态门，
+    # 这里必须自行校验（与导入、doctor 架构守卫同解，唯一定义在
+    # core/plugin_contract.py）。模块已执行，坏值在这里拦截而不是等
+    # int(PHASE) 抛裸 TypeError。
+    probs = phase_problems(mod.PHASE)
+    if probs:
+        raise PluginError("插件 %s：%s" % (os.path.basename(fp), probs[0]))
+    probs = needs_problems(mod.NEEDS)
+    if probs:
+        raise PluginError("插件 %s：%s" % (os.path.basename(fp), probs[0]))
     rjson = json.dumps({rule: str(rationale[rule])}, ensure_ascii=False,
                        sort_keys=True, separators=(",", ":"))
     return {
@@ -165,7 +179,7 @@ def _load_new(fp, raw, sha, kit_dir, stem, category, name):
         "rationale": {rule: str(rationale[rule])},
         "rationale_sha": hashlib.sha256(rjson.encode("utf-8")).hexdigest(),
         "source_sha": sha, "path": fp, "module": mod,
-        "enabled": True, "default_enabled": bool(mod.ENABLED),
+        "enabled": True, "default_enabled": True,
     }
 
 
@@ -206,7 +220,7 @@ def discover(kit_dir, tolerant=False):
             info = _load_new(fp, raw, sha, kit_dir, base[:-3],
                              m.group(1), m.group(2))
             for r in info["rules"]:
-                if registry_ok and r not in _consts.KNOWN_RULES:
+                if registry_ok and r not in model.get_known_rules():
                     raise PluginError("插件 %s 声明了未注册规则 %s"
                                       % (base, r))
                 if r in seen_rules:
@@ -222,7 +236,8 @@ def discover(kit_dir, tolerant=False):
         seen_ids.add(info["id"])
         for r in info["rules"]:
             seen_rules[r] = info["id"]
-        # 启停：ENABLED 常量给默认值，.state 显式覆盖优先
+        # 启停：默认全部启用，.state 显式覆盖优先（ENABLED 常量已从契约
+        # 移除——271/271 均为 True，名单机制才是真实开关）
         if info["id"] in disabled:
             info["enabled"] = False
         elif info["style"] == "new" and not info["default_enabled"]:
@@ -255,7 +270,7 @@ def coverage(plugins):
         # 没有注册表就没有「应有清单」，此时报「全部规则未声明」只是刷屏；
         # 真实故障由 doctor 单列一条 C01。
         return declared, frozenset()
-    return declared, frozenset(_consts.KNOWN_RULES) - declared
+    return declared, frozenset(model.get_known_rules()) - declared
 
 
 def report(plugins, verbose=False):

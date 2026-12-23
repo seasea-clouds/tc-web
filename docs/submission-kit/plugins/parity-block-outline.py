@@ -5,6 +5,7 @@
 这是「一比一结构」的最终判据。
 """
 
+from core.consts import _BLOCK_MISALIGN_CRLF_HINT
 from core.textutil import outline_diff
 
 RULE = "P23"
@@ -14,7 +15,6 @@ CATEGORY = "parity"
 APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["parsed", "master"]
 SEVERITY = "error"
-ENABLED = True
 
 # 判据真实射程（自检台架据此校验注入点；写窄了会误报，写宽了等于没校验）
 COVERAGE = {"langs": "all", "zones": ['body']}
@@ -40,10 +40,10 @@ def run(view, emit):
             if cur == base:
                 continue
             diffs = outline_diff(base, cur)
+            crlf = ("〔根因提示：" + _BLOCK_MISALIGN_CRLF_HINT + "〕"
+                    if art.has_cr(lg) else "")
             emit(RULE, SEVERITY, "%s/%s" % (lg, art.slug),
-                 "逐块结构与 %s 不一致（%d 处）: %s"
-                 % (ml, len(diffs), "; ".join(diffs[:8])))
+                 "逐块结构与 %s 不一致（%d 处）: %s%s"
+                 % (ml, len(diffs), "; ".join(diffs[:8]), crlf))
 
 
-def review(finding, view):
-    return finding

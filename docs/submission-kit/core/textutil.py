@@ -31,8 +31,9 @@ from core.consts import (
 def blocks(body):
     """按空行切块，trim 后去空。
 
-    CRLF 会让本函数失效（`\\r\\n\\r\\n` 不含 `\\n\\n`），整篇粘成一块；
-    行尾由 S07 统一把关，本函数不替 S07 兜底。
+    输入约定：机检读入路径（core.view）已把 CRLF/裸 CR 归一为 LF，本函数
+    按 LF 切块；仍直接喂 CRLF 文本的旁路调用会把整篇粘成一块，行尾本身
+    由 S07 按字节如实报出，本函数不替 S07 兜底。
     """
     return [b.strip() for b in (body or "").split("\n\n") if b.strip()]
 
@@ -657,6 +658,16 @@ def _line_of(src, pos):
 # 命名不带规则编号前缀，避免把判据语义带进事实层。
 
 
+def _wan_value(raw):
+    """「N 万」的数值。支持小数万（v1.90/R17）：`42.3` → 42.3；全角点归一。"""
+    return float(raw.replace("．", "."))
+
+
+def _wan_int(x):
+    """折算值取整。小数万浮点误差收敛（42.3×10000 → 423000，不落 422999）。"""
+    return int(round(x))
+
+
 def id_numbers(block):
     """块内「标识型数字」集合：含小数点的编码，或 ≥3 位数字。"""
     out = set()
@@ -673,9 +684,9 @@ def id_numbers(block):
         if "." in tok or len(re.sub(r"\D", "", tok)) >= 3:
             out.add(tok)
     for m in _WAN_RE.finditer(_ascii_digits(block)):
-        v = int(m.group(1))
-        out.add(str(v * 10000))
-        out.add(str(v * 10))               # v*10 ＝ 千位读法（100 万 → 1000）
+        v = _wan_value(m.group(1))         # v1.90：小数万「42.3 万」
+        out.add(str(_wan_int(v * 10000)))
+        out.add(str(_wan_int(v * 10)))     # v*10 ＝ 千位读法（100 万 → 1000）
     for m in _YI_RE.finditer(_ascii_digits(block)):
         v = int(m.group(1))
         out.add(str(v * 100000000))
@@ -687,8 +698,11 @@ def wan_face_groups(block):
     """「N 万 / N 亿」的同义数字面分组（缺号判定按组放行）。"""
     out = []
     for m in _WAN_RE.finditer(_ascii_digits(block)):
-        v = int(m.group(1))
-        out.append({str(v), str(v * 10000), str(v * 10)})
+        raw = m.group(1).replace("．", ".")
+        v = float(raw)                     # v1.90：整数形行为不变
+        faces = {str(_wan_int(v * 10000)), str(_wan_int(v * 10))}
+        faces.add(str(int(v)) if v.is_integer() else raw)
+        out.append(faces)
     for m in _YI_RE.finditer(_ascii_digits(block)):
         v = int(m.group(1))
         out.append({str(v), str(v * 100000000), str(v * 100)})

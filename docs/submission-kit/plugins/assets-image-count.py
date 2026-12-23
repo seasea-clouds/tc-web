@@ -3,7 +3,11 @@
 
 只报 warning：超过 6 张时首屏与图集装配会明显变慢。
 """
-from core.consts import MAX_IMAGES_WARN
+
+# MAX_IMAGES_WARN（原 core/consts/thresholds.py，第四批 4a 归位：单用名随判据走）
+
+MAX_IMAGES_WARN = 6
+
 
 RULE = "W03"
 RULES = [RULE]
@@ -12,7 +16,6 @@ CATEGORY = "assets"
 APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["images"]
 SEVERITY = "warning"
-ENABLED = True
 
 # 判据真实射程（自检台架据此校验注入点；写窄了会误报，写宽了等于没校验）
 COVERAGE = {"langs": "all", "zones": ['images', 'body']}
@@ -32,5 +35,3 @@ def run(view, emit):
                  "图片数量 %d，建议 ≤%d" % (n, MAX_IMAGES_WARN))
 
 
-def review(finding, view):
-    return finding

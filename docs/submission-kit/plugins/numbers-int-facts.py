@@ -6,14 +6,30 @@
 import re
 
 from core.consts import (
-    DOC_NUMBER_MIN, DOC_NUMBER_YEAR_MAX, DOC_NUMBER_YEAR_MIN,
-    NUMBER_WORDS, NUMBER_WORD_ALTS,
-    _CN_UNIT_MULT, _CN_UNIT_RE, _UNIT_WORD_MULT, _UNIT_WORD_RE,
+    NUMBER_WORDS,
+    NUMBER_WORD_ALTS,
+    _CN_UNIT_MULT,
+    _CN_UNIT_RE,
+    _UNIT_WORD_MULT,
+    _UNIT_WORD_RE,
+    local_unit_faces,
 )
 from core.textutil import (
     _fold_thousands, _number_word_in, _strip_group_seps,
     normalize_cn_numbers, normalize_digits, normalize_unit_numbers,
 )
+
+# DOC_NUMBER_MIN（原 core/consts/text_patterns.py，第四批 4a 归位：单用名随判据走）
+# v1.5：跨语言事实一致性（P19 的提取口径与阈值）
+DOC_NUMBER_MIN = 10
+
+# DOC_NUMBER_YEAR_MAX（原 core/consts/text_patterns.py，第四批 4a 归位：单用名随判据走）
+
+DOC_NUMBER_YEAR_MAX = 2100
+
+# DOC_NUMBER_YEAR_MIN（原 core/consts/text_patterns.py，第四批 4a 归位：单用名随判据走）
+
+DOC_NUMBER_YEAR_MIN = 1900
 
 RULE = "P19"
 RULES = [RULE]
@@ -22,13 +38,12 @@ CATEGORY = "numbers"
 APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["body"]
 SEVERITY = "warning"   # P19 历史档位是 warning（P04/P55 才是 error）
-ENABLED = True
 
 # 判据真实射程（自检台架据此校验注入点；写窄了会误报，写宽了等于没校验）
 COVERAGE = {"langs": "all", "zones": ["body"]}
 
 RATIONALE = {
-    RULE: "P04 只收 ≥1000 与小数，10–999 的编号（天数、项数、税率百分比）它看不见；这条补上，并接受本族数字、千分位、汉字数字与数词（fourteen / catorze /أربع عشرة）多种书写形态，只判「事实在不在」。",
+    RULE: "P04 只收 ≥1000 与小数，10–999 的编号（天数、项数、税率百分比）它看不见；这条补上，并接受本族数字、千分位、汉字数字与数词（fourteen / catorze /أربع عشرة）多种书写形态，只判「事实在不在」。v2.30（REG344 建议二，第 5 批）：译语「数字＋本语千/万单位词」面（be `30 тысяч юанаў`）由 local_unit_faces 折成整值面后比对，不再误判缺 30000；词表与 P36 同源（core/consts）。",
 }
 
 def extract_int_facts(text):
@@ -118,13 +133,16 @@ def run(view, emit):
                                         for t in variants)
                            for form in forms)
 
+            # REG344 建议二（第 5 批）：「数字 + 本语千/万单位词」金额面
+            # （be `30 тысяч юанаў`＝30 000）与母版折算值等价，不再判缺。
+            # 复用 P36 的 local_unit_faces（core/consts 上移版），同一真源。
+            unit_faces = local_unit_faces(art.body(lg) or "")
             missing = [v for v in fact_ints
                        if not any(re.search(r"(?<!\d)%s(?!\d)" % re.escape(v), t)
                                   for t in variants)
-                       and not _word_ok(v)]
+                       and not _word_ok(v)
+                       and v not in unit_faces]
             if missing:
                 emit(RULE, SEVERITY, "%s/%s" % (lg, art.slug),
                      "关键编号缺失（对照 %s）: %s" % (ml, missing))
 
-def review(finding, view):
-    return finding

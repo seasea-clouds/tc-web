@@ -7,7 +7,22 @@ sv/cs/el/ro 把列表项写成「21.4%」而正文写「20 %」——同一种�
 """
 import re
 
-from core.consts import P51_NUM, P51_SP
+# P51_NUM（原 core/consts/metadata.py，第四批 4a 归位：单用名随判据走）
+# P51（v1.55，v1.56 升 error ＋判据对称化）同篇百分号体例混用：M1 实测 sv/cs/
+# el/ro 把列表项写成「21.4%」而正文写「20 %」——同一种语言里两套排版，读者会为
+# 它们来自两个来源。ka 反向：正文一律「20 %」，列表混进「17.6%」。判据只比
+# **同侧**（后缀型/前缀型）内部是否一致；跨侧（tr/pl 前缀 %20 与后缀 20%）也登记，
+# 因为同一篇文章里两种方位并写就是排版事故。
+# v1.56 把两侧边界对齐：一个 % 归后缀还是前缀，只看它左面贴不贴数字。旧写法
+# 只给后缀加了右界、前缀没有左界，az「70% 9,1%-ə」的 % 两头不算、反被读成
+# 「% 9,1」前缀，零前缀形的语向就这样被判了「前后缀并存」。
+P51_NUM = r"[0-9]+(?:[.,][0-9]+)?"
+
+# P51_SP（原 core/consts/metadata.py，第四批 4a 归位：单用名随判据走）
+
+P51_SP = r"[ \u00a0\u202f]"
+
+
 
 RULE = "P51"
 RULES = [RULE]
@@ -16,7 +31,6 @@ CATEGORY = "text"
 APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["body"]
 SEVERITY = "error"
-ENABLED = True
 
 # 判据真实射程（自检台架据此校验注入点；写窄了会误报，写宽了等于没校验）
 COVERAGE = {"langs": "all", "zones": ['body']}
@@ -59,5 +73,3 @@ def run(view, emit):
                      "同篇百分号体例混用：" + "；".join(mix))
 
 
-def review(finding, view):
-    return finding

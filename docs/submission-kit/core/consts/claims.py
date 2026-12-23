@@ -29,17 +29,11 @@ _MIX_SCRIPT_KEYS = ("ARABIC", "HEBREW", "CYRILLIC", "GREEK", "DEVANAGARI",
                     "BENGALI", "TAMIL", "SINHALA", "GEORGIAN", "ARMENIAN", "THAI")
 
 
-# 本族数字语言（韩文数字/阿拉伯-印度数字等），normalize_digits 已统一映射
-ELLIPSIS_RE = re.compile(r"\.\.\.|…")
 
 
 DBLPUNCT_RE = re.compile(r"(?<!\.)\.\.(?!\.)|,,|\?\?|!!|、、|。。|，，|،،|؛؛")
 
 
-DBLSPACE_RE = re.compile(r"(?m)\S(  +)\S")
-
-
-TRIPLE_NL_RE = re.compile(r"\n{3,}")
 
 
 # 同形词连写的多词 lexeme：第二个同形词其实是**更长词组的首词**，不是写重。
@@ -89,4 +83,4 @@ REDUPLICATION_OK = {
 }
 
 
-__all__ = ['DBLPUNCT_RE', 'DBLSPACE_RE', 'ELLIPSIS_RE', 'NUM_SEP', 'REDUPLICATION_OK', 'REPEAT_LEXEME_NEXT', 'TRIPLE_NL_RE', '_MIX_SCRIPT_KEYS', '_REPEAT_NEXT_RE']
+__all__ = ['DBLPUNCT_RE', 'NUM_SEP', 'REDUPLICATION_OK', 'REPEAT_LEXEME_NEXT', '_MIX_SCRIPT_KEYS', '_REPEAT_NEXT_RE']

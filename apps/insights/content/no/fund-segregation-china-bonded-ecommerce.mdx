@@ -1,7 +1,7 @@
 ---
 title: "Hvordan pengene går i netthandel med tollager, to atskilte faser og tre trinn"
 slug: "fund-segregation-china-bonded-ecommerce"
-date: "2027-04-06"
+date: "2027-11-18"
 category: "E-commerce"
 excerpt: "Forbrukerbetaling går til escrow og avregnes i partier til innenlandsk part; provisjon i yuan, skatt tilholdt, varer mot fem dokumenter; kanaler atskilt, nodelog med brudd og ansvarlig."
 references:
@@ -83,19 +83,19 @@ De to linjene med nummer 0,94 og 1,84 er manuelle testspor i demodataene; normal
 
 Avregningsloggen har ett parti per linje, med faner for alle partier, venter på valutakonvertering og konvertert. Hver linje registrerer beløp i originalvaluta, valuta, valutakurs, beløp i yuan, dato for valutakonvertering og dokumentvedlegg. Kursen og det omregnede beløpet står på samme linje, så én multiplikasjon verifiserer dem; status er enten venter på valutakonvertering eller konvertert, og vedlegg henges per parti, ikke per ordre. Alle tre trinnene ender til slutt i en avregning per parti, og først når originalvaluta, kurs, yuanbeløp og vedlegg er komplette, kan linjen stemme.
 
-Ta partiet JS2026-09-A: originalbeløpet er 18 240,00 amerikanske dollar, omregnet til 129 868,80 yuan med kurs 7,1200, med tre vedlegg på linjen og status venter på valutakonvertering. Når de fem dokumentene er komplette og bankens gjennomgang er bestått, går partiet fra venter til konvertert; etter det betaler den utenlandske parten utenlandske henvisningsselgere etter den globale pengepoolens ordning.
+Ta partiet JS2026-09-A: originalbeløpet er 18 240,00 amerikanske dollar, omregnet til 129 868,80 yuan med kurs 7,1200, med 3 vedlegg på linjen og status venter på valutakonvertering. Når de fem dokumentene er komplette og bankens gjennomgang er bestått, går partiet fra venter til konvertert; etter det betaler den utenlandske parten utenlandske henvisningsselgere etter den globale pengepoolens ordning.
 
 De ni postene i demologgen er listet parti for parti nedenfor.
 
-- JS2026-09-A, original 18 240,00 amerikanske dollar, kurs 7,1200, 129 868,80 yuan, konverteringsdato 2026-09-25, tre vedlegg, venter på valutakonvertering.
-- JS2026-09-B, original 9 640,00 amerikanske dollar, kurs 7,1150, 68 588,60 yuan, konverteringsdato 2026-09-25, tre vedlegg, venter på valutakonvertering.
-- JS2026-09-D, original 7 420,00 amerikanske dollar, kurs 7,1200, 52 830,40 yuan, konverteringsdato 2026-09-25, tre vedlegg, venter på valutakonvertering.
-- JS2026-08-C, original 24 180,00 amerikanske dollar, kurs 7,0980, 171 629,64 yuan, konverteringsdato 2026-08-28, tre vedlegg, konvertert.
-- JS2026-08-E, original 15 260,00 amerikanske dollar, kurs 7,0980, 108 315,48 yuan, konverteringsdato 2026-08-28, tre vedlegg, konvertert.
-- JS2026-07-F, original 21 890,00 amerikanske dollar, kurs 7,0810, 155 003,09 yuan, konverteringsdato 2026-07-29, tre vedlegg, konvertert.
-- JS2026-09-C, original 18 422,40 amerikanske dollar, kurs 7,1160, 131 093,80 yuan, konverteringsdato 2026-09-24, tre vedlegg, venter på valutakonvertering.
-- JS2026-09-G, original 10 411,20 amerikanske dollar, kurs 7,1240, 74 169,39 yuan, konverteringsdato 2026-09-22, tre vedlegg, venter på valutakonvertering.
-- JS2026-09-L, original 8 681,40 amerikanske dollar, kurs 7,1080, 61 707,39 yuan, konverteringsdato 2026-09-19, tre vedlegg, konvertert.
+- JS2026-09-A, original 18 240,00 amerikanske dollar, kurs 7,1200, 129 868,80 yuan, konverteringsdato 2026-09-25, 3 vedlegg, venter på valutakonvertering.
+- JS2026-09-B, original 9 640,00 amerikanske dollar, kurs 7,1150, 68 588,60 yuan, konverteringsdato 2026-09-25, 3 vedlegg, venter på valutakonvertering.
+- JS2026-09-D, original 7 420,00 amerikanske dollar, kurs 7,1200, 52 830,40 yuan, konverteringsdato 2026-09-25, 3 vedlegg, venter på valutakonvertering.
+- JS2026-08-C, original 24 180,00 amerikanske dollar, kurs 7,0980, 171 629,64 yuan, konverteringsdato 2026-08-28, 3 vedlegg, konvertert.
+- JS2026-08-E, original 15 260,00 amerikanske dollar, kurs 7,0980, 108 315,48 yuan, konverteringsdato 2026-08-28, 3 vedlegg, konvertert.
+- JS2026-07-F, original 21 890,00 amerikanske dollar, kurs 7,0810, 155 003,09 yuan, konverteringsdato 2026-07-29, 3 vedlegg, konvertert.
+- JS2026-09-C, original 18 422,40 amerikanske dollar, kurs 7,1160, 131 093,80 yuan, konverteringsdato 2026-09-24, 3 vedlegg, venter på valutakonvertering.
+- JS2026-09-G, original 10 411,20 amerikanske dollar, kurs 7,1240, 74 169,39 yuan, konverteringsdato 2026-09-22, 3 vedlegg, venter på valutakonvertering.
+- JS2026-09-L, original 8 681,40 amerikanske dollar, kurs 7,1080, 61 707,39 yuan, konverteringsdato 2026-09-19, 3 vedlegg, konvertert.
 
 ![Systemgrensesnitt i demonstrasjonen med avregningspartier og dokumentvedlegg, linje for linje med yuanbeløp, valuta, originalbeløp, valutakurs, konverteringsdato, antall vedlegg og status](/images/insights/fund-segregation-china-bonded-ecommerce/settlement-batches-documents-demo.webp)
 

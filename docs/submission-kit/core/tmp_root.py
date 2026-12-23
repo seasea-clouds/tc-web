@@ -23,7 +23,7 @@
     制造一次结构违规；② `pack` 会把包内内容打进分发包，待删除区与中间产物
     会跟着分发出去。判定用 `realpath` 归一，容器与工具包放在哪无关。
 
-本模块零依赖（仅标准库），core/engine、core/db、plugins/*、tests/* 共用。
+本模块零依赖（仅标准库），core/checker、core/pack、core/selfheal、submit.py 共用。
 """
 # 治理声明：本文件属机制层，不承载策略数据；改动须走 README「治理」节的 L3 流程
 #（先登记理由 → 行为级等价断言 → selftest --kit 全量），提交说明带 [arch]

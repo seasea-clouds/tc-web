@@ -14,7 +14,6 @@ CATEGORY = "numbers"
 APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["body"]
 SEVERITY = "error"
-ENABLED = True
 
 # 判据真实射程（自检台架据此校验注入点；写窄了会误报，写宽了等于没校验）
 COVERAGE = {"langs": "all", "zones": ["body"]}
@@ -23,7 +22,7 @@ RATIONALE = {
     RULE: "符号写法在不同语向下会被字体渲染成不同宽度的字形，且站方检索按文字匹配；符号还要靠数字邻接判定，否则波兰语 zło（提交）会被当成兹罗提符号。ISO 代码对普通读者不可读，属于对内部写法。",
 }
 
-def currency_symbol_hits(body):
+def currency_symbol_hits(body, V):
     """Money written with a currency sign or an ISO code instead of words.
 
     Returns [(kind, matched_text), ...] where kind is one of
@@ -54,11 +53,11 @@ def currency_symbol_hits(body):
             for m in re.finditer(pat, t):
                 out.append((kind, m.group(0).strip()))
 
-    for sign in _lexicon.values("currency-symbol", "foreign"):
+    for sign in V.role("foreign"):
         scan(sign, "\u5916\u5e01\u7b26\u53f7")           # 外币符号
-    for sign in _lexicon.values("currency-symbol", "allowed"):
+    for sign in V.role("allowed"):
         scan(sign, "\u7b26\u53f7\u5199\u6cd5")           # 符号写法
-    for code in _lexicon.values("currency-symbol", "iso"):
+    for code in V.role("iso"):
         pats = (_MONEY_PRE + code + seps + _MONEY_NUM,
                 _MONEY_NUM + seps + code + _MONEY_POST)
         for pat in pats:
@@ -75,10 +74,10 @@ def currency_symbol_hits(body):
     return uniq
 
 def run(view, emit):
-    _lexicon.set_values(view, "currency-symbol")
+    V = _lexicon.bind_values(view, "currency-symbol")
     for art in view.articles:
         for lg in art.langs:
-            for kind, hit in currency_symbol_hits(art.body(lg)):
+            for kind, hit in currency_symbol_hits(art.body(lg), V):
                 if kind == "\u7b26\u53f7\u5199\u6cd5":
                     emit(RULE, SEVERITY, "%s/%s" % (lg, art.slug),
                          "\u91d1\u989d\u7528\u4e86\u7b26\u53f7\u5199\u6cd5 %r"
@@ -93,5 +92,3 @@ def run(view, emit):
                          "\u5143\u300d\u4e24\u79cd\u8d27\u5e01\uff0c\u4e14"
                          "\u9700\u7528\u6587\u5b57\u5199\u6cd5" % (kind, hit))
 
-def review(finding, view):
-    return finding

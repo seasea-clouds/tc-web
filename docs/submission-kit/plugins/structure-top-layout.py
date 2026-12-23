@@ -14,7 +14,6 @@ CATEGORY = "structure"
 APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["layout"]
 SEVERITY = "error"
-ENABLED = True
 
 # 判据真实射程（自检台架据此校验注入点；写窄了会误报，写宽了等于没校验）
 COVERAGE = {"langs": "all", "zones": ['package']}
@@ -37,9 +36,13 @@ def run(view, emit):
              "包内出现旧的 articles/ 布局（%d 个文件）—— 已停止支持。"
              "请改为 insight/<slug>/ 与 regulation/<slug>/，按 kind 分目录" % legacy)
     if not view.articles:
+        # REG364 回流（2026-12-04 第 1 批）：零条目时逐篇正文判据因
+        # view.articles 为空一条都不执行，「0 命中」极易被误读成
+        # 「判据失效」。消息明示这一点并给出正确传法。
         emit(RULE, SEVERITY, "-",
-             "压缩包内没有 insight/<slug>/ 或 regulation/<slug>/ 结构")
+             "压缩包内没有 insight/<slug>/ 或 regulation/<slug>/ 结构；"
+             "逐篇正文判据因无条目对象本次未执行，此结论不可作为修正"
+             "依据；单篇检查请传条目根（含 work/，CLI 会自动归一化）"
+             "或内容根（含 insight/|regulation/）")
 
 
-def review(finding, view):
-    return finding

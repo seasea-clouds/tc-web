@@ -7,8 +7,28 @@
 """
 import re
 
-from core.consts import P54_DOUBLE_RE
+
 from plugins._lexicon import phrase_block
+
+# P54_DOUBLE_RE（原 core/consts/metadata.py，第四批 4a 归位：单用名随判据走）
+# P54（v1.57）丹/挪「文号＋年份」的引用介词：丹麦语法源引用写 af
+# （bekendtgørelse nr. 486 af 2018），挪威书写 av（kunngjøring nr. 486 av
+# 2018），`fra` 留给**颁发机关**（… fra seks ministerier）。旧稿把年份与机关
+# 都写成 fra，一句里两个 fra，读成「来自 2018 来自六个部门」。
+# 为什么 v1.56 之前不判、这一版才判：跨篇差异不是缺陷——统一改稿（六包 86 处）
+# 之前 `fra` 形在别篇是自洽写法，全局禁用会把正确稿件判红（与 P53 撤掉全局
+# banned pt-connosco 同一条教训）。改完之后「文号＋fra＋年份」在每一篇都不
+# 成形，本条才可以点火。**先改稿、后立规**，不是先禁再改。
+# 变体口径要跟 fra 无关：ø 可写 o、æ 可写 ae（无本地键盘的正字法转写），
+# 判据是介词写错，文号词怎么拼不该决定它能不能被看见。
+# fra…fra 双写是本条的第二种形状（年份与机关同用一个介词，中间只隔一个年份）。
+# 不加界就会误红：丹麦语自然句「rapporten fra 2018 fra seks ministerier」（2018
+# 年出自六个部门的报告）两个 fra 都合法。所以双写只在**同一行的文号射程内**才算
+# 缺陷——以「nr. + 编号」为锚，而不是以 P54_DOC 词形为锚：锚在 nr. 上还能兜住
+# 词表外的文号名（lov / forordning / 未收的复合词），锚在文号词上则漏。
+# 与 P51 左右界不对称同型的假阳性，宁可在立规这一版就收掉。
+P54_DOUBLE_RE = re.compile(r"\bnr\.?\s*\d{1,4}[^\n]{0,40}?\bfra\s+20\d\d\s+fra\b",
+                           re.I)
 
 RULE = "P54"
 RULES = [RULE]
@@ -17,7 +37,6 @@ CATEGORY = "text"
 APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["parsed"]
 SEVERITY = "error"
-ENABLED = True
 
 # 判据真实射程（自检台架据此校验注入点；写窄了会误报，写宽了等于没校验）
 COVERAGE = {"langs": ["da", "no"], "zones": ['body', 'frontmatter']}
@@ -78,5 +97,3 @@ def run(view, emit):
                         "；另 fra…fra 双写 %d 处" % len(dbl) if dbl else ""))
 
 
-def review(finding, view):
-    return finding

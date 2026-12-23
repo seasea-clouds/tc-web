@@ -15,7 +15,6 @@ CATEGORY = "language"
 APPLIES_TO = ["regulation"]
 NEEDS = ["parsed", "master"]
 SEVERITY = "error"
-ENABLED = True
 
 # 判据真实射程（自检台架据此校验注入点；写窄了会误报，写宽了等于没校验）
 COVERAGE = {"langs": "all", "zones": ['body']}
@@ -40,7 +39,6 @@ _DIGITS = {
 }
 
 
-
 def _block1(body):
     for p in body.split(chr(10) + chr(10)):
         s = p.strip()
@@ -50,7 +48,7 @@ def _block1(body):
 
 
 def run(view, emit):
-    _lexicon.set_judge(view, RULE)
+    J = _lexicon.bind_judge(view, RULE)
     for art in view.articles:
         if not art.is_reg:
             continue
@@ -80,7 +78,7 @@ def run(view, emit):
             forms = {dy, dy.lstrip("0")} - {""}
             day_ok = (any(f in b or (tr and f.translate(tr) in b) for f in forms)
                       or any(w in b.casefold() for w in
-                             _lexicon.judge(RULE, "ordinal").get("sr", ())))
+                             J.judge("ordinal").get("sr", ())))
             if not yr_ok:
                 emit(RULE, "error", "%s/%s" % (lg, art.slug),
                      u"解读块1 日期与 published_at(%s-%s) 不一致：缺年份 %s"
@@ -91,5 +89,3 @@ def run(view, emit):
                      u"编辑性省略日期请复核" % dy)
 
 
-def review(finding, view):
-    return finding

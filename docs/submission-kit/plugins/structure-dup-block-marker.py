@@ -19,7 +19,6 @@ CATEGORY = "structure"
 APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["parsed"]
 SEVERITY = "error"
-ENABLED = True
 
 COVERAGE = {"langs": "all", "zones": ["body"]}
 
@@ -86,5 +85,3 @@ def run(view, emit):
                          % (bi, toks[0][:12], toks[1][:12]))
 
 
-def review(finding, view):
-    return finding

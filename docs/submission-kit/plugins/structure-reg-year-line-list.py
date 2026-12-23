@@ -19,7 +19,6 @@ CATEGORY = "structure"
 APPLIES_TO = ["regulation"]
 NEEDS = ["parsed"]
 SEVERITY = "error"
-ENABLED = True
 
 COVERAGE = {"langs": "all", "zones": ["body"]}
 
@@ -53,5 +52,3 @@ def run(view, emit):
                          "YYYY. 开头的句子" % line)
 
 
-def review(finding, view):
-    return finding

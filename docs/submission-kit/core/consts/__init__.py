@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """core.consts — 常量与词表（全仓最低层）。
 
-按定义顺序切成 8 个分片（numbers / metadata / thresholds / localization / claims / text_patterns / rules / punctuation）；本文件只做按序再导出，
+按定义顺序切成 9 个分片（numbers / metadata / thresholds / localization / claims / text_patterns / rules / punctuation / phases）；本文件只做按序再导出，
 对外统一导出全部常量（含下划线私有名），调用方仍写 from core.consts import X。
 约束：不得 import 其他 core 模块，也不得 import plugins（A9 守卫）。
 """
@@ -17,4 +17,5 @@ from .claims import *                              # noqa: F401,F403
 from .text_patterns import *                              # noqa: F401,F403
 from .rules import *                              # noqa: F401,F403
 from .punctuation import *                              # noqa: F401,F403
+from .phases import *                              # noqa: F401,F403
 

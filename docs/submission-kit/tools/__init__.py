@@ -51,6 +51,14 @@ def require_entry(name, cmd=None):
 
 
 CATALOG = {
+    "_common.py": {
+        "group": "ops", "need": "manual",
+        "desc": "工具公共路径常量（KIT/REPO/词库路径，第五批 5b 单点化）；纯共享模块，非独立工具",
+    },
+    "_glossary_audit.py": {
+        "group": "term", "need": "manual",
+        "desc": "术语准入预检（只读）：`glossary term` 的实现模块，第四批 4d 自 plugins/ 迁入",
+    },
     "family_audit.py": {
         "group": "family", "need": "guard",
         "desc": "召回体检：拿母版当尺子，量每个语向的词族够不够用",
@@ -107,6 +115,10 @@ CATALOG = {
         "group": "pair", "need": "guard",
         "desc": "可判别性：这对概念值不值得立判据（覆盖率 + 通用度闸）",
     },
+    "near_pair_corpus.py": {
+        "group": "pair", "need": "manual",
+        "desc": "P107 异义过滤：近形对跨篇语料计数，keep?/review 裁定参考",
+    },
     "term_candidates.py": {
         "group": "term", "need": "manual",
         "desc": "术语候选提取：从已交付译文反推中文概念的本语说法",
@@ -122,6 +134,10 @@ CATALOG = {
     "audit_prep.py": {
         "group": "term", "need": "guard",
         "desc": "逐语人工审计准备器：从 zh 母版生成 47 语对照审校包",
+    },
+    "brief_spec.py": {
+        "group": "ops", "need": "manual",
+        "desc": "派单材料：zh 母版块表实测 + 命中契约的逐语 require/forbid 词形",
     },
     "rule_data_audit.py": {
         "group": "rule", "need": "guard",

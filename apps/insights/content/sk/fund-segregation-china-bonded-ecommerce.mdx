@@ -1,7 +1,7 @@
 ---
 title: "Ako prúdia peniaze v colnom online obchode, dve vrstvy oddelenia a tri segmenty toku"
 slug: "fund-segregation-china-bonded-ecommerce"
-date: "2027-04-06"
+date: "2027-11-18"
 category: "E-commerce"
 excerpt: "Escrow vypláca v cykloch domácemu subjektu; provízia v jüanoch, zrazená daň, tovar proti piatim dokladom; kanály sa nepretínajú, registra uzlov zapisuje zlomy a zodpovedných."
 references:
@@ -83,19 +83,19 @@ Riadky s číslami 0,94 a 1,84 sú ručné testovacie stopy v demo údajoch; be�
 
 Register dávok zúčtovania má jeden riadok na dávku, s kartami všetky dávky, čaká konverziu a skonvertované; každý riadok zaznamenáva sumu v pôvodnej mene, menu, kurz, sumu v jüanoch, dátum konverzie a priložené doklady. Kurz a výsledok prepočtu sú v tom istom riadku a overia sa jedným násobením; stav je len čaká konverziu alebo skonvertované a prílohy sa viažu na dávku, nie na objednávku. Tri segmenty nakoniec končia na každej dávke zúčtovania; len s úplnou pôvodnou sumou, kurzom, sumou v jüanoch a prílohami sa dá porovnať dávku po dávke.
 
-Príklad dávky JS2026-09-A: pôvodná suma 18 240,00 dolára, kurz 7,1200, suma v jüanoch 129 868,80, tri prílohy na riadku, stav čaká konverziu. Keď sa doplní päť dokladov a prejde banková kontrola, dávka prejde z čakania na konverziu do skonvertovaného stavu; potom zahraničný subjekt vyplatí promotérom v zahraničí podľa globálneho fondu.
+Príklad dávky JS2026-09-A: pôvodná suma 18 240,00 dolára, kurz 7,1200, suma v jüanoch 129 868,80, 3 prílohy na riadku, stav čaká konverziu. Keď sa doplní päť dokladov a prejde banková kontrola, dávka prejde z čakania na konverziu do skonvertovaného stavu; potom zahraničný subjekt vyplatí promotérom v zahraničí podľa globálneho fondu.
 
 Nižšie sú po dávkach uvedené deväť záznamov z demo registra.
 
-- JS2026-09-A, pôvodná suma 18 240,00 dolára, kurz 7,1200, v jüanoch 129 868,80, dátum konverzie 2026-09-25, tri prílohy, čaká konverziu.
-- JS2026-09-B, pôvodná suma 9 640,00 dolára, kurz 7,1150, v jüanoch 68 588,60, dátum konverzie 2026-09-25, tri prílohy, čaká konverziu.
-- JS2026-09-D, pôvodná suma 7 420,00 dolára, kurz 7,1200, v jüanoch 52 830,40, dátum konverzie 2026-09-25, tri prílohy, čaká konverziu.
-- JS2026-08-C, pôvodná suma 24 180,00 dolára, kurz 7,0980, v jüanoch 171 629,64, dátum konverzie 2026-08-28, tri prílohy, skonvertované.
-- JS2026-08-E, pôvodná suma 15 260,00 dolára, kurz 7,0980, v jüanoch 108 315,48, dátum konverzie 2026-08-28, tri prílohy, skonvertované.
-- JS2026-07-F, pôvodná suma 21 890,00 dolára, kurz 7,0810, v jüanoch 155 003,09, dátum konverzie 2026-07-29, tri prílohy, skonvertované.
-- JS2026-09-C, pôvodná suma 18 422,40 dolára, kurz 7,1160, v jüanoch 131 093,80, dátum konverzie 2026-09-24, tri prílohy, čaká konverziu.
-- JS2026-09-G, pôvodná suma 10 411,20 dolára, kurz 7,1240, v jüanoch 74 169,39, dátum konverzie 2026-09-22, tri prílohy, čaká konverziu.
-- JS2026-09-L, pôvodná suma 8 681,40 dolára, kurz 7,1080, v jüanoch 61 707,39, dátum konverzie 2026-09-19, tri prílohy, skonvertované.
+- JS2026-09-A, pôvodná suma 18 240,00 dolára, kurz 7,1200, v jüanoch 129 868,80, dátum konverzie 2026-09-25, 3 prílohy, čaká konverziu.
+- JS2026-09-B, pôvodná suma 9 640,00 dolára, kurz 7,1150, v jüanoch 68 588,60, dátum konverzie 2026-09-25, 3 prílohy, čaká konverziu.
+- JS2026-09-D, pôvodná suma 7 420,00 dolára, kurz 7,1200, v jüanoch 52 830,40, dátum konverzie 2026-09-25, 3 prílohy, čaká konverziu.
+- JS2026-08-C, pôvodná suma 24 180,00 dolára, kurz 7,0980, v jüanoch 171 629,64, dátum konverzie 2026-08-28, 3 prílohy, skonvertované.
+- JS2026-08-E, pôvodná suma 15 260,00 dolára, kurz 7,0980, v jüanoch 108 315,48, dátum konverzie 2026-08-28, 3 prílohy, skonvertované.
+- JS2026-07-F, pôvodná suma 21 890,00 dolára, kurz 7,0810, v jüanoch 155 003,09, dátum konverzie 2026-07-29, 3 prílohy, skonvertované.
+- JS2026-09-C, pôvodná suma 18 422,40 dolára, kurz 7,1160, v jüanoch 131 093,80, dátum konverzie 2026-09-24, 3 prílohy, čaká konverziu.
+- JS2026-09-G, pôvodná suma 10 411,20 dolára, kurz 7,1240, v jüanoch 74 169,39, dátum konverzie 2026-09-22, 3 prílohy, čaká konverziu.
+- JS2026-09-L, pôvodná suma 8 681,40 dolára, kurz 7,1080, v jüanoch 61 707,39, dátum konverzie 2026-09-19, 3 prílohy, skonvertované.
 
 ![Demo rozhrania: dávky zúčtovania a priložené doklady, po riadku suma v jüanoch, mena, pôvodná suma, kurz, dátum konverzie, počet príloh a stav](/images/insights/fund-segregation-china-bonded-ecommerce/settlement-batches-documents-demo.webp)
 

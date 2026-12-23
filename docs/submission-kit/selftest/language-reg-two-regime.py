@@ -9,10 +9,14 @@ import importlib.util
 import sys
 from pathlib import Path
 
-KIT = Path(__file__).resolve().parents[1]
+_HERE = Path(__file__).resolve()
+_DRAFT_PLUGIN = _HERE.parents[1] / "plugin" / "language-reg-two-regime.py"
+_KIT_PLUGIN = _HERE.parents[1] / "plugins" / "language-reg-two-regime.py"
+_PLUGIN = _DRAFT_PLUGIN if _DRAFT_PLUGIN.exists() else _KIT_PLUGIN
+KIT = next((p for p in _HERE.parents if (p / "core" / "checker.py").exists()),
+           _HERE.parents[1])
 sys.path.insert(0, str(KIT))
-_spec = importlib.util.spec_from_file_location(
-    "r29", KIT / "plugins" / "language-reg-two-regime.py")
+_spec = importlib.util.spec_from_file_location("r29", _PLUGIN)
 R29 = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(R29)
 
@@ -104,6 +108,44 @@ def _direct():
     print("  %-4s frontmatter 不误报 B/C：%s" % ("OK" if not bc else "FAIL", bc))
     ok &= not bc
 
+    # 7c2) REG442：「注册备案」连写复合名词不是双动作块：译语用单个概括词也不报 B
+    compound = _run(["registrasie"], ["indiening"],
+                    ["Nuwe aansoeke moet evalueer.",
+                     "Produkte geregistreer voor 2021."],
+                    ["2022年起新申请注册备案的产品须同步评价。",
+                     "避免卡住注册备案进度。"])
+    bc = [f for f in compound if f[0] in ("B", "C")]
+    print("  %-4s 连写复合名词不误报 B/C：%s" % ("OK" if not bc else "FAIL", bc))
+    ok &= not bc
+
+    # 7c3) 负向：显式「注册或者备案」隔词结构仍判 dual，缺一词必须报 B
+    explicit = _run(["注册"], ["备案"],
+                    ["仅注册。", "只有注册。", "备案完成。"],
+                    ["收货人备案.",
+                     "申请特殊化妆品注册或者进行普通化妆品备案的，应当评价.",
+                     "生产企业备案."])
+    b = [f for f in explicit if f[0] == "B"]
+    want = any(f[1] == 1 for f in b)  # 第 2 块（隔词双动作）报 B
+    print("  %-4s 隔词显式双动作仍报 B：%s" % ("OK" if want else "FAIL", b))
+    ok &= want
+
+    # 7d) 守卫：仅「化妆品」字样（海关通关须知的进境化妆品监管）不触发
+    guard_cosmetic_only = R29.applies([
+        "进境食品(含保健食品)、化妆品、动植物及其产品等。",
+        "长春海关为赛事执委会办理临时备案登记有关手续。",
+    ])
+    print("  %-4s 泛化妆品稿守卫跳过：%s"
+          % ("OK" if not guard_cosmetic_only else "FAIL", guard_cosmetic_only))
+    ok &= not guard_cosmetic_only
+
+    # 7e) 守卫：两制度标志并存才触发
+    guard_dual = R29.applies([
+        "特殊化妆品注册或者普通化妆品备案。",
+    ])
+    print("  %-4s 两制度并存守卫进入：%s"
+          % ("OK" if guard_dual else "FAIL", guard_dual))
+    ok &= guard_dual
+
     # 8) 变格/去符号命中：希腊语 καταχώριση/κοινοποίησης 词干可命中
     gr = _run(["καταχωρ"], ["κοινοποι"],
               ["παραλήπτης κοινοποίηση.",
@@ -121,5 +163,8 @@ def main():
     return 0 if _direct() else 1
 
 
+import _harness as H                                     # noqa: E402
+
+
 if __name__ == "__main__":
-    sys.exit(main())
+    H.script_main(main, sys.argv[1:])

@@ -13,7 +13,6 @@ CATEGORY = "assets"
 APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["images"]
 SEVERITY = "error"
-ENABLED = True
 
 # 判据真实射程（自检台架据此校验注入点；写窄了会误报，写宽了等于没校验）
 COVERAGE = {"langs": "all", "zones": ['images']}
@@ -37,5 +36,3 @@ def run(view, emit):
                  "封面契约、不受此限" % name)
 
 
-def review(finding, view):
-    return finding

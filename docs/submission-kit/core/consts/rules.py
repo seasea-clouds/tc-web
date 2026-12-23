@@ -19,8 +19,6 @@ import re
 # （marketها / compliance-ով）照旧判红——P08 要抓的形状不变。
 
 
-# P34：全角标点（CJK 正字法之外的残留）
-FULLWIDTH_PUNCT_RE = re.compile(r"[\uFF0C\u3002\uFF1B\uFF1A\uFF1F\uFF01\u3001\uFF08\uFF09\u300C\u300D\u300E\u300F\u3010\u3011\u300A\u300B\u3008\u3009]")
 
 
 
@@ -190,7 +188,13 @@ _SP_GROUP = re.compile(r"(?<!\d)(\d{1,3}(?:[ \u00a0\u202f]\d{3})+)(?!\d)")
 # 旧式 `(?<!\d)` 只挡左邻数字，小数点/逗号放行，于是 43 被读成
 # 43 万 ⇒ 母版凭空多出 430000/430（0.6 万亿 → 60000/60），47 语译文的
 # 「0.43 trillion」永远判缺，是口径假阳性而非译文缺陷。
-_WAN_RE = re.compile(r"(?<![\d.,])(\d+)[ \u00a0\u202f]?[万만]")
+# v1.90（R17 维护者待办 2026-12-05）：补小数万——旧式 N 为纯整数，
+# 母版「42.3 万例」不生成 {42.3, 423000, 423} 同义组，译语千分位
+# 「423,000」被判「缺 42.3、多 423000」；出稿侧因此被迫把母版改写成整数形。
+# 小数分隔只收「.」/「．」：逗号在千分位语境有歧义（「1,500 万」＝1500 万，
+# 不是 1.5 万）。整数形行为完全不变；全库 300 篇母版探针小数万 0 处，
+# 改动属预防性、无可观测存量迁移。
+_WAN_RE = re.compile(r"(?<![\d.,])(\d+(?:[.．]\d+)?)[ \u00a0\u202f]?[万만]")
 
 
 # v1.78：亿/億/억同族（ko 억 已在 P19 单位词表），此前 P36 对「1 亿元」
@@ -239,6 +243,23 @@ _BLOCK_MISALIGN_NUM_HINT = (
 
 
 _BLOCK_MISALIGN_H2_HINT = "检测到 H2 标题与正文之间缺空行（粘连成块）"
+
+
+# P26 并列根因之一：章/节标题被整行加粗（母版标题是纯文本，译文擅自加
+# ** 会同时触发 P26 与 P23）。整行被 **...** 包裹即视为整行加粗。
+_BLOCK_MISALIGN_BOLD_HEADING_RE = re.compile(
+    r"(?m)^\*\*[^*\n]+\*\*[ \t\u00a0\u3000]*$")
+
+
+_BLOCK_MISALIGN_BOLD_HEADING_HINT = (
+    "章/节标题被整行加粗：母版章条标题是纯文本，译文不应加 ** 加粗，"
+    "强调结构须与母版逐块一致")
+
+
+# P23/S08/P26 在文件确含 CR 时附的根因提示：读入路径已按 LF 归一，S07
+# 另行按字节报行尾问题；这里只点根因，不重复开 finding。
+_BLOCK_MISALIGN_CRLF_HINT = (
+    "文件行尾为 CRLF：块切分已按 LF 归一；若仍报结构错请检查实际分段")
 
 
 # 块大纲各维度的中文标签。**插件按名字定位维度**（`parity-inline-emphasis.py`
@@ -330,4 +351,4 @@ BN_CONSONANT_LO = (0x0995, 0x09B9)  # ক..হ 裸辅音字母（category Lo）
 BN_CB_ALLOW = ()
 
 
-__all__ = ['LBL_BOLD', 'LBL_CODE', 'LBL_ITEM_BOLD', 'LBL_ITALIC', 'LBL_LEVEL', 'ARABIC_STOP', 'ARABIC_STOP_OK', 'BN_CANDRABINDU', 'BN_CB_ALLOW', 'BN_CONSONANT_LO', 'CORE_RULES', 'ENTRY_WHITELIST', 'REGISTRY_ERROR', 'FULLWIDTH_PUNCT_RE', 'KNOWN_RULES', 'MAX_MEMBER_BYTES', 'MAX_PACKAGE_FILES', 'P57_DECIMAL_COMMA', 'P57_DEC_RE', 'P57_THOUSANDS', 'P57_THOU_RE', 'PLUGIN_CATEGORIES', 'RULE_META', 'WR_MD_LINK_RE', '_BAN_SPACELESS', '_BLOCK_MISALIGN_H2_HINT', '_BLOCK_MISALIGN_H2_RE', '_BLOCK_MISALIGN_NUM_HINT', '_BLOCK_MISALIGN_ORPHAN_HINT', '_BLOCK_MISALIGN_ORPHAN_RE', '_CN_DIGITS', '_CN_DIGIT_CHARS', '_CN_NUM_RE', '_CN_ORD_RE', '_CN_UNITS', '_DETAIL_LABELS', '_DIGIT_DESC', '_GROUP_SEP_RE', '_OL_RE', '_P47_FREE_STEM', '_P57_CLAUSE_RE', '_SP_GROUP', '_TH_GROUP', '_TH_TENS_PREFIXES', '_TH_UNIT_WORDS', '_UL_RE', '_WAN_RE', '_YI_RE']
+__all__ = ['LBL_BOLD', 'LBL_CODE', 'LBL_ITEM_BOLD', 'LBL_ITALIC', 'LBL_LEVEL', 'ARABIC_STOP', 'ARABIC_STOP_OK', 'BN_CANDRABINDU', 'BN_CB_ALLOW', 'BN_CONSONANT_LO', 'CORE_RULES', 'ENTRY_WHITELIST', 'REGISTRY_ERROR', 'KNOWN_RULES', 'MAX_MEMBER_BYTES', 'MAX_PACKAGE_FILES', 'P57_DECIMAL_COMMA', 'P57_DEC_RE', 'P57_THOUSANDS', 'P57_THOU_RE', 'PLUGIN_CATEGORIES', 'RULE_META', 'WR_MD_LINK_RE', '_BAN_SPACELESS', '_BLOCK_MISALIGN_BOLD_HEADING_HINT', '_BLOCK_MISALIGN_BOLD_HEADING_RE', '_BLOCK_MISALIGN_CRLF_HINT', '_BLOCK_MISALIGN_H2_HINT', '_BLOCK_MISALIGN_H2_RE', '_BLOCK_MISALIGN_NUM_HINT', '_BLOCK_MISALIGN_ORPHAN_HINT', '_BLOCK_MISALIGN_ORPHAN_RE', '_CN_DIGITS', '_CN_DIGIT_CHARS', '_CN_NUM_RE', '_CN_ORD_RE', '_CN_UNITS', '_DETAIL_LABELS', '_DIGIT_DESC', '_GROUP_SEP_RE', '_OL_RE', '_P47_FREE_STEM', '_P57_CLAUSE_RE', '_SP_GROUP', '_TH_GROUP', '_TH_TENS_PREFIXES', '_TH_UNIT_WORDS', '_UL_RE', '_WAN_RE', '_YI_RE']

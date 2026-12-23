@@ -4,7 +4,11 @@
 法规题录比博客多文号、发布机构、发布/施行日期、状态等字段；缺一项，站方法规
 列表页与详情页的对应栏位就空着。
 """
-from core.consts import SUB_REQUIRED_REG
+
+# SUB_REQUIRED_REG（原 core/consts/metadata.py，第四批 4a 归位：单用名随判据走）
+
+SUB_REQUIRED_REG = ["docNumber", "issuer", "publishedAt", "effectiveAt", "status", "sourceUrl"]
+
 
 RULE = "R13"
 RULES = [RULE]
@@ -13,7 +17,6 @@ CATEGORY = "frontmatter"
 APPLIES_TO = ["regulation"]
 NEEDS = ["meta"]
 SEVERITY = "error"
-ENABLED = True
 
 # 判据真实射程（自检台架据此校验注入点；写窄了会误报，写宽了等于没校验）
 COVERAGE = {"langs": "all", "zones": ['metadata']}
@@ -38,5 +41,3 @@ def run(view, emit):
                      "法规 submission.json 缺字段 %s" % req)
 
 
-def review(finding, view):
-    return finding

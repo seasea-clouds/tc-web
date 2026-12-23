@@ -20,7 +20,6 @@ CATEGORY = "numbers"
 APPLIES_TO = ["insight", "regulation"]
 NEEDS = ["parsed", "master"]
 SEVERITY = "error"
-ENABLED = True
 
 # 判据真实射程：zh 母版是触发条件（母版块含「万亿」才判），其余 21 语是受判面，
 # 与 lexicons 里 long-scale-bad-unit 的键集合逐一对应（长级差语写 Trillion 是正解，不判）。
@@ -75,5 +74,3 @@ def run(view, emit):
                          % (hits[0], good))
 
 
-def review(finding, view):
-    return finding

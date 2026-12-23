@@ -81,7 +81,10 @@ function parseFrontmatter(text) {
   const out = {};
   for (const line of m[1].split(/\r?\n/)) {
     const mm = line.match(/^([a-zA-Z_][a-zA-Z0-9_]*):\s*(.*)$/);
-    if (mm) out[mm[1]] = mm[2].trim().replace(/^["']|["']$/g, '');
+    if (mm) out[mm[1]] = mm[2].trim().replace(/^["']|["']$/g, '')
+      // YAML 双引号里的 \" 是转义：长度要按真实文本算，不能把反斜杠算进去
+      // （hi/food-labeling-supervision-measures excerpt 曾因此量成 186 被误改）
+      .replace(/\\"/g, '"').replace(/\\\\/g, '\\');
   }
   return out;
   }
